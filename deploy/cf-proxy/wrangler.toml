@@ -1,0 +1,8 @@
+name = "cf-proxy"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+# Secrets are NOT stored here. Set them once per environment:
+#   wrangler secret put CF_API_KEY     # the real CurseForge Eternal API key
+#   wrangler secret put PROXY_SECRET   # shared token presented as x-api-key

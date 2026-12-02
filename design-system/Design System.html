@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrueTick — Design System</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="ds-doc.css">
+<script src="ds-icons.js"></script>
+</head>
+<body>
+<div class="ds-shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="ds-side">
+    <a class="brand" href="#top"><span class="grass-cube" style="--s:28px"></span>TrueTick</a>
+    <div class="tagline">Design System v1.0<br>Честный хостинг Minecraft</div>
+
+    <nav class="ds-nav-group">
+      <h6>Основа</h6>
+      <a href="#principles">Принципы</a>
+      <a href="#color">Цвет</a>
+      <a href="#type">Типографика</a>
+      <a href="#space">Сетка и отступы</a>
+      <a href="#shape">Форма и тени</a>
+      <a href="#brand">Бренд-знак</a>
+      <a href="#icons">Иконки</a>
+      <a href="#motif">Мотивы · воксели</a>
+    </nav>
+    <nav class="ds-nav-group">
+      <h6>Компоненты</h6>
+      <a href="#buttons">Кнопки</a>
+      <a href="#chips">Чипы и статусы</a>
+      <a href="#status">Статусы сервера</a>
+      <a href="#nav">Навигация</a>
+      <a href="#tabs">Вкладки</a>
+      <a href="#forms">Формы</a>
+    </nav>
+    <nav class="ds-nav-group">
+      <h6>Дашборд</h6>
+      <a href="#panel">Панель</a>
+      <a href="#stats">Метрики</a>
+      <a href="#graph">График TPS</a>
+      <a href="#sparkline">Спарклайн</a>
+      <a href="#console">Консоль</a>
+      <a href="#servercard">Карточка сервера</a>
+      <a href="#compare">Сравнение · аллокация</a>
+    </nav>
+    <nav class="ds-nav-group">
+      <h6>Блоки лендинга</h6>
+      <a href="#feature">Фичи</a>
+      <a href="#pricing">Тарифы</a>
+      <a href="#calc">Калькулятор</a>
+      <a href="#migration">Миграция</a>
+      <a href="#telegram">Telegram · SLA</a>
+      <a href="#faq">FAQ</a>
+      <a href="#cta">CTA и футер</a>
+    </nav>
+    <nav class="ds-nav-group">
+      <h6>Формы продукта</h6>
+      <a href="#create-server">Создание сервера</a>
+      <a href="#server-props">Настройки сервера</a>
+      <a href="#modpack-picker">Выбор модпака</a>
+    </nav>
+    <nav class="ds-nav-group">
+      <h6>Прочее</h6>
+      <a href="#motion">Движение</a>
+    </nav>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="ds-main" id="top">
+    <header class="ds-hero">
+      <span class="kicker">Design System · v1.0</span>
+      <h1>TrueTick</h1>
+      <p>Единая система для тёмного технического дашборда, скрещённого с играбельной воксельной эстетикой Minecraft. Каждый токен и компонент здесь взят из живого лендинга и панели — это источник правды для всего продукта.</p>
+      <div class="ver">
+        <span class="chip"><span class="dot dot-good"></span>3 шрифта</span>
+        <span class="chip"><span class="dot dot-good"></span>18 цветовых токенов</span>
+        <span class="chip"><span class="dot dot-good"></span>24 иконки</span>
+        <span class="chip"><span class="dot dot-good"></span>пиксельные тени</span>
+        <span class="chip"><span class="live-dot"></span>из репозитория</span>
+      </div>
+      <p class="mono" style="margin-top:18px;font-size:12.5px;color:var(--text-mute);letter-spacing:.02em">Источник: <span style="color:var(--grass)">truetick-gg/truetick</span> · web/app/globals.css + web/components/* · токены и компоненты взяты вербатим из прода.</p>
+    </header>
+
+    <!-- ===== PRINCIPLES ===== -->
+    <section class="ds-section" id="principles">
+      <div class="ds-sec-head">
+        <span class="num">00</span>
+        <h2>Принципы</h2>
+        <p>Продукт обещает «не врать про ресурсы». Дизайн обязан выглядеть так же честно: показывать данные, а не маркетинг; быть плотным и техничным, но дружелюбным за счёт воксельной игровой подачи.</p>
+      </div>
+      <div class="principle-grid">
+        <div class="principle"><div class="pn">01</div><h4>Показывай, а не рассказывай</h4><p>Живой TPS/MSPT, реальные графики и консоль вместо абстрактных «99.9% uptime». Метрики — главный визуальный герой.</p></div>
+        <div class="principle"><div class="pn">02</div><h4>Пиксель честен</h4><p>Жёсткие края, тени со смещением (без блюра), ступенчатые transition. Никаких мягких градиентных «облаков» и скруглений.</p></div>
+        <div class="principle"><div class="pn">03</div><h4>Тёмный дашборд + зелёный сигнал</h4><p>Глубокий зелёно-чёрный фон, один яркий травяной акцент. Цвет несёт смысл: зелёный = здорово, янтарь = внимание, красный = ложь/сбой.</p></div>
+        <div class="principle"><div class="pn">04</div><h4>Играбельно, но не игрушечно</h4><p>Грасс-блоки и пиксельный шрифт дают характер Minecraft. Дозируем: один-два воксельных акцента на экран, остальное — строгий моноширинный UI.</p></div>
+      </div>
+    </section>
+
+    <!-- ===== COLOR ===== -->
+    <section class="ds-section" id="color">
+      <div class="ds-sec-head">
+        <span class="num">01</span>
+        <h2>Цвет</h2>
+        <p>Палитра живёт в CSS-переменных <code class="mono" style="color:var(--grass)">:root</code>. Фон почти чёрный с зелёным подтоном, поверхности чуть светлее, и один травяной акцент тянет на себе все действия.</p>
+      </div>
+
+      <div class="ds-subhead">База и поверхности</div>
+      <div class="swatch-grid">
+        <div class="swatch"><div class="chip-color" style="background:#0b110d"></div><div class="meta"><div class="nm">Background</div><div class="tok">--bg</div><div class="hex">#0b110d</div><div class="use">Фон страницы, под пиксельной сеткой</div></div></div>
+        <div class="swatch"><div class="chip-color" style="background:#0e1611"></div><div class="meta"><div class="nm">Background 2</div><div class="tok">--bg-2</div><div class="hex">#0e1611</div><div class="use">Чередующиеся секции</div></div></div>
+        <div class="swatch"><div class="chip-color" style="background:#121c15"></div><div class="meta"><div class="nm">Surface</div><div class="tok">--surface</div><div class="hex">#121c15</div><div class="use">Карточки, панели, поля</div></div></div>
+        <div class="swatch"><div class="chip-color" style="background:#16221a"></div><div class="meta"><div class="nm">Surface 2</div><div class="tok">--surface-2</div><div class="hex">#16221a</div><div class="use">Вложенные блоки, default-кнопка</div></div></div>
+        <div class="swatch"><div class="chip-color" style="background:#1c2c22"></div><div class="meta"><div class="nm">Surface 3</div><div class="tok">--surface-3</div><div class="hex">#1c2c22</div><div class="use">Подсветка, hover-поверхность</div></div></div>
+        <div class="swatch"><div class="chip-color" style="background:#25382c"></div><div class="meta"><div class="nm">Line</div><div class="tok">--line</div><div class="hex">#25382c</div><div class="use">Бордеры 2px — на всём</div></div></div>
+        <div class="swatch"><div class="chip-color" style="background:#1a2a20"></div><div class="meta"><div class="nm">Line soft</div><div class="tok">--line-soft</div><div class="hex">#1a2a20</div><div class="use">Разделители внутри карточек</div></div></div>
+      </div>
+
+      <div class="ds-subhead">Зелёные — акцент и «здоровье»</div>
+      <div class="swatch-grid">
+        <div class="swatch"><div class="chip-color" style="background:#6cc24a"></div><div class="meta"><div class="nm">Grass</div><div class="tok">--grass</div><div class="hex">#6cc24a</div><div class="use">Главный акцент, primary-кнопка, ссылки</div></div></div>
+        <div class="swatch"><div class="chip-color" style="background:#8fe35c"></div><div class="meta"><div class="nm">Grass bright</div><div class="tok">--grass-bright</div><div class="hex">#8fe35c</div><div class="use">Линия графика, hover, крупные цифры</div></div></div>
+        <div class="swatch"><div class="chip-color" style="background:#46962d"></div><div class="meta"><div class="nm">Grass deep</div><div class="tok">--grass-deep</div><div class="hex">#46962d</div><div class="use">Нижняя «3D»-грань кнопки, бордеры</div></div></div>
+        <div class="swatch"><div class="chip-color" style="background:#2fd27a"></div><div class="meta"><div class="nm">Emerald</div><div class="tok">--emerald</div><div class="hex">#2fd27a</div><div class="use">Вторичный данные-акцент</div></div></div>
+        <div class="swatch"><div class="chip-color" style="background:#54e088"></div><div class="meta"><div class="nm">Good</div><div class="tok">--good</div><div class="hex">#54e088</div><div class="use">Статус «здоровый тик», ✓ в консоли</div></div></div>
+      </div>
+
+      <div class="ds-subhead">Земля и сигнальные</div>
+      <div class="swatch-grid">
+        <div class="swatch"><div class="chip-color" style="background:#7c5331"></div><div class="meta"><div class="nm">Dirt</div><div class="tok">--dirt</div><div class="hex">#7c5331</div><div class="use">Нижний слой грасс-блока</div></div></div>
+        <div class="swatch"><div class="chip-color" style="background:#553720"></div><div class="meta"><div class="nm">Dirt dark</div><div class="tok">--dirt-dark</div><div class="hex">#553720</div><div class="use">Тень земли</div></div></div>
+        <div class="swatch"><div class="chip-color" style="background:#f4b14a"></div><div class="meta"><div class="nm">Warn</div><div class="tok">--warn</div><div class="hex">#f4b14a</div><div class="use">Внимание, redstone-фаза MSPT</div></div></div>
+        <div class="swatch"><div class="chip-color" style="background:#f2585d"></div><div class="meta"><div class="nm">Bad</div><div class="tok">--bad</div><div class="hex">#f2585d</div><div class="use">«Ложь», ошибки, live-точка, ✕</div></div></div>
+      </div>
+
+      <div class="ds-subhead">Чернила (текст)</div>
+      <div class="swatch-grid">
+        <div class="swatch"><div class="chip-color" style="background:#eaf3ec"></div><div class="meta"><div class="nm">Text</div><div class="tok">--text</div><div class="hex">#eaf3ec</div><div class="use">Основной текст, заголовки</div></div></div>
+        <div class="swatch"><div class="chip-color" style="background:#9fb2a6"></div><div class="meta"><div class="nm">Text dim</div><div class="tok">--text-dim</div><div class="hex">#9fb2a6</div><div class="use">Параграфы, вторичный текст</div></div></div>
+        <div class="swatch"><div class="chip-color" style="background:#6d8377"></div><div class="meta"><div class="nm">Text mute</div><div class="tok">--text-mute</div><div class="hex">#6d8377</div><div class="use">Подписи, метки, таймстампы</div></div></div>
+        <div class="swatch"><div class="chip-color" style="background:#08130b"></div><div class="meta"><div class="nm">On grass</div><div class="tok">--on-grass</div><div class="hex">#08130b</div><div class="use">Текст на зелёных плашках</div></div></div>
+      </div>
+    </section>
+
+    <!-- ===== TYPE ===== -->
+    <section class="ds-section" id="type">
+      <div class="ds-sec-head">
+        <span class="num">02</span>
+        <h2>Типографика</h2>
+        <p>Три гарнитуры с чёткими ролями. Все поддерживают кириллицу. Дисплейный шрифт — пиксельный VT323, он же связывает лендинг с эстетикой терминала и дашборда.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="font-card">
+          <div class="big" style="font-family:var(--f-display);font-size:64px;color:var(--text)">Хостинг Aa</div>
+          <div class="glyphs" style="font-family:var(--f-display)">АБВ абв 0123 TPS 20.0 · MSPT</div>
+          <div class="row"><span>VT323</span><span>--f-display / --f-pixel</span></div>
+          <div class="row" style="border:none;padding-top:6px"><span>Заголовки, цифры, бренд</span><span>weight 400</span></div>
+        </div>
+        <div class="font-card">
+          <div class="big" style="font-family:var(--f-mono);font-weight:800;font-size:46px;color:var(--text)">20.0 TPS</div>
+          <div class="glyphs" style="font-family:var(--f-mono)">АБВ абв 0123 /status survival</div>
+          <div class="row"><span>JetBrains Mono</span><span>--f-mono</span></div>
+          <div class="row" style="border:none;padding-top:6px"><span>Данные, метки, кнопки, код</span><span>400–800</span></div>
+        </div>
+      </div>
+      <div class="font-card" style="margin-top:18px">
+        <div class="big" style="font-family:var(--f-body);font-weight:700;font-size:34px;color:var(--text)">Платишь за факт игры</div>
+        <div class="glyphs" style="font-family:var(--f-body);font-size:16px">Гарантированные ядра без оверселла, живой TPS прямо на экране и оплата за факт игры.</div>
+        <div class="row"><span>Manrope</span><span>--f-body</span></div>
+        <div class="row" style="border:none;padding-top:6px"><span>Параграфы, описания, body 17px / 1.55</span><span>400–800</span></div>
+      </div>
+
+      <div class="ds-subhead">Шкала</div>
+      <div class="demo col" style="gap:0">
+        <div class="type-row"><div class="spec"><b>Hero H1</b>VT323 · clamp 46→88px<br>line-height .96</div><div class="type-sample"><span class="h-display" style="font-size:64px">Хостинг, который не врёт</span></div></div>
+        <div class="type-row"><div class="spec"><b>Section title</b>VT323 · clamp 36→62px</div><div class="type-sample"><span class="section-title" style="font-size:46px">Честный тариф</span></div></div>
+        <div class="type-row"><div class="spec"><b>Card title</b>VT323 · 24–26px</div><div class="type-sample"><span style="font-family:var(--f-display);font-size:26px;color:var(--text)">Гарантированное ядро 1:1</span></div></div>
+        <div class="type-row"><div class="spec"><b>Stat value</b>JetBrains Mono 800 · 30px</div><div class="type-sample"><span style="font-family:var(--f-mono);font-weight:800;font-size:30px;color:var(--good)">20.0</span></div></div>
+        <div class="type-row"><div class="spec"><b>Body / lead</b>Manrope · 17–19px</div><div class="type-sample"><span style="font-family:var(--f-body);font-size:19px;color:var(--text-dim)">Спит сервер — не платишь.</span></div></div>
+        <div class="type-row"><div class="spec"><b>Eyebrow / meta</b>Mono 700 · 12px · .22em caps</div><div class="type-sample"><span class="eyebrow">Почему у других лагает</span></div></div>
+      </div>
+    </section>
+
+    <!-- ===== SPACING ===== -->
+    <section class="ds-section" id="space">
+      <div class="ds-sec-head">
+        <span class="num">03</span>
+        <h2>Сетка и отступы</h2>
+        <p>Контент держится в колонке <code class="mono" style="color:var(--grass)">--maxw 1200px</code> с боковыми полями 28px. Вертикальный ритм секций — 100px (70px на мобиле). Расстояния между элементами кратны ~4px и заданы через <code class="mono" style="color:var(--grass)">gap</code>.</p>
+      </div>
+      <table class="tok-table">
+        <thead><tr><th>Токен / класс</th><th>Значение</th><th>Назначение</th></tr></thead>
+        <tbody>
+          <tr><td>--maxw</td><td><span class="mono">1200px</span></td><td>Максимальная ширина контентной колонки</td></tr>
+          <tr><td>.wrap</td><td><span class="mono">padding 0 28px</span></td><td>Центрирующий контейнер + боковые поля (18px на мобиле)</td></tr>
+          <tr><td>.sec</td><td><span class="mono">padding 100px 0</span></td><td>Вертикальный отступ секции (70px ≤600px)</td></tr>
+          <tr><td>.sec-head</td><td><span class="mono">margin-bottom 50px</span></td><td>Отбивка заголовка секции от контента</td></tr>
+          <tr><td>grid gap</td><td><span class="mono">18px</span></td><td>Базовый зазор сеток (фичи, тарифы, метрики)</td></tr>
+          <tr><td>hero-grid gap</td><td><span class="mono">54px</span></td><td>Зазор крупных двухколоночных блоков</td></tr>
+          <tr><td>card padding</td><td><span class="mono">24–28px</span></td><td>Внутренние поля карточек</td></tr>
+        </tbody>
+      </table>
+      <div class="ds-subhead">Брейкпоинты</div>
+      <table class="tok-table">
+        <thead><tr><th>Ширина</th><th>Поведение</th></tr></thead>
+        <tbody>
+          <tr><td>≤ 980px</td><td><span class="mono">Двухколоночные → 1 колонка; сетки 3→2; меню прячется</span></td></tr>
+          <tr><td>≤ 600px</td><td><span class="mono">Все сетки → 1 колонка; поля 18px; секции 70px</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===== SHAPE ===== -->
+    <section class="ds-section" id="shape">
+      <div class="ds-sec-head">
+        <span class="num">04</span>
+        <h2>Форма и тени</h2>
+        <p>Углы всегда прямые — нулевой радиус. Глубину даёт не блюр, а жёсткая пиксельная тень со смещением. Зелёное свечение зарезервировано для «живых» и приоритетных элементов.</p>
+      </div>
+      <div class="grid-2-demo">
+        <div>
+          <div class="demo center"><div class="block" style="width:150px;height:90px"></div></div>
+          <div class="spec-cap"><code>--pix</code> · 5px 5px 0 rgba(0,0,0,.5) — карточки, панели</div>
+        </div>
+        <div>
+          <div class="demo center"><div class="block-2" style="width:150px;height:90px;box-shadow:var(--pix-sm)"></div></div>
+          <div class="spec-cap"><code>--pix-sm</code> · 3px 3px 0 rgba(0,0,0,.45) — чипы, мелочь</div>
+        </div>
+        <div>
+          <div class="demo center"><div style="width:150px;height:90px;background:var(--surface);border:2px solid var(--grass-deep);box-shadow:var(--pix),var(--glow)"></div></div>
+          <div class="spec-cap"><code>--glow</code> · зелёный ореол — live / popular / приоритет</div>
+        </div>
+        <div>
+          <div class="demo center">
+            <div style="width:150px;height:90px;background:var(--grass);border:2px solid var(--grass-deep);box-shadow:0 4px 0 var(--grass-deep),var(--pix-sm)"></div>
+          </div>
+          <div class="spec-cap"><code>0 4px 0 --grass-deep</code> · «3D»-кромка primary-кнопки</div>
+        </div>
+      </div>
+      <table class="tok-table" style="margin-top:24px">
+        <thead><tr><th>Правило</th><th>Значение</th></tr></thead>
+        <tbody>
+          <tr><td>border-radius</td><td><span class="mono">0 — везде, без исключений</span></td></tr>
+          <tr><td>border</td><td><span class="mono">2px solid var(--line) — базовый контур</span></td></tr>
+          <tr><td>border (3px)</td><td><span class="mono">корпус телефона, акцентные рамки</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===== BRAND MARK ===== -->
+    <section class="ds-section" id="brand">
+      <div class="ds-sec-head">
+        <span class="num">05</span>
+        <h2>Бренд-знак</h2>
+        <p>Знак TrueTick — пиксельный <b style="color:var(--text)">TPS-pulse</b>: всплеск тика на сетке 12×12. Канон от 17px и выше идёт с рамкой; на 16px и мельче используется упрощённый вариант — жирнее и без рамки. Рядом со словесным знаком в наве ставится на 28px.</p>
+      </div>
+      <div class="grid-2-demo">
+        <div>
+          <div class="demo center" style="gap:34px">
+            <div style="text-align:center"><span data-icon="brand" data-icon-size="96" style="display:inline-block;box-shadow:var(--pix)"></span><div class="spec-cap" style="margin-top:12px">Канон · ≥17px</div></div>
+            <div style="text-align:center"><span data-icon="brand" data-icon-size="40" style="display:inline-block"></span><div class="spec-cap" style="margin-top:12px">28–40px</div></div>
+          </div>
+          <div class="spec-cap"><code>BrandMark</code> · viewBox 12×12 · crispEdges · в наве <code>size=28</code></div>
+        </div>
+        <div>
+          <div class="demo center" style="gap:34px">
+            <div style="text-align:center"><span data-icon="brandSimplified" data-icon-size="96" style="display:inline-block;box-shadow:var(--pix)"></span><div class="spec-cap" style="margin-top:12px">Simplified</div></div>
+            <div style="text-align:center"><span data-icon="brandSimplified" data-icon-size="32" style="display:inline-block"></span><div class="spec-cap" style="margin-top:12px">≤16px / favicon</div></div>
+          </div>
+          <div class="spec-cap"><code>simplified</code> · жирнее, без рамки — для мелких размеров и иконок приложения</div>
+        </div>
+      </div>
+      <div class="ds-subhead">Словесный знак</div>
+      <div class="demo">
+        <span class="brand" style="font-size:28px"><span data-icon="brand" data-icon-size="28" style="display:inline-flex"></span>TrueTick</span>
+      </div>
+      <div class="spec-cap">Бренд-знак + «TrueTick» шрифтом <code>--f-display</code> (VT323). Грасс-блок допустим как альтернативный знак в игровых контекстах (лендинг/CTA), TPS-pulse — основной системный.</div>
+    </section>
+
+    <!-- ===== ICONS ===== -->
+    <section class="ds-section" id="icons">
+      <div class="ds-sec-head">
+        <span class="num">06</span>
+        <h2>Иконки</h2>
+        <p>Единый пиксельный набор на сетке 24×24 с <code class="mono" style="color:var(--grass)">shape-rendering: crispEdges</code> — без сглаживания, чтобы совпадать с пиксельной эстетикой. База — Pixelarticons (MIT) плюс кастомные. Все наследуют <code class="mono" style="color:var(--grass)">currentColor</code>, кроме грасс-блока с фиксированной палитрой.</p>
+      </div>
+
+      <div class="ds-subhead">Действия</div>
+      <div class="icon-gallery" data-icon-group="action"></div>
+      <div class="ds-subhead">Объекты</div>
+      <div class="icon-gallery" data-icon-group="object"></div>
+      <div class="ds-subhead">Сигналы и данные</div>
+      <div class="icon-gallery" data-icon-group="signal"></div>
+
+      <div class="ds-subhead">Размеры и цвет</div>
+      <div class="demo" style="align-items:center;gap:26px">
+        <span data-icon="server" data-icon-size="16" style="color:var(--text-dim)"></span>
+        <span data-icon="server" data-icon-size="20" style="color:var(--text)"></span>
+        <span data-icon="server" data-icon-size="24" style="color:var(--grass)"></span>
+        <span data-icon="server" data-icon-size="40" style="color:var(--grass-bright)"></span>
+      </div>
+      <div class="spec-cap">Канонические размеры <code>16 / 20 / 24</code> (default 20). Цвет — через <code>color</code> родителя. Внутри <code>.feat .ico</code>, кнопок, чипов и таблиц.</div>
+    </section>
+
+    <!-- ===== MOTIF ===== -->
+    <section class="ds-section" id="motif">
+      <div class="ds-sec-head">
+        <span class="num">07</span>
+        <h2>Мотивы · воксели</h2>
+        <p>Игровой характер задаёт CSS-грасс-блок — чисто на градиентах и inset-тенях, без картинок. Масштабируется переменной <code class="mono" style="color:var(--grass)">--s</code>. Фон страницы несёт еле заметную пиксельную сетку 28×28.</p>
+      </div>
+      <div class="demo" style="align-items:flex-end;gap:26px">
+        <div style="text-align:center"><span class="grass-cube" style="--s:34px"></span><div class="spec-cap" style="margin-top:12px">--s:34px</div></div>
+        <div style="text-align:center"><span class="grass-cube" style="--s:48px"></span><div class="spec-cap" style="margin-top:12px">--s:48px</div></div>
+        <div style="text-align:center"><span class="grass-cube" style="--s:72px"></span><div class="spec-cap" style="margin-top:12px">--s:72px</div></div>
+        <div style="text-align:center"><span class="grass-cube" style="--s:96px"></span><div class="spec-cap" style="margin-top:12px">--s:96px</div></div>
+      </div>
+      <div class="spec-cap"><code>.grass-cube</code> — трава сверху (зелёный + пиксель-крапины), земля снизу (38% высоты), inset-фаски для объёма. Используется в бренде, CTA, изо-сценах.</div>
+      <div class="dd">
+        <div class="dd-card do">
+          <div class="lbl"><span class="grass-cube" style="--s:16px"></span>Делать</div>
+          <ul>
+            <li>1–2 воксельных акцента на экран</li>
+            <li>Грасс-блок в брендинге и ключевых CTA</li>
+            <li>Пиксельная сетка фоном — еле заметно</li>
+          </ul>
+        </div>
+        <div class="dd-card dont">
+          <div class="lbl">Не делать</div>
+          <ul>
+            <li>Не строить целые стены из блоков в UI данных</li>
+            <li>Не скруглять и не блюрить воксели</li>
+            <li>Не использовать эмодзи вместо мотивов в проде</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BUTTONS ===== -->
+    <section class="ds-section" id="buttons">
+      <div class="ds-sec-head">
+        <span class="num">08</span>
+        <h2>Кнопки</h2>
+        <p>Моноширинный текст, прямые углы, тень-смещение. Primary несёт зелёную «3D»-кромку. Наведение сдвигает кнопку на пиксель, нажатие — «утапливает». Transition ступенчатый (<code class="mono" style="color:var(--grass)">steps(2)</code>) ради пиксельного ощущения.</p>
+      </div>
+      <div class="demo">
+        <button class="btn btn-primary">Создать сервер</button>
+        <button class="btn">Смотреть демо</button>
+        <button class="btn btn-ghost">Войти</button>
+        <button class="btn btn-tg">Открыть в Telegram</button>
+        <button class="btn btn-primary btn-lg">Большая primary</button>
+      </div>
+      <table class="tok-table" style="margin-top:22px">
+        <thead><tr><th>Класс</th><th>Роль</th></tr></thead>
+        <tbody>
+          <tr><td>.btn .btn-primary</td><td>Главное действие — травяная заливка + зелёная кромка</td></tr>
+          <tr><td>.btn</td><td>Вторичное — surface-2 фон</td></tr>
+          <tr><td>.btn .btn-ghost</td><td>Третичное — прозрачный фон</td></tr>
+          <tr><td>.btn .btn-tg</td><td>Telegram-действие — фирменный синий #229ED9</td></tr>
+          <tr><td>.btn-lg</td><td>Модификатор размера (17/28px, 16px текст)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===== CHIPS ===== -->
+    <section class="ds-section" id="chips">
+      <div class="ds-sec-head">
+        <span class="num">09</span>
+        <h2>Чипы и статусы</h2>
+        <p>Компактные моноширинные метки. Точка-статус кодирует состояние цветом; «живая» красная точка пульсирует только для real-time индикаторов.</p>
+      </div>
+      <div class="demo">
+        <span class="chip"><span class="live-dot"></span>LIVE · нода RU-1</span>
+        <span class="chip"><span class="dot dot-good"></span>Здоров · TPS 20.0</span>
+        <span class="chip"><span class="dot dot-warn"></span>Внимание · MSPT 38ms</span>
+        <span class="chip"><span class="dot dot-bad"></span>Сбой · оффлайн</span>
+        <span class="chip">0% оверселл</span>
+      </div>
+      <div class="demo">
+        <span class="eyebrow">Видно всё</span>
+        <span class="pop-flag">Выбор комьюнити</span>
+        <span class="save-badge" style="margin:0"><span class="grass-cube" style="--s:18px"></span>55% экономия</span>
+      </div>
+      <div class="spec-cap"><code>.chip</code> · <code>.dot-good / .dot-warn / .dot-bad</code> · <code>.live-dot</code> (пульс) · <code>.eyebrow</code> · <code>.pop-flag</code> · <code>.save-badge</code></div>
+    </section>
+
+    <!-- ===== STATUS STATES ===== -->
+    <section class="ds-section" id="status">
+      <div class="ds-sec-head">
+        <span class="num">10</span>
+        <h2>Статусы сервера</h2>
+        <p>Жизненный цикл сервера отображается честно: переходные состояния показываются как есть и никогда не сворачиваются в «Sleeping». Каждый статус — это <code class="mono" style="color:var(--grass)">.chip</code> с цветной точкой; активные/переходные состояния светятся, спящее — нет.</p>
+      </div>
+      <div class="demo">
+        <span class="chip"><span class="dot" style="background:var(--good);box-shadow:0 0 8px var(--good)"></span>Running</span>
+        <span class="chip"><span class="dot" style="background:var(--warn);box-shadow:0 0 8px var(--warn)"></span>Starting…</span>
+        <span class="chip"><span class="dot" style="background:var(--warn);box-shadow:0 0 8px var(--warn)"></span>Stopping…</span>
+        <span class="chip"><span class="dot" style="background:var(--text-mute)"></span>Sleeping</span>
+        <span class="chip"><span class="dot" style="background:var(--warn);box-shadow:0 0 8px var(--warn)"></span>Preparing world…</span>
+        <span class="chip"><span class="dot" style="background:var(--warn);box-shadow:0 0 8px var(--warn)"></span>Installing…</span>
+        <span class="chip"><span class="dot" style="background:var(--bad);box-shadow:0 0 8px var(--bad)"></span>Install failed</span>
+      </div>
+      <table class="tok-table" style="margin-top:22px">
+        <thead><tr><th>Состояние</th><th>Метка</th><th>Цвет точки</th><th>Свечение</th></tr></thead>
+        <tbody>
+          <tr><td>running</td><td><span class="mono">Running</span></td><td><span class="mono">--good</span></td><td><span class="mono">да</span></td></tr>
+          <tr><td>starting</td><td><span class="mono">Starting…</span></td><td><span class="mono">--warn</span></td><td><span class="mono">да</span></td></tr>
+          <tr><td>stopping</td><td><span class="mono">Stopping…</span></td><td><span class="mono">--warn</span></td><td><span class="mono">да</span></td></tr>
+          <tr><td>hibernated</td><td><span class="mono">Sleeping</span></td><td><span class="mono">--text-mute</span></td><td><span class="mono">нет</span></td></tr>
+          <tr><td>hibernated · !baked</td><td><span class="mono">Preparing world…</span></td><td><span class="mono">--warn</span></td><td><span class="mono">да</span></td></tr>
+          <tr><td>installing</td><td><span class="mono">Installing…</span></td><td><span class="mono">--warn</span></td><td><span class="mono">да</span></td></tr>
+          <tr><td>install_failed</td><td><span class="mono">Install failed</span></td><td><span class="mono">--bad</span></td><td><span class="mono">да</span></td></tr>
+        </tbody>
+      </table>
+      <div class="spec-cap"><code>StatusChip</code> · неизвестное состояние показывает сырой текст состояния, а не вводящее в заблуждение «Sleeping»</div>
+    </section>
+
+    <!-- ===== NAV ===== -->
+    <section class="ds-section" id="nav">
+      <div class="ds-sec-head">
+        <span class="num">11</span>
+        <h2>Навигация</h2>
+        <p>Липкая шапка с блюром-подложкой, моноширинными ссылками и пиксельным переключателем языка. Бренд всегда с грасс-блоком слева.</p>
+      </div>
+      <div class="demo col" style="padding:0;overflow:hidden">
+        <div class="nav" style="position:static">
+          <div class="nav-in" style="padding:0 22px">
+            <a class="brand" href="#"><span class="grass-cube" style="--s:30px"></span>TrueTick</a>
+            <div class="nav-links">
+              <a href="#">Возможности</a><a href="#">Цены</a><a href="#">Калькулятор</a><a href="#">FAQ</a>
+            </div>
+            <div class="nav-right">
+              <div class="lang"><button class="on">RU</button><button>EN</button></div>
+              <a href="#" class="btn btn-primary">Создать сервер</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="spec-cap"><code>.nav</code> sticky + blur · <code>.nav-links</code> mono 14px · <code>.lang</code> сегмент-переключатель (активный = травяная заливка)</div>
+    </section>
+
+    <!-- ===== TABS ===== -->
+    <section class="ds-section" id="tabs">
+      <div class="ds-sec-head">
+        <span class="num">12</span>
+        <h2>Вкладки</h2>
+        <p>Переключение разделов на странице сервера (Console / Files / Backups / Settings / Plugins). Реализованы на тех же кнопках: активная вкладка — <code class="mono" style="color:var(--grass)">.btn.btn-primary</code>, остальные — <code class="mono" style="color:var(--grass)">.btn</code>. Все панели остаются смонтированными, чтобы история консоли и несохранённые правки переживали переключение.</p>
+      </div>
+      <div class="demo col">
+        <div class="mono" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary">Console</button>
+          <button class="btn">Files</button>
+          <button class="btn">Backups</button>
+          <button class="btn">Settings</button>
+          <button class="btn">Plugins</button>
+        </div>
+      </div>
+      <div class="spec-cap"><code>Tabs</code> · role="tablist" · активная <code>aria-selected</code> + <code>.btn-primary</code> · панели скрываются через <code>hidden</code>, не размонтируются</div>
+    </section>
+
+    <!-- ===== FORMS ===== -->
+    <section class="ds-section" id="forms">
+      <div class="ds-sec-head">
+        <span class="num">13</span>
+        <h2>Формы</h2>
+        <p>Поля ввода — прямоугольные, тёмные, с 2px бордером. Слайдер использует квадратный травяной ползунок с зелёной кромкой; значение всегда дублируется моноширинной цифрой.</p>
+      </div>
+      <div class="demo col" style="max-width:480px">
+        <div class="ctrl" style="margin:0">
+          <div class="ctrl-top"><label>Память сервера</label><span class="val">4 ГБ</span></div>
+          <input type="range" min="2" max="16" value="4">
+        </div>
+        <div class="ctrl" style="margin:0">
+          <div class="ctrl-top"><label>Активных часов в день</label><span class="val">5 ч</span></div>
+          <input type="range" min="1" max="24" value="5">
+        </div>
+      </div>
+      <div class="spec-cap"><code>input[type=range]</code> · трек #0a100c + 2px бордер · ползунок 22×22 травяной, без радиуса · <code>.ctrl-top .val</code> зелёная цифра</div>
+    </section>
+
+    <!-- ===== PANEL ===== -->
+    <section class="ds-section" id="panel">
+      <div class="ds-sec-head">
+        <span class="num">14</span>
+        <h2>Дашборд · панель</h2>
+        <p>Базовая оболочка любого дашборд-виджета: заголовок с грасс-блоком, именем хоста и LIVE-индикатором, под ним — тело с зелёным свечением по контуру.</p>
+      </div>
+      <div class="demo center">
+        <div class="dash" style="width:100%;max-width:520px">
+          <div class="dash-head">
+            <span class="grass-cube" style="--s:22px"></span>
+            <span class="title">survival.truetick.gg</span>
+            <span class="meta"><span class="chip" style="padding:4px 9px"><span class="live-dot"></span>LIVE</span></span>
+          </div>
+          <div class="dash-body">
+            <div class="console-line"><span class="t">[12:04:51]</span> <span class="ok">✓</span> Сервер проснулся по коннекту игрока</div>
+            <div class="console-line" style="margin-top:6px"><span class="t">[12:04:52]</span> Paper 1.20.6 · ядро закреплено 1:1</div>
+          </div>
+        </div>
+      </div>
+      <div class="spec-cap"><code>.dash</code> → <code>.dash-head</code> (грасс-блок + .title + .meta) → <code>.dash-body</code>. Контур: <code>--pix</code> + <code>--glow</code>.</div>
+    </section>
+
+    <!-- ===== STATS ===== -->
+    <section class="ds-section" id="stats">
+      <div class="ds-sec-head">
+        <span class="num">15</span>
+        <h2>Дашборд · метрики</h2>
+        <p>Ключевые показатели — крупные моноширинные цифры с заглавной меткой и опциональной единицей/подписью. Цвет значения кодирует здоровье.</p>
+      </div>
+      <div class="demo">
+        <div class="stat-row" style="width:100%;margin:0">
+          <div class="stat"><div class="k">Игроки</div><div class="v">4</div></div>
+          <div class="stat"><div class="k">TPS</div><div class="v" style="color:var(--good)">20.0</div><div class="sub" style="color:var(--good)">Здоровый тик</div></div>
+          <div class="stat"><div class="k">MSPT</div><div class="v">8.1<span class="u">ms</span></div></div>
+        </div>
+      </div>
+      <div class="spec-cap"><code>.stat-row</code> (3 колонки) → <code>.stat</code> → <code>.k</code> метка / <code>.v</code> значение / <code>.u</code> единица / <code>.sub</code> подпись</div>
+    </section>
+
+    <!-- ===== GRAPH ===== -->
+    <section class="ds-section" id="graph">
+      <div class="ds-sec-head">
+        <span class="num">16</span>
+        <h2>Дашборд · график TPS</h2>
+        <p>Главный «герой-доказательство». Ступенчатая линия (pixelated), травяная заливка-градиент к нулю, пунктирная опорная линия 20 TPS, квадратная голова-точка. На лендинге рисуется на <code class="mono" style="color:var(--grass)">&lt;canvas&gt;</code> в реальном времени.</p>
+      </div>
+      <div class="demo">
+        <div class="graph-wrap" style="width:100%">
+          <div class="graph-top">
+            <span class="lbl">Тики в секунду · окно 60с</span>
+            <span class="cur" style="color:var(--good)">20.0 TPS</span>
+          </div>
+          <svg viewBox="0 0 600 120" preserveAspectRatio="none" style="width:100%;height:120px;display:block">
+            <defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(108,194,74,.34)"/><stop offset="1" stop-color="rgba(108,194,74,0)"/></linearGradient></defs>
+            <line x1="0" y1="14" x2="600" y2="14" stroke="rgba(84,224,136,.35)" stroke-width="1" stroke-dasharray="4 4"/>
+            <polygon points="0,18 80,18 80,24 160,24 160,16 240,16 240,40 320,40 320,20 400,20 400,28 480,28 480,18 560,18 560,22 600,22 600,120 0,120" fill="url(#gg)"/>
+            <polyline points="0,18 80,18 80,24 160,24 160,16 240,16 240,40 320,40 320,20 400,20 400,28 480,28 480,18 560,18 560,22 600,22" fill="none" stroke="#8fe35c" stroke-width="2"/>
+            <rect x="597" y="19" width="6" height="6" fill="#8fe35c"/>
+          </svg>
+        </div>
+      </div>
+      <div class="ds-subhead">Разбивка MSPT по фазам</div>
+      <div class="demo col">
+        <div style="display:flex;height:22px;border:2px solid var(--line);overflow:hidden;width:100%">
+          <div style="width:46%;background:var(--grass)"></div>
+          <div style="width:24%;background:var(--emerald)"></div>
+          <div style="width:18%;background:var(--warn)"></div>
+          <div style="width:12%;background:var(--dirt)"></div>
+        </div>
+        <div class="mono" style="font-size:12px;color:var(--text-mute);display:flex;gap:16px;flex-wrap:wrap">
+          <span style="color:var(--grass)">■ entities 46%</span>
+          <span style="color:var(--emerald)">■ tick 24%</span>
+          <span style="color:var(--warn)">■ redstone 18%</span>
+          <span style="color:var(--dirt)">■ chunks 12%</span>
+        </div>
+      </div>
+      <div class="spec-cap"><code>.graph-wrap</code> · линия <code>--grass-bright</code> 2px · заливка градиент <code>--grass</code>→0 · фон <code>#0a100c</code></div>
+    </section>
+
+    <!-- ===== SPARKLINE ===== -->
+    <section class="ds-section" id="sparkline">
+      <div class="ds-sec-head">
+        <span class="num">17</span>
+        <h2>Спарклайн</h2>
+        <p>Компактный исторический график без зависимостей — простая SVG-ломаная. Честный по умолчанию: при меньше чем двух точках не рисуется ничего (никаких фальшивых прямых). Используется под живыми метриками на странице сервера.</p>
+      </div>
+      <div class="demo" style="gap:34px">
+        <div>
+          <svg width="220" height="48" viewBox="0 0 220 48" role="img" aria-label="TPS history" style="max-width:100%;height:auto">
+            <polyline points="0,5 24,5 49,8 73,6 98,14 122,7 147,9 171,5 196,7 220,6" fill="none" stroke="var(--grass)" stroke-width="2"></polyline>
+          </svg>
+          <div class="mono" style="font-size:11px;color:var(--text-mute);margin-top:4px">TPS · last 10 samples</div>
+        </div>
+        <div>
+          <svg width="220" height="48" viewBox="0 0 220 48" role="img" aria-label="MSPT history" style="max-width:100%;height:auto">
+            <polyline points="0,38 24,36 49,40 73,30 98,34 122,28 147,33 171,31 196,35 220,32" fill="none" stroke="var(--text-dim)" stroke-width="2"></polyline>
+          </svg>
+          <div class="mono" style="font-size:11px;color:var(--text-mute);margin-top:4px">MSPT · cap 50ms</div>
+        </div>
+      </div>
+      <div class="spec-cap"><code>Sparkline</code> · 220×48 · <code>stroke</code> — <code>--grass</code> (TPS) / <code>--text-dim</code> (MSPT) · нормализация по <code>max</code> (TPS 20, MSPT 50)</div>
+    </section>
+
+    <!-- ===== CONSOLE ===== -->
+    <section class="ds-section" id="console">
+      <div class="ds-sec-head">
+        <span class="num">18</span>
+        <h2>Дашборд · консоль</h2>
+        <p>Живая консоль сервера: моноширинный лог-область с автоскроллом, поле ввода с автодополнением команд (↑↓ история, Tab/Enter — выбор) и кнопка Run. Тот же моноширинный стиль — для CLI-вывода (миграция).</p>
+      </div>
+      <div class="demo col">
+        <div style="width:100%">
+          <pre class="mono" style="background:#0a100c;border:2px solid var(--line);padding:12px;height:160px;overflow:auto;white-space:pre-wrap;margin:0;font-size:12.5px;color:var(--text-dim)">&gt; say hello
+[Server] hello
+&gt; time set day
+Set the time to 1000
+&gt; list
+There are 4 of a max of 20 players online: alex, mira, theo, dev</pre>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <div style="position:relative;flex:1">
+              <ul class="mono" style="position:absolute;bottom:100%;left:0;right:0;list-style:none;margin:0 0 4px;padding:0;background:#0a100c;border:2px solid var(--line)">
+                <li style="padding:6px 10px;font-size:13px;background:var(--line);color:var(--text)">gamemode survival</li>
+                <li style="padding:6px 10px;font-size:13px;color:var(--text)">gamemode creative</li>
+                <li style="padding:6px 10px;font-size:13px;color:var(--text)">gamemode adventure</li>
+              </ul>
+              <input class="mono" value="gamemode" readonly style="width:100%;box-sizing:border-box;padding:10px;background:#0a100c;border:2px solid var(--line);color:var(--text)">
+            </div>
+            <button class="btn btn-primary" type="button">Run</button>
+          </div>
+        </div>
+      </div>
+      <div class="spec-cap"><code>Console</code> · <code>&lt;pre&gt;</code> лог #0a100c · combobox-ввод + выпадающий список (выделение — <code>--line</code>) · кнопка Run <code>.btn-primary</code>, <code>disabled</code> пока выполняется</div>
+    </section>
+
+    <!-- ===== SERVER CARD ===== -->
+    <section class="ds-section" id="servercard">
+      <div class="ds-sec-head">
+        <span class="num">19</span>
+        <h2>Карточка сервера</h2>
+        <p>Элемент списка на главной дашборда: весь <code class="mono" style="color:var(--grass)">.block</code> — кликабельная ссылка. Грасс-блок, имя хоста моноширинным, статус справа; ниже — copy-чип адреса и параметры (RAM · тариф).</p>
+      </div>
+      <div class="demo col" style="max-width:520px">
+        <a class="block" href="#servercard" style="display:block;padding:20px;text-decoration:none">
+          <div style="display:flex;align-items:center;gap:12px">
+            <span data-icon="grassBlock" data-icon-size="26"></span>
+            <strong style="font-family:var(--f-mono)">survival.truetick.gg</strong>
+            <span style="margin-left:auto"><span class="chip"><span class="dot" style="background:var(--good);box-shadow:0 0 8px var(--good)"></span>Running</span></span>
+          </div>
+          <div class="mono" style="display:flex;align-items:center;gap:10px;color:var(--text-mute);font-size:13px;margin-top:10px;flex-wrap:wrap">
+            <span class="chip"><span class="mono">survival.truetick.gg</span> <span style="color:var(--text-mute)">⧉</span></span>
+            <span>4096 MB · metered</span>
+          </div>
+        </a>
+      </div>
+      <div class="spec-cap"><code>ServerCard</code> · <code>.block</code> как <code>&lt;a&gt;</code> · <code>IconGrassBlock</code> 26px · <code>StatusChip</code> · <code>CopyChip</code> (клик не всплывает до ссылки)</div>
+    </section>
+
+    <!-- ===== COMPARE ===== -->
+    <section class="ds-section" id="compare">
+      <div class="ds-sec-head">
+        <span class="num">20</span>
+        <h2>Сравнение и аллокация</h2>
+        <p>Парный паттерн «они / мы»: красно-коричневая карточка оппонента против зелёной нашей со свечением. Бар-аллокация наглядно показывает «обрезок ядра» против целого ядра.</p>
+      </div>
+      <div class="demo col">
+        <div class="compare" style="width:100%">
+          <div class="compare-card them">
+            <div class="who">Типичный оверселлер</div>
+            <h3>≈100 серверов на ядро</h3>
+            <ul class="cmp-list">
+              <li><span class="ic">✕</span><span>CPU поделён 100:1 — лаги в пик</span></li>
+              <li><span class="ic">✕</span><span>Метрики скрыты от клиента</span></li>
+            </ul>
+          </div>
+          <div class="compare-card us">
+            <div class="who">TrueTick</div>
+            <h3>Гарантированное ядро 1:1</h3>
+            <ul class="cmp-list">
+              <li><span class="ic">✓</span><span>High-freq ядро закреплено за сервером</span></li>
+              <li><span class="ic">✓</span><span>Живой TPS/MSPT виден всегда</span></li>
+            </ul>
+            <div class="alloc">
+              <div class="bar"><div class="seg" style="width:100%;background:linear-gradient(90deg,var(--grass-deep),var(--grass))"></div></div>
+              <div class="cap" style="color:var(--grass)">Ваш сервер — целое ядро</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="spec-cap"><code>.compare-card.them</code> (#16100f / бордер #3a2420) vs <code>.compare-card.us</code> (зелёный бордер + glow) · <code>.alloc .bar</code></div>
+    </section>
+
+    <!-- ===== FEATURE ===== -->
+    <section class="ds-section" id="feature">
+      <div class="ds-sec-head">
+        <span class="num">21</span>
+        <h2>Карточка фичи</h2>
+        <p>Квадратная иконка-плашка (моноширинный глиф), заголовок VT323, описание. На hover — сдвиг и зелёный бордер.</p>
+      </div>
+      <div class="demo">
+        <div class="feat-grid" id="featGrid" style="width:100%;grid-template-columns:repeat(3,1fr)">
+          <div class="feat"><div class="ico"><span data-icon="command" data-icon-size="24" style="color:var(--grass)"></span></div><h4>Веб-консоль</h4><p>Живая консоль с автодополнением команд прямо в браузере.</p></div>
+          <div class="feat"><div class="ico"><span data-icon="archive" data-icon-size="24" style="color:var(--grass)"></span></div><h4>Авто-бэкапы</h4><p>Снимки по расписанию, откат в один клик, выгрузка к себе.</p></div>
+          <div class="feat"><div class="ico"><span data-icon="zap" data-icon-size="24" style="color:var(--grass)"></span></div><h4>Wake-on-join</h4><p>Прокси держит игрока, пока сервер просыпается за секунды.</p></div>
+        </div>
+      </div>
+      <div class="spec-cap"><code>.feat</code> → <code>.ico</code> 46×46 + глиф · <code>h4</code> VT323 19px · hover: translate + <code>--grass-deep</code> бордер</div>
+    </section>
+
+    <!-- ===== PRICING ===== -->
+    <section class="ds-section" id="pricing">
+      <div class="ds-sec-head">
+        <span class="num">22</span>
+        <h2>Карточка тарифа</h2>
+        <p>Тег категории, имя VT323, цена крупным дисплейным, список с зелёными маркерами и кнопка снизу. Популярный тариф получает <code class="mono" style="color:var(--grass)">.pop</code>: зелёный бордер, свечение и флаг.</p>
+      </div>
+      <div class="demo">
+        <div class="price-grid" style="width:100%;grid-template-columns:repeat(2,1fr)">
+          <div class="price">
+            <div class="tag">METERED</div>
+            <h3>Metered</h3>
+            <div class="blurb">Платишь за часы игры. Спит — не платишь.</div>
+            <div class="amt">₽0,45<small>/ГБ-час</small></div>
+            <ul>
+              <li><span class="ck">▸</span><span>Scale-to-zero + wake-on-join</span></li>
+              <li><span class="ck">▸</span><span>Гарантированное ядро 1:1</span></li>
+              <li><span class="ck">▸</span><span>Живой TPS/MSPT дашборд</span></li>
+            </ul>
+            <button class="btn">Выбрать</button>
+          </div>
+          <div class="price pop">
+            <span class="pop-flag">Выбор комьюнити</span>
+            <div class="tag">FLAT</div>
+            <h3>Flat 24/7</h3>
+            <div class="blurb">Всегда онлайн. Фикс в месяц, без сюрпризов.</div>
+            <div class="amt">₽590<small>/мес</small></div>
+            <ul>
+              <li><span class="ck">▸</span><span>Сервер онлайн круглосуточно</span></li>
+              <li><span class="ck">▸</span><span>Приоритетная нода, низкий пинг</span></li>
+              <li><span class="ck">▸</span><span>Алерты TPS в Telegram</span></li>
+            </ul>
+            <button class="btn btn-primary">Выбрать</button>
+          </div>
+        </div>
+      </div>
+      <div class="spec-cap"><code>.price</code> / <code>.price.pop</code> · <code>.amt</code> VT323 40px · маркер <code>.ck</code> ▸ зелёный · кнопка прижата <code>margin-top:auto</code></div>
+    </section>
+
+    <!-- ===== CALC ===== -->
+    <section class="ds-section" id="calc">
+      <div class="ds-sec-head">
+        <span class="num">23</span>
+        <h2>Калькулятор</h2>
+        <p>Двухпанельный блок: слева слайдеры на surface, справа результат на градиенте с крупной зелёной суммой, бар-сравнением и бейджем экономии.</p>
+      </div>
+      <div class="demo center" style="padding:18px">
+        <div class="calc" style="width:100%">
+          <div class="calc-controls">
+            <div class="ctrl"><div class="ctrl-top"><label>Память сервера</label><span class="val">4 ГБ</span></div><input type="range" min="2" max="16" value="4"></div>
+            <div class="ctrl" style="margin:0"><div class="ctrl-top"><label>Часов в день</label><span class="val">5 ч</span></div><input type="range" min="1" max="24" value="5"></div>
+          </div>
+          <div class="calc-out">
+            <div class="mono" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim)">Metered · в месяц</div>
+            <div class="big" style="margin-top:10px">₽270<span class="cur"> /мес</span></div>
+            <div class="save-badge"><span class="grass-cube" style="--s:18px"></span>55% экономия · ₽330/мес</div>
+            <div class="calc-cmp">
+              <div class="calc-bar"><div class="lab"><span>TrueTick metered</span><span>₽270</span></div><div class="track"><div class="fill" style="width:45%;background:linear-gradient(90deg,var(--grass-deep),var(--grass))"></div></div></div>
+              <div class="calc-bar"><div class="lab"><span>Обычный flat 24/7</span><span>₽600</span></div><div class="track"><div class="fill" style="width:100%;background:linear-gradient(90deg,#3a2420,var(--bad))"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="spec-cap"><code>.calc</code> → <code>.calc-controls</code> + <code>.calc-out</code> · <code>.big</code> сумма VT323 · <code>.calc-bar</code> сравнение metered/flat</div>
+    </section>
+
+    <!-- ===== MIGRATION ===== -->
+    <section class="ds-section" id="migration">
+      <div class="ds-sec-head">
+        <span class="num">24</span>
+        <h2>Шаги миграции</h2>
+        <p>Нумерованные строки-шаги (номер VT323) и визуал-схема потока с грасс-блоком как пунктом назначения и двунаправленной стрелкой (anti-lock-in).</p>
+      </div>
+      <div class="grid-2-demo">
+        <div class="demo col">
+          <div class="mig-step"><div class="n">1</div><div><h4>Дай адрес или загрузи бэкап</h4><p>Aternos, Exaroton и flat-хосты.</p></div></div>
+          <div class="mig-step"><div class="n">2</div><div><h4>Переносим мир, плагины и конфиги</h4><p>Версия ядра один в один.</p></div></div>
+          <div class="mig-step"><div class="n">3</div><div><h4>Проверяем TPS и отдаём ключи</h4><p>Смотрим тик вместе.</p></div></div>
+        </div>
+        <div class="demo center">
+          <div class="mig-visual" style="width:100%">
+            <div class="mig-flow">
+              <div class="mig-node"><div class="box">📦</div><span>Старый хост</span></div>
+              <div class="mig-arrows"><span>──▶</span><span style="color:var(--text-mute);font-size:11px">в обе стороны</span><span>◀──</span></div>
+              <div class="mig-node"><div class="box"><span class="grass-cube" style="--s:42px"></span></div><span style="color:var(--grass)">TrueTick</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="spec-cap"><code>.mig-step</code> (.n номер VT323) · <code>.mig-visual</code> → <code>.mig-flow</code> / <code>.mig-node .box</code> 78×78</div>
+    </section>
+
+    <!-- ===== TELEGRAM ===== -->
+    <section class="ds-section" id="telegram">
+      <div class="ds-sec-head">
+        <span class="num">25</span>
+        <h2>Telegram и SLA</h2>
+        <p>Мокап телефона с чат-пузырями (бот слева, пользователь — травяной справа) и плитки SLA с дисплейными значениями.</p>
+      </div>
+      <div class="grid-2-demo">
+        <div class="demo center">
+          <div class="phone">
+            <div class="scr">
+              <div class="tg-msg me">/status survival</div>
+              <div class="tg-msg bot">🟢 Онлайн · TPS 20.0 · 4 игрока</div>
+              <div class="tg-msg me">лагает вечером?</div>
+              <div class="tg-msg bot">MSPT в норме (8.2мс). Инженер на связи 👋</div>
+            </div>
+          </div>
+        </div>
+        <div class="demo col" style="justify-content:center">
+          <div class="sla-row" style="margin:0">
+            <div class="sla"><div class="v">&lt; 10 мин</div><div class="k">ответ поддержки</div></div>
+            <div class="sla"><div class="v">не боты</div><div class="k">живые инженеры</div></div>
+            <div class="sla"><div class="v">авто</div><div class="k">алерты TPS</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="spec-cap"><code>.phone .scr</code> · <code>.tg-msg.bot / .tg-msg.me</code> (травяной) · <code>.sla</code> (.v VT323 / .k mono)</div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="ds-section" id="faq">
+      <div class="ds-sec-head">
+        <span class="num">26</span>
+        <h2>FAQ-аккордеон</h2>
+        <p>Моноширинный вопрос-кнопка с плюсом справа, который вращается в крестик при раскрытии. Раскрытие через анимацию <code class="mono" style="color:var(--grass)">max-height</code>.</p>
+      </div>
+      <div class="demo col">
+        <div class="faq" style="max-width:none;width:100%">
+          <div class="faq-item open">
+            <button class="faq-q">Что такое scale-to-zero и не выкинет ли меня?<span class="pm">+</span></button>
+            <div class="faq-a" style="max-height:120px"><div class="faq-a-in">Когда на сервере никого нет, он засыпает и не тратит ресурс. При коннекте wake-on-join держит тебя, пока сервер просыпается — обычно секунды.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">Почему вы дороже бесплатного Aternos?<span class="pm">+</span></button>
+            <div class="faq-a"><div class="faq-a-in">Мы продаём честный ресурс, а не сон с очередями.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="spec-cap"><code>.faq-item.open</code> вращает <code>.pm</code> на 45° · контент — <code>.faq-a</code> max-height transition</div>
+    </section>
+
+    <!-- ===== CTA + FOOTER ===== -->
+    <section class="ds-section" id="cta" style="border-bottom:none">
+      <div class="ds-sec-head">
+        <span class="num">27</span>
+        <h2>CTA-полоса и футер</h2>
+        <p>Финальный призыв — зелёная карточка со свечением и грасс-блоком по центру. Футер: 4 колонки ссылок, копирайт и пиксельные плашки платёжных методов.</p>
+      </div>
+      <div class="demo center" style="padding:18px">
+        <div class="cta-band" style="width:100%;padding:40px">
+          <span class="grass-cube" style="--s:42px;margin:0 auto 18px"></span>
+          <h2 class="h-display" style="font-size:40px">Поставь сервер, который не врёт</h2>
+          <p class="section-sub" style="margin:14px auto 22px">Создание за минуту. Пополнение через СБП.</p>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-primary btn-lg">Создать сервер</button>
+            <button class="btn btn-tg btn-lg">Открыть в Telegram</button>
+          </div>
+        </div>
+      </div>
+      <div class="demo col" style="margin-top:18px">
+        <div class="foot-bottom" style="margin:0;padding:0;border:none;width:100%">
+          <span class="mono" style="font-size:13px;color:var(--text-mute)">© 2026 TrueTick</span>
+          <div class="pay">
+            <span class="pay-badge">СБП</span>
+            <span class="pay-badge">ЮKassa</span>
+            <span class="pay-badge">Telegram</span>
+          </div>
+        </div>
+      </div>
+      <div class="spec-cap"><code>.cta-band</code> зелёный бордер + glow · <code>.foot-grid</code> 4 колонки · <code>.pay-badge</code> платёжные методы</div>
+    </section>
+
+    <!-- ===== MOTION ===== -->
+    <section class="ds-section" id="motion" style="border-bottom:none">
+      <div class="ds-sec-head">
+        <span class="num">28</span>
+        <h2>Движение</h2>
+        <p>Анимация сдержанная и «пиксельная»: ступенчатые transition, мягкий пульс live-точки, лёгкое покачивание парящих блоков. Всё уважает prefers-reduced-motion на проде.</p>
+      </div>
+      <table class="tok-table">
+        <thead><tr><th>Имя</th><th>Параметры</th><th>Где</th></tr></thead>
+        <tbody>
+          <tr><td>hover (btn/feat)</td><td><span class="mono">transform/shadow .08–.1s steps(2)</span></td><td>Кнопки, карточки — пиксельный «клик»</td></tr>
+          <tr><td>pulse</td><td><span class="mono">1.6s infinite — расходящееся кольцо</span></td><td>.live-dot (real-time индикатор)</td></tr>
+          <tr><td>bob</td><td><span class="mono">6s ease-in-out — ±12px, rotate -3°</span></td><td>.cube-float (парящие воксели)</td></tr>
+          <tr><td>faq max-height</td><td><span class="mono">.28s ease</span></td><td>Раскрытие аккордеона</td></tr>
+        </tbody>
+      </table>
+      <div class="demo" style="margin-top:22px">
+        <span class="chip"><span class="live-dot"></span>pulse</span>
+        <span class="grass-cube cube-float" style="--s:40px"></span>
+        <button class="btn btn-primary">наведи / нажми</button>
+      </div>
+    </section>
+
+    <!-- ===== CREATE SERVER FORM ===== -->
+    <section class="ds-section" id="create-server">
+      <div class="ds-sec-head">
+        <span class="num">29</span>
+        <h2>Форма создания сервера</h2>
+        <p>Сетка полей (<code class="mono" style="color:var(--grass)">gap 18</code>) с сегмент-переключателем типа (Plugins / Mods / Modpack) на тех же кнопках. Адрес хоста показывается живьём, RAM — с инлайн-ценой. Честность в UI: при исчерпании ёмкости — «we don't oversell», а не фейковый слот.</p>
+      </div>
+      <div class="demo center">
+        <form class="block" style="display:grid;gap:18px;width:100%;max-width:520px;padding:26px" onsubmit="return false">
+          <div class="mono" style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary">Plugins (Paper)</button>
+            <button type="button" class="btn">Mods (loader)</button>
+            <button type="button" class="btn">Modpack</button>
+          </div>
+          <label class="field-label">Hostname
+            <input class="field" value="survival" readonly>
+            <span class="field-hint ok">address: <b>survival.truetick.gg</b></span>
+          </label>
+          <label class="field-label">RAM (MB)
+            <select class="field"><option>4096 MB (4 GB) — flat $12/mo · metered ~$0.028/active hr</option></select>
+          </label>
+          <label class="field-label">Plan
+            <select class="field"><option>Metered — Pay per played GB-hour — sleeps free</option><option>Flat 24/7 — Always online</option></select>
+          </label>
+          <label class="field-label">Version
+            <select class="field"><option>1.20.6</option></select>
+          </label>
+          <p class="field-hint">3 slots free at 4096 MB</p>
+          <button class="btn btn-primary" type="button">Create</button>
+        </form>
+      </div>
+      <div class="spec-cap"><code>CreateServerForm</code> · поля <code>.field</code> / <code>.field-label</code> · подсказки <code>.field-hint.ok</code> (валидный адрес) / <code>.field-hint.bad</code> · кнопка <code>disabled</code> при нехватке слотов/RAM/лимите аккаунта</div>
+    </section>
+
+    <!-- ===== SERVER PROPERTIES ===== -->
+    <section class="ds-section" id="server-props">
+      <div class="ds-sec-head">
+        <span class="num">30</span>
+        <h2>Настройки сервера</h2>
+        <p>server.properties сгруппированы по смыслу (Core gameplay / Spawning &amp; world / Access / Sleep). Каждое поле — <code class="mono" style="color:var(--grass)">.prop-field</code> в auto-fill сетке minmax(220px). bool/enum → <code class="mono" style="color:var(--grass)">select</code> с «default», int → number, text → input.</p>
+      </div>
+      <div class="demo col">
+        <div class="prop-group" style="width:100%">
+          <h3>Core gameplay</h3>
+          <div class="prop-grid">
+            <label class="prop-field"><span>Game mode</span><select class="field field--sm"><option>survival</option><option>creative</option></select></label>
+            <label class="prop-field"><span>Difficulty</span><select class="field field--sm"><option>normal</option><option>hard</option></select></label>
+            <label class="prop-field"><span>PvP</span><select class="field field--sm"><option>default</option><option>on</option><option>off</option></select></label>
+            <label class="prop-field"><span>Max players</span><input class="field field--sm" type="number" value="20"></label>
+            <label class="prop-field"><span>View distance</span><input class="field field--sm" type="number" value="10"></label>
+            <label class="prop-field"><span>Level seed</span><input class="field field--sm" placeholder="default"></label>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="btn btn-primary" type="button">Save settings</button>
+          <span class="mono" style="font-size:13px;color:var(--good)">Saved.</span>
+        </div>
+      </div>
+      <div class="spec-cap"><code>ServerProperties</code> · <code>.prop-group &gt; h3</code> заголовок группы · пустое значение = «default» (не пишется) · статус сохранения <code>--good</code>/<code>--bad</code> · «Changes apply on the next restart» пока сервер запущен</div>
+    </section>
+
+    <!-- ===== MODPACK PICKER ===== -->
+    <section class="ds-section" id="modpack-picker">
+      <div class="ds-sec-head">
+        <span class="num">31</span>
+        <h2>Выбор модпака</h2>
+        <p>Поиск-и-выбор с Modrinth/CurseForge: дебаунс-поиск, список результатов (иконка + имя + описание), карточка выбранного и <b style="color:var(--text)">закреплённая версия</b> (обновляется только по выбору — анти-lock-in).</p>
+      </div>
+      <div class="demo col" style="max-width:520px">
+        <label class="field-label" style="width:100%">Modpack
+          <input class="field" value="create" readonly>
+        </label>
+        <ul class="pick-list" style="width:100%">
+          <li><button type="button"><span data-icon="box" data-icon-size="24" style="color:var(--grass)"></span><span><strong>Create: Above and Beyond</strong><br><span class="desc">Tech progression pack built around Create.</span></span></button></li>
+          <li><button type="button"><span data-icon="box" data-icon-size="24" style="color:var(--grass)"></span><span><strong>Create: Astral</strong><br><span class="desc">Skyblock expert pack.</span></span></button></li>
+        </ul>
+        <div class="picked" style="width:100%">Selected: <strong>Create: Above and Beyond</strong>
+          <label class="field-label" style="display:block;margin-top:8px">Pack version (pinned — upgrades only when you choose)
+            <select class="field"><option>1.3.2 — MC 1.18.2 (forge)</option></select>
+          </label>
+        </div>
+      </div>
+      <div class="spec-cap"><code>ModpackPicker</code> · <code>.pick-list</code> (бордер между li) · <code>.picked</code> (зелёный бордер + glow) · версия закреплена · hidden-поля пишут в <code>createServerAction</code></div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // sidebar scroll-spy
+  (function () {
+    const links = [...document.querySelectorAll('.ds-nav-group a')];
+    const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+    const secs = [...document.querySelectorAll('.ds-section, .ds-hero')];
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(l => l.classList.remove('on'));
+          const a = map.get(e.target.id);
+          if (a) a.classList.add('on');
+        }
+      });
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+    secs.forEach(s => obs.observe(s));
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+---
+title: Ephemeral test server
+description: Spin up a server, run a test, and tear it down — the metered + scale-to-zero fit for CI and agents.
+---
+
+import { Callout, Steps, Tabs } from 'nextra/components'
+
+# Ephemeral test server
+
+Need a real Minecraft server for a few minutes — to run an integration test, validate a plugin, or let
+an agent try something — then throw it away? This is exactly what [metered + scale-to-zero](/concepts/billing)
+billing is for. You pay for the minutes it's awake and nothing for its existence.
+
+<Callout type="info">
+  A 4 GB server awake for a 5-minute CI job costs ~5 minutes of GB-hours. Created-but-never-started,
+  or deleted right after, it rounds to nothing.
+</Callout>
+
+## The pattern
+
+<Steps>
+
+### Create (cheap, stopped)
+
+```typescript
+import { TrueTickClient } from "@truetick/sdk";
+const client = new TrueTickClient(); // TRUETICK_API_KEY
+
+const server = await client.servers.create({
+  name: `ci-${process.env.GITHUB_RUN_ID ?? Date.now()}`,
+  ramMb: 4096,
+  type: "PAPER",
+  version: "1.21.1",
+  plan: "metered",
+});
+```
+
+### Start and wait for `running`
+
+```typescript
+await client.servers.start(server.id);
+
+// Poll until ready — cold start has no fixed duration, so don't assume one
+for (let i = 0; i < 60; i++) {
+  const s = await client.servers.get(server.id);
+  if (s.state === "running") break;
+  await new Promise((r) => setTimeout(r, 2000));
+}
+```
+
+### Run your test
+
+Drive the server over RCON and assert on real behavior + [honest metrics](/concepts/honesty-metrics):
+
+```typescript
+await client.console.run(server.id, "say test harness online");
+
+const m = await client.servers.metrics(server.id);
+// tpsSource, not `live`: a freshly started server's first poll is live but has
+// no rate yet (a measured rate needs two readings of the world tick counter),
+// and `tps` is 0 there as an absence. Gate on the source or the gate fails
+// every green run.
+const measured = m.tpsSource === "TPS_SOURCE_MEASURED" || m.tpsSource === "TPS_SOURCE_CORE";
+if (measured && m.tps < 19) {
+  throw new Error(`TPS regression under test: ${m.tps}`);
+}
+```
+
+### Tear down (always)
+
+```typescript
+await client.servers.delete(server.id);
+```
+
+Put the delete in a `finally` so a failed test still cleans up — otherwise the server keeps billing
+while awake (until idle hibernation kicks in).
+
+</Steps>
+
+## Full CI script
+
+```typescript
+import { TrueTickClient } from "@truetick/sdk";
+
+const client = new TrueTickClient();
+const name = `ci-${process.env.GITHUB_RUN_ID ?? Date.now()}`;
+let id: string | undefined;
+
+try {
+  const server = await client.servers.create({ name, ramMb: 4096, type: "PAPER", version: "1.21.1" });
+  id = server.id;
+
+  await client.servers.start(id);
+  for (let i = 0; i < 60; i++) {
+    if ((await client.servers.get(id)).state === "running") break;
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+
+  // … your assertions over RCON / metrics / logs …
+  const { output } = await client.console.run(id, "list");
+  console.log(output);
+} finally {
+  if (id) await client.servers.delete(id);
+}
+```
+
+## CLI variant
+
+The CLI's `init --create` / `down` pair gives you the same ephemeral lifecycle for plugin work.
+`init --create` marks the server `ephemeral = true` in `truetick.toml`, and since CLI 0.2.0 `down`
+deletes only a server marked that way — a server bound with `init --server` is refused, even with
+`--yes` (CLI 0.1.x deletes it after a warning):
+
+```bash
+truetick init --create --name "ci-run" --ram 4096 --type PAPER --yes
+truetick deploy            # build, upload, restart, confirm the jar loaded
+# … run tests against the server …
+truetick down --yes        # delete the ephemeral dev server
+```
+
+See [Deploy a plugin](/guides/deploy-a-plugin) for the deploy half, and
+[Programmatic control for agents](/guides/agents) for the agent angle.

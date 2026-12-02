@@ -1,0 +1,1160 @@
+@layer components {
+/* ============================================================
+   NAV
+   ============================================================ */
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(11,17,13,.82); backdrop-filter: blur(10px);
+  border-bottom: 2px solid var(--line);
+}
+.nav-in { display: flex; align-items: center; gap: 26px; height: calc(var(--nav-h) - 2px); }
+.brand { display: flex; align-items: center; gap: 12px; font-family: var(--f-display); font-weight: 400; font-size: 22px; letter-spacing: -.01em; }
+.nav-links { display: flex; gap: 26px; margin-left: 14px; }
+.nav-links a { display: inline-flex; align-items: center; min-height: 24px; white-space: nowrap; font-family: var(--f-mono); font-size: 14px; font-weight: 500; color: var(--text-dim); transition: color .15s; }
+.nav-links a:hover { color: var(--grass); }
+/* flex-shrink:0 is load-bearing: without it the right-hand block is what a
+   too-narrow bar squeezes, and its contents wrap onto a second line on top of
+   the links to its left. */
+.nav-right { margin-left: auto; display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+
+/* App (dashboard) nav links: unlike the landing's .nav-links these must NEVER
+   be hidden — Wallet/Admin have no other entry point. Compact on phones. */
+.nav-links-app { display: flex; gap: 22px; margin-left: 14px; align-items: center; min-width: 0; }
+.nav-links-app a { font-family: var(--f-mono); font-size: 14px; font-weight: 500; color: var(--text-dim); transition: color .15s; white-space: nowrap; }
+.nav-links-app a:hover { color: var(--grass); }
+@media (max-width: 600px) {
+  .nav-links-app { gap: 12px; margin-left: 6px; }
+  .nav-links-app a { font-size: 13px; }
+}
+@media (max-width: 400px) {
+  .nav-links-app { gap: 8px; margin-left: 2px; }
+  .nav-links-app a { font-size: 12px; }
+  .nav-in { gap: 14px; }
+}
+
+/* App-nav account menu (right-hand side). Same visual language as the landing
+   burger's .nav-burger-menu below: surface panel, 2px frame, pixel shadow. It
+   is NOT the same element, though — this one hangs off its own wrapper and is
+   present at every width, where the landing burger only exists ≤980px. */
+.acct-wrap { position: relative; display: flex; align-items: center; }
+.acct-trigger {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 220px;
+  font-family: var(--f-mono); font-size: 13px; font-weight: 500;
+  padding: 7px 11px; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--text-dim); cursor: pointer;
+  transition: color .15s, border-color .15s;
+}
+.acct-trigger:hover { color: var(--grass); border-color: var(--grass-deep); }
+.acct-trigger[aria-expanded="true"] { color: var(--grass); background: var(--surface-2); }
+/* The label is an email or an account name and can be arbitrarily long — it
+   truncates rather than widening the bar, which is the failure this whole
+   component exists to prevent. */
+.acct-trigger-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-caret { flex: none; transform: rotate(90deg); transition: transform .15s; }
+.acct-caret-up { transform: rotate(-90deg); }
+
+.acct-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 60;
+  display: grid; min-width: 232px;
+  background: var(--surface); border: 2px solid var(--line); box-shadow: var(--pix);
+}
+.acct-head {
+  padding: 9px 14px 7px; font-size: 11px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--text-mute);
+}
+/* One selector for links, buttons and the submit inside the log-out form, so
+   the rows line up regardless of which element a given entry needs to be. */
+.acct-menu .acct-item {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 11px 14px; font-family: var(--f-mono); font-size: 13.5px; text-align: left;
+  background: none; border: none; color: var(--text-dim); cursor: pointer;
+  transition: color .15s, background .15s;
+}
+.acct-menu .acct-item:hover { color: var(--grass); background: var(--surface-2); }
+.acct-menu .acct-item:disabled { opacity: .55; cursor: default; }
+.acct-menu .acct-item-danger { color: var(--text-mute); }
+.acct-menu .acct-item-danger:hover { color: var(--bad); background: var(--surface-2); }
+.acct-menu form { display: contents; }
+.acct-item-radio[aria-checked="true"] { color: var(--grass-bright); }
+.acct-tick { display: inline-grid; place-items: center; width: 13px; flex: none; }
+.acct-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-role { margin-left: auto; font-size: 11px; color: var(--text-mute); flex: none; }
+.acct-sep { height: 1px; background: var(--line-soft); margin: 4px 0; }
+.acct-error { padding: 2px 14px 9px; font-size: 12px; color: var(--bad); }
+
+/* Second-level tab strip (admin sections). Scrolls instead of wrapping: seven
+   tabs overflow a phone, and a wrapped second row pushes the page content down
+   by a whole line for no gain. Active state rides NavLink's aria-current.
+
+   The baseline is an INSET SHADOW, not border-bottom, and the tabs carry no
+   negative margin. The obvious spelling of this — a real border on the strip
+   plus `margin-bottom: -2px` on the tab so its underline covers that border —
+   overflows the strip vertically by exactly those 2px. Harmless on its own,
+   except `overflow-x: auto` forces the other axis out of `visible` and it
+   computes to `auto` too: the strip then grew a VERTICAL scrollbar on a
+   1280px screen with nothing to scroll horizontally. An inset shadow paints
+   inside the padding box, so the tab's own bottom border sits flush at the
+   padding-box edge and covers it with nothing sticking out.
+   `overflow-y: hidden` would also silence the scrollbar, but by clipping —
+   it would eat the active underline and any focus ring. */
+.subnav {
+  display: flex; gap: 2px; margin-bottom: 24px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
+  box-shadow: inset 0 -2px 0 var(--line);
+}
+.subnav a {
+  padding: 9px 13px; font-family: var(--f-mono); font-size: 13px; font-weight: 500;
+  color: var(--text-dim); white-space: nowrap; scroll-snap-align: start;
+  border-bottom: 2px solid transparent;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.subnav a:hover { color: var(--grass); }
+.subnav a[aria-current="page"] { border-bottom-color: var(--grass); background: var(--surface-2); }
+
+/* Bar-vs-menu handover for Wallet. Above 520px the chip is in the bar and this
+   row is not rendered visible; below it they swap. Measured, not guessed: at
+   380px the bar's intrinsic width with the chip is 470px against 344px of usable
+   room, and .nav-right cannot shrink, so the menu trigger lands on top of the
+   chip. Nothing here truncates — the balance is either shown in full or shown
+   in the other place. */
+/* Selector must be .acct-menu-scoped: a bare .acct-item-wallet (0,1,0) loses to
+   .acct-menu .acct-item (0,2,0) above, and the row would show at every width. */
+.acct-menu .acct-item-wallet { display: none; }
+
+@media (max-width: 600px) {
+  .acct-trigger { max-width: 132px; padding: 7px 9px; }
+  /* Anchored to the viewport edges instead of the trigger: at 360px a
+     right-aligned 232px panel would hang off the left of a short trigger. */
+  .acct-menu { right: -12px; min-width: 216px; }
+}
+
+@media (max-width: 520px) {
+  .nav-links-app a.chip { display: none; }
+  .acct-menu .acct-item-wallet { display: flex; }
+}
+
+/* At 320px the bar still asks for 96px of wordmark + 50px of "Servers" + a
+   132px trigger inside 284px of usable width. .nav-links-app has min-width:0 so
+   its BOX shrinks quietly while "Servers" (nowrap) keeps painting past it — the
+   boxes never report a collision but the trigger lands on the text. Buying the
+   room back: the wordmark goes (the mark still links home) and the trigger
+   truncates harder. */
+@media (max-width: 400px) {
+  .app-brand .brand-name { display: none; }
+  .acct-trigger { max-width: 108px; }
+}
+
+/* landing burger (≤1200px replaces .nav-links; ≤600px also replaces the Log in btn).
+   1200, not 980: nine links + Log in + Create server stop fitting well above
+   980 — at 1024px "Create server" was clipped to "Cre", and body's
+   overflow-x:hidden hid the overflow instead of fixing it (UI/UX audit 2026-09-23). */
+.nav-burger-wrap { position: relative; display: none; }
+/* Scoped to .nav-burger-wrap so the higher specificity (0,2,0) survives
+   proto.css's base ".nav-burger { display:none }" (0,1,0). Visibility is really
+   owned by the wrapper, which is display:none above 1200px. */
+.nav-burger-wrap .nav-burger { display: inline-flex; padding: 10px 14px; font-size: 16px; }
+.nav-burger-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 60;
+  display: grid; min-width: 180px;
+  background: var(--surface); border: 2px solid var(--line); box-shadow: var(--pix);
+  /* 14 links ran past a 667px-tall phone with no scroll, taking Log in with them. */
+  max-height: calc(100svh - 96px); overflow-y: auto;
+}
+.nav-burger-menu a { padding: 12px 16px; font-size: 14px; color: var(--text-dim); border-bottom: 1px solid var(--line-soft); }
+.nav-burger-menu a:last-child { border-bottom: none; }
+.nav-burger-menu a:hover { color: var(--grass); background: var(--surface-2); }
+@media (max-width: 1200px) {
+  .nav-links { display: none; }
+  .nav-burger-wrap { display: block; }
+}
+@media (max-width: 600px) {
+  .nav-right .btn-ghost:not(.nav-burger) { display: none; } /* Log in уходит в бургер */
+  .nav-right { gap: 10px; }
+  .nav-right .btn:not(.nav-burger) { padding: 11px 14px; font-size: 14px; }
+  .brand { font-size: 19px; }
+}
+
+/* ============================================================
+   DASHBOARD (server detail showcase)
+   ============================================================ */
+.dash {
+  background: linear-gradient(180deg, #0d1611, #0b120e);
+  border: 2px solid var(--line);
+  box-shadow: var(--pix), var(--glow);
+  overflow: hidden;
+}
+.dash-head { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 2px solid var(--line); background: var(--surface); }
+.dash-head .title { font-family: var(--f-mono); font-weight: 700; font-size: 13.5px; }
+.dash-head .meta { margin-left: auto; display: flex; gap: 8px; }
+.dash-body { padding: 18px; }
+.stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 16px; }
+/* Metric strip (ADR-0072) — replaces .stat-row's 3-column card grid. The cells
+   are the same .stat markup; only the container's density changes, so every
+   conditional that decides WHICH stats exist stays untouched in Dashboard.tsx.
+   auto-fit with a 150px floor is what keeps a narrow window from producing a
+   horizontal scrollbar: six cells re-flow to three or two rows rather than
+   shrinking past legibility. */
+.metric-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.metric-strip .stat { padding: 10px 12px; }
+.metric-strip .stat .v { font-size: 24px; margin-top: 1px; }
+.metric-strip .stat .u { font-size: 12px; }
+.metric-strip .stat .sub { font-size: 11px; margin-top: 2px; }
+.metric-strip .spark { margin-top: 5px; }
+.metric-strip .tile-bar { margin-top: 6px; }
+.stat {
+  border: 2px solid var(--line); background: var(--surface); padding: 12px 13px;
+}
+.stat .k { font-family: var(--f-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-mute); }
+.stat .v { font-family: var(--f-mono); font-weight: 800; font-size: 30px; line-height: 1.1; margin-top: 3px; }
+.stat .u { font-size: 14px; color: var(--text-mute); font-weight: 500; }
+.stat .sub { font-family: var(--f-mono); font-size: 11.5px; margin-top: 4px; }
+
+.stat[data-tone=good] .v { color: var(--good); }
+.stat[data-tone=warn] .v { color: var(--warn); }
+.stat[data-tone=bad] .v { color: var(--bad); }
+
+.graph-wrap { border: 2px solid var(--line); background: var(--well); padding: 12px 12px 8px; }
+.graph-top { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.graph-top .lbl { font-family: var(--f-mono); font-size: 12px; color: var(--text-dim); font-weight: 600; }
+.graph-top .cur { font-family: var(--f-mono); font-weight: 800; font-size: 16px; margin-left: auto; }
+
+.console-line { font-family: var(--f-mono); font-size: 12px; color: var(--text-dim); }
+.console-line .t { color: var(--text-mute); }
+.console-line .ok { color: var(--good); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  .stat-row { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .stat-row { grid-template-columns: 1fr; }
+  .wrap { padding: 0 18px; }
+}
+
+/* ============================================================
+   PROTO — layout patterns for Profile + Settings prototype
+   (folded from design_handoff_panel_redesign_v2/prototype/proto.css)
+   Composes DS tokens ONLY — no new colors/type/radius.
+   ============================================================ */
+
+/* ---- settings rail (A2 profile + reused on settings) ---- */
+.rail-layout { display: grid; grid-template-columns: 216px 1fr; }
+.rail { border-right: 2px solid var(--line); background: var(--surface); padding: 16px 12px; display: grid; gap: 3px; align-content: start; }
+.rail button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font-family: var(--f-mono); font-size: 13.5px; color: var(--text-dim); padding: 10px 12px; border-left: 2px solid transparent; background: none; }
+.rail button:hover { color: var(--text); background: var(--surface-2); }
+.rail button.on { color: var(--grass); border-left-color: var(--grass); background: var(--surface-2); }
+.rail button.danger-link.on { color: var(--bad); border-left-color: var(--bad); }
+.rail .rail-sep { height: 1px; background: var(--line-soft); margin: 8px 4px; }
+.rail-pane { padding: 28px; min-width: 0; }
+/* Global, not `.rail-pane .divlabel`: the wallet's Auto top-up / Monthly spend
+   cap cards use this label outside any rail pane and fell back to the body
+   font (Manrope) while every other card heading on the page was mono. */
+.divlabel { font-family: var(--f-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-mute); margin: 0 0 14px; }
+
+/* ---- identity header ---- */
+.idhead { display: flex; gap: 18px; align-items: center; }
+.idhead .ava { width: 60px; height: 60px; flex: none; display: grid; place-items: center; border: 2px solid var(--grass-deep); background: var(--surface-2); box-shadow: var(--pix-sm); font-family: var(--f-display); font-size: 32px; color: var(--grass-bright); }
+.idhead .who h2 { font-family: var(--f-mono); font-weight: 700; font-size: 19px; margin: 0; }
+.idhead .who .sub { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+
+/* ---- copyable key/value rows ---- */
+.kv { display: grid; }
+.kv-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
+.kv-row:last-child { border-bottom: none; }
+.kv-row .k { font-family: var(--f-mono); font-size: 12.5px; color: var(--text-mute); width: 130px; flex: none; }
+.kv-row .v { font-family: var(--f-mono); font-size: 13.5px; color: var(--text); word-break: break-all; }
+.kv-row .copy { margin-left: auto; flex: none; }
+.icon-btn { width: 32px; height: 32px; display: grid; place-items: center; border: 2px solid var(--line); background: var(--surface-2); color: var(--text-dim); cursor: pointer; }
+.icon-btn:hover { color: var(--grass); border-color: var(--grass-deep); }
+
+/* ---- pixel toggle switch ---- */
+.row-toggle { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line-soft); }
+.row-toggle:last-child { border-bottom: none; }
+.row-toggle .lbl { font-size: 14px; }
+.row-toggle .lbl small { display: block; color: var(--text-mute); font-family: var(--f-mono); font-size: 11.5px; margin-top: 2px; }
+.tgl { width: 46px; height: 26px; border: 2px solid var(--line); background: var(--well); flex: none; position: relative; cursor: pointer; margin-left: auto; padding: 0; }
+.tgl i { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; background: var(--text-mute); transition: left .12s steps(2), background .12s; }
+.tgl.on { border-color: var(--grass-deep); background: #11241a; }
+.tgl.on i { left: 22px; background: var(--grass); }
+
+/* ---- danger zone ---- */
+.danger { border: 2px solid var(--surface-bad-2); background: var(--surface-bad); box-shadow: var(--pix); padding: 22px; }
+.danger > h3 { color: var(--bad); font-family: var(--f-mono); font-weight: 700; font-size: 15px; margin: 0 0 6px; display: flex; align-items: center; gap: 9px; }
+.danger .ico-sq { border-color: var(--surface-bad-2); color: var(--bad); }
+.ico-sq { width: 30px; height: 30px; display: grid; place-items: center; border: 2px solid var(--line); background: var(--surface-2); flex: none; }
+
+/* ---- card section heading ---- */
+.card-h { font-family: var(--f-mono); font-weight: 700; font-size: 15px; margin: 0 0 4px; display: flex; align-items: center; gap: 9px; }
+.card-sub { color: var(--text-mute); font-family: var(--f-mono); font-size: 12.5px; margin-bottom: 16px; }
+
+/* ---- SectionCard: a titled .block for one page section (Members, API keys,
+   wallet ledger, admin tables). One padding for every such card so pages stop
+   choosing 16/20/24 by hand; .section-stack spaces siblings. ---- */
+.section-card { padding: 24px; min-width: 0; }
+.section-card-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.section-card-head .card-h { margin: 0; }
+.section-card-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+/* When a sub line follows, it carries the bottom margin itself. */
+.section-card-head:has(+ .card-sub) { margin-bottom: 4px; }
+.section-stack { display: grid; gap: 20px; }
+/* A RunBanner carries its own bottom margin for the pages that stack it by
+   hand; inside a .section-stack the grid gap is the only spacing. */
+.section-stack > .run-banner { margin-bottom: 0; }
+/* Tables inside a card: the surface already draws the outer box, so rows only
+   need their dividers. */
+.section-card table { width: 100%; border-collapse: collapse; }
+
+/* ---- AuthShell: the centered card for pages without the dashboard nav
+   (login/signup/forgot/reset/invite/verify-email-change, 404, error). ---- */
+.auth-wrap { max-width: 480px; padding-top: 64px; padding-bottom: 60px; }
+.auth-card { padding: 28px; }
+.auth-card .auth-brand { display: inline-flex; margin-bottom: 18px; }
+/* The landing-size display title wrapped "Invalid invite link" onto two
+   lines at 62px inside a 480px card. */
+.auth-card .section-title { font-size: clamp(30px, 4vw, 40px); }
+.auth-foot { margin: 16px 0 0; text-align: center; font-size: 12px; color: var(--text-mute); }
+.auth-foot a { color: var(--text-dim); }
+.auth-foot a:hover { color: var(--text); }
+@media (max-width: 600px) {
+  .auth-wrap { padding-top: 28px; }
+  .auth-card { padding: 20px; }
+}
+
+/* ---- B1 collapsible property groups ---- */
+.pgroup { border: 2px solid var(--line); background: var(--surface); margin-bottom: 12px; box-shadow: var(--pix-sm); }
+.pgroup > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 15px 18px; font-family: var(--f-mono); font-weight: 700; font-size: 14px; color: var(--text); }
+.pgroup > summary::-webkit-details-marker { display: none; }
+.pgroup > summary .cnt { font-weight: 500; color: var(--text-mute); font-size: 12px; }
+.pgroup > summary .gdot { width: 8px; height: 8px; background: var(--grass); box-shadow: 0 0 8px var(--grass); flex: none; }
+.pgroup > summary .pm { margin-left: auto; color: var(--grass); font-size: 18px; transition: transform .2s steps(2); }
+.pgroup[open] > summary .pm { transform: rotate(45deg); }
+.pgroup .pbody { padding: 4px 18px 18px; }
+
+/* ---- B2 properties: presets, search, rows, save bar ---- */
+.presets { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.presets .lab { font-family: var(--f-mono); font-size: 12px; color: var(--text-mute); }
+.preset { font-family: var(--f-mono); font-size: 12.5px; padding: 7px 12px; border: 2px solid var(--line); background: var(--surface); color: var(--text-dim); display: inline-flex; gap: 7px; align-items: center; cursor: pointer; }
+.preset:hover { border-color: var(--grass-deep); color: var(--text); }
+.preset.on { background: var(--surface-2); border-color: var(--grass); color: var(--grass); }
+
+.prop-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.search { flex: 1; min-width: 200px; position: relative; display: flex; align-items: center; }
+.search .si { position: absolute; left: 11px; color: var(--text-mute); display: inline-flex; pointer-events: none; }
+.search input { width: 100%; padding: 11px 12px 11px 38px; background: var(--well); border: 2px solid var(--line-field); color: var(--text); font-family: var(--f-mono); font-size: 13px; }
+.search input:focus-visible { outline: 2px solid var(--grass); outline-offset: 2px; }
+
+.changed-dot { width: 8px; height: 8px; background: var(--grass); flex: none; box-shadow: 0 0 8px var(--grass); }
+.prow { display: grid; grid-template-columns: 1fr 210px; gap: 16px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--line-soft); }
+.prow:last-of-type { border-bottom: none; }
+/* PropRow's optional `hint` slot: a third grid child of `.prow`, so it must
+   span both tracks explicitly or the grid auto-placement algorithm drops it
+   into column 1 of a new row, leaving column 2 empty beside it. Keeping it a
+   grid child of THIS row (not a sibling after `</PropRow>`) is the fix for
+   the hint visually attaching to the NEXT property: `.prow`'s own
+   border-bottom now falls below the hint, not between the toggle and its
+   explanation, and the hint moves with its row when the search box filters
+   the list instead of living at a fixed position in the DOM. */
+.prow > .field-hint { grid-column: 1 / -1; align-self: start; }
+.prow .pk { font-family: var(--f-mono); font-size: 13.5px; display: flex; align-items: center; gap: 9px; color: var(--text); }
+.prow .pk small { display: block; color: var(--text-mute); font-size: 11.5px; margin-top: 3px; font-weight: 400; }
+.prow .danger-flag { font-family: var(--f-mono); font-size: 10px; color: var(--bad); border: 1.5px solid var(--surface-bad-2); padding: 2px 6px; letter-spacing: .08em; }
+.prow .pctl { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.prow .pctl .field { flex: 1; }
+.prow .reset { font-family: var(--f-mono); font-size: 11px; color: var(--text-mute); text-decoration: underline; white-space: nowrap; background: none; cursor: pointer; flex: none; }
+.prow .reset:hover { color: var(--grass); }
+.prop-empty { font-family: var(--f-mono); font-size: 13px; color: var(--text-mute); padding: 24px 0; text-align: center; }
+
+.savebar { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: rgba(16,26,18,.97); backdrop-filter: blur(8px); border: 2px solid var(--grass-deep); box-shadow: var(--pix), var(--glow); margin-top: 20px; flex-wrap: wrap; }
+.savebar.clean { border-color: var(--line); box-shadow: var(--pix); background: rgba(18,28,21,.96); }
+.savebar .dirty { font-family: var(--f-mono); font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 9px; }
+.savebar .dirty .n { color: var(--grass-bright); font-weight: 800; }
+.savebar .restart-note { font-family: var(--f-mono); font-size: 12px; color: var(--text-mute); }
+.savebar .acts { margin-left: auto; display: flex; gap: 10px; }
+
+/* ---- 2-col grid for side-by-side fields (Core + Version, etc.) ---- */
+.prop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+
+/* ---- create-server two-pane cockpit (/dashboard/servers/new) ----
+   Fluid config track + fixed 340px summary rail. Both columns need
+   min-width:0 so the fixed rail + fluid track never overflow at mid widths.
+   Collapses to a single column at the page's 1040px max-width; the sticky
+   summary rail goes static there so it just stacks under the config. */
+.create-cockpit { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
+.create-cockpit > * { min-width: 0; }
+.cockpit-aside { position: sticky; top: 24px; }
+/* auto-fit (not a fixed 3-col) so the cards fill the track whatever their count:
+   2 plans (Free hidden) → half each, 3 → thirds — never squished into 2/3 with a
+   dead third, and wide enough that the name + tag pill don't wrap. Collapses to
+   one column on its own once the track drops below ~200px. */
+.plan-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+
+/* ── Guided create mode: crafting table (spec 2026-09-22) ── */
+.create-head { display: flex; justify-content: flex-end; margin: -8px 0 18px; }
+.mode-switch { display: inline-flex; border: 2px solid var(--line); }
+.mode-switch-opt { font-family: var(--f-mono); font-size: 12px; padding: 6px 12px; background: transparent; border: 0; color: var(--text-mute); cursor: pointer; }
+.mode-switch-opt.on { background: var(--grass); color: var(--on-grass); font-weight: 800; }
+.mode-switch-opt:focus-visible { outline: 2px solid var(--grass-bright); outline-offset: 2px; }
+.craft { display: grid; gap: 16px; }
+.craft-recipes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.craft-recipes-label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-mute); }
+.craft-mod { color: var(--text-mute); }
+.craft-bench { display: grid; grid-template-columns: minmax(0, 1fr) 28px 300px; gap: 14px; align-items: start; }
+.craft-arrow { color: var(--grass); display: grid; place-items: center; padding-top: 96px; }
+.craft-grid { display: grid; gap: 6px; }
+.craft-row { display: grid; grid-template-columns: 88px repeat(3, minmax(0, 1fr)); gap: 6px; }
+.craft-row-label { font-family: var(--f-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-mute); display: flex; align-items: center; }
+.craft-slot { min-height: 64px; display: grid; place-items: center; align-content: center; gap: 2px; padding: 8px 6px; text-align: center; background: var(--surface-2); border: 2px solid var(--line); box-shadow: inset 3px 3px 0 rgba(0,0,0,.45); color: var(--text); font-family: var(--f-mono); cursor: pointer; }
+.craft-slot:focus-visible { outline: 2px solid var(--grass-bright); outline-offset: 2px; }
+.craft-slot-value { font-size: 12.5px; font-weight: 700; overflow-wrap: anywhere; }
+.craft-slot-caption { font-size: 10px; color: var(--text-mute); }
+.craft-slot.is-default .craft-slot-value { color: var(--text-dim); font-weight: 400; }
+.craft-slot.is-set { border-color: var(--grass-deep); background: var(--surface-3); }
+.craft-slot.is-set .craft-slot-value { color: var(--grass-bright); animation: craft-pop .18s steps(2); }
+.craft-slot.is-need { border-color: var(--warn); }
+.craft-slot.is-need .craft-slot-value { color: var(--warn); }
+.craft-slot.is-locked { opacity: .5; }
+.craft-slot.is-open { border-color: var(--grass-bright); }
+@keyframes craft-pop { from { transform: scale(.7); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .craft-slot.is-set .craft-slot-value { animation: none; } }
+.craft-panel { margin-top: 10px; padding: 14px; border: 2px solid var(--grass-deep); background: var(--surface); display: grid; gap: 10px; }
+.craft-panel-title { font-family: var(--f-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-mute); }
+.craft-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.craft-items--stack { grid-template-columns: 1fr; }
+/* .preset is inline-flex + align-items:center; items stack text, so override both. */
+.craft-item { flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; }
+.craft-item-sub { font-size: 11px; color: var(--text-mute); }
+.craft-item:disabled { opacity: .5; cursor: not-allowed; }
+.craft-result { position: sticky; top: 24px; display: grid; gap: 8px; padding: 16px; border: 2px solid var(--grass-deep); background: var(--surface); box-shadow: var(--pix), var(--glow); }
+.craft-result-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.craft-result-host { font-size: 14px; font-weight: 700; color: var(--text-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.craft-result-host[data-ok="true"] { color: var(--grass-bright); }
+.craft-result-line { margin: 0; font-size: 12px; color: var(--text-dim); }
+.craft-result-price { display: flex; align-items: baseline; gap: 6px; }
+.craft-result-big { font-family: var(--f-display); font-size: 40px; line-height: 1; color: var(--grass-bright); }
+.craft-result-foot { margin: 0; font-size: 11px; color: var(--text-mute); }
+.craft-result-status { display: grid; gap: 8px; }
+/* Empty live region: stays in the tree, but cancels the grid gap it would add. */
+.craft-result-status:empty { margin-top: -8px; }
+@media (max-width: 1040px) {
+  .craft-bench { grid-template-columns: 1fr; }
+  .craft-arrow { display: none; }
+  .craft-result { position: static; }
+}
+@media (max-width: 640px) {
+  .craft-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .craft-row-label { display: none; }
+  .craft-recipes { flex-wrap: nowrap; overflow-x: auto; }
+  .craft-result { position: sticky; bottom: 0; z-index: 5; }
+  /* The price's assumption (.craft-result-foot) stays visible — a bare
+     "~$7.20 /mo" reads as a quote. Room comes from the slot count and the
+     footer caption instead (sticky bar only; Classic is untouched). */
+  .craft-result-head, .craft-result-line,
+  .craft-result .craft-result-slots, .craft-result .create-footer-caption { display: none; }
+}
+/* The fixed Support button (SupportWidget.module.css: right 18px, 48px) sits on
+   the right end of these two bottom-pinned, full-width bars on phones — over
+   Save and "Craft server". Keep their content clear of that corner. */
+@media (max-width: 640px) {
+  .savebar, .craft-result { padding-right: 76px; }
+}
+
+@media (max-width: 1040px) {
+  .create-cockpit { grid-template-columns: 1fr; }
+  .cockpit-aside { position: static; }
+}
+
+/* ---- general tiles (B2 header) ---- */
+.gtiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 26px; }
+.gtile { border: 2px solid var(--line); background: var(--surface); box-shadow: var(--pix-sm); padding: 14px; cursor: pointer; transition: border-color .12s, transform .1s steps(2); }
+.gtile:hover { border-color: var(--grass-deep); transform: translate(-1px,-1px); }
+.gtile .gk { font-family: var(--f-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-mute); margin-bottom: 7px; display: flex; align-items: center; gap: 7px; }
+.gtile .gv { font-family: var(--f-mono); font-size: 14px; color: var(--text); }
+.gtile .gv.mute { color: var(--text-mute); }
+
+/* ---- running banner ---- */
+.run-banner { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 2px solid var(--line); background: var(--surface); font-family: var(--f-mono); font-size: 13px; color: var(--text-dim); margin-bottom: 20px; flex-wrap: wrap; }
+.run-banner.warn { border-color: var(--warn); background: #1a160e; }
+
+/* ---- modal (danger confirm) ---- */
+.modal-back { position: fixed; inset: 0; background: rgba(5,8,6,.72); display: grid; place-items: center; z-index: 200; padding: 24px; animation: modalIn .12s steps(2) both; }
+@keyframes modalIn { from { opacity: 0; } to { opacity: 1; } }
+.modal { width: 100%; max-width: 460px; }
+.modal .consequences { list-style: none; margin: 16px 0 0; display: grid; gap: 9px; }
+.modal .consequences li { display: flex; gap: 10px; align-items: flex-start; font-family: var(--f-mono); font-size: 13px; color: var(--text-dim); }
+.modal .consequences .cbul { flex: none; margin-top: 1px; display: inline-flex; }
+/* Caveats continue the list above them at the same rhythm (Confirm.tsx). */
+.modal .consequences + .caveats { margin-top: 9px; }
+
+/* ---- tab bar ---- */
+.tabbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+
+/* ---- copy chip ---- */
+.chip-copy { cursor: pointer; }
+.chip-copy .cc-ok { color: var(--good); }
+.chip-copy .cc-idle { color: var(--text-mute); }
+.chip-copy-icon { display: inline-flex; align-items: center; gap: 5px; }
+
+@media (max-width: 860px) {
+  .rail-layout { grid-template-columns: 1fr; }
+  /* rail becomes a horizontal, scrollable tab strip */
+  .rail { border-right: none; border-bottom: 2px solid var(--line); grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; gap: 2px; padding: 8px; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+  .rail button { border-left: none; border-bottom: 2px solid transparent; white-space: nowrap; scroll-snap-align: start; padding: 11px 14px; }
+  .rail button.on { border-left: none; border-bottom-color: var(--grass); background: var(--surface-2); }
+  .rail button.danger-link.on { border-left: none; border-bottom-color: var(--bad); }
+  .rail .rail-sep { width: 1px; height: 22px; margin: 0 4px; align-self: center; }
+  .gtiles { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 600px) {
+  .nav-in { gap: 12px; }
+  .nav .brand { font-size: 18px; }
+
+  .gtiles { grid-template-columns: 1fr; }
+  .prow { grid-template-columns: 1fr; gap: 8px; }
+  .prow .pctl { justify-content: flex-start; }
+  .prow .pctl .field { flex: 1; }
+
+  /* save bar stacks, full-width actions */
+  .savebar { flex-direction: column; align-items: stretch; gap: 10px; bottom: 0; }
+  .savebar .restart-note { margin-left: 26px; }
+  .savebar .acts { margin-left: 0; }
+  .savebar .acts .btn { flex: 1; justify-content: center; }
+
+  /* identity header wraps */
+  .idhead { flex-wrap: wrap; gap: 14px; }
+
+  /* key/value rows: copy button drops under */
+  .kv-row { flex-wrap: wrap; }
+  .kv-row .k { width: 100%; }
+  .kv-row .copy { margin-left: 0; }
+
+  /* modal becomes a bottom sheet */
+  .modal-back { place-items: end stretch; padding: 0; }
+  .modal { max-width: none; box-shadow: none; border-left: none; border-right: none; border-bottom: none; animation: sheetUp .16s steps(3) both; }
+  @keyframes sheetUp { from { transform: translateY(40px); } to { transform: translateY(0); } }
+  .modal .modal-acts { flex-direction: row-reverse; }
+  .modal .modal-acts .btn { flex: 1; justify-content: center; }
+}
+
+/* ---- empty states ---- */
+.empty { border: 2px dashed var(--line); background: var(--surface); padding: 48px 28px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.empty .cube { margin-bottom: 4px; }
+.empty h3 { font-family: var(--f-display); font-weight: 400; font-size: 30px; line-height: 1.05; }
+.empty p { color: var(--text-dim); font-size: 15px; max-width: 46ch; }
+.empty .empty-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.empty .empty-steps { list-style: none; counter-reset: step; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; text-align: left; max-width: 46ch; }
+.empty .empty-steps li { counter-increment: step; display: flex; gap: 10px; align-items: baseline; color: var(--text); font-size: 15px; }
+.empty .empty-steps li::before { content: counter(step); flex: none; width: 22px; height: 22px; display: inline-grid; place-items: center; font-family: var(--f-mono); font-size: 12px; color: var(--bg); background: var(--grass); }
+.empty .empty-balance { color: var(--grass-bright); font-size: 13px; }
+.empty p.empty-note { font-size: 13px; color: var(--text-mute); }
+
+/* ---- servers list grid ---- */
+.server-grid { display: grid; gap: 14px; }
+
+/* ============================================================
+   SERVER DETAIL REDESIGN
+   (header / connect bar / info tiles / boot + rest dashboard /
+   grouped rail / pane-head / list rows / audit timeline / sub-tabs)
+   Composes DS tokens + reuses .dash/.rail/.gtile families above.
+   ============================================================ */
+
+/* ---- header: identity + quick controls ---- */
+
+/* enlarge the header status chip + pulse its dot while transitional */
+.status-pulse .dot { animation: ttPulse 1.1s steps(3) infinite; }
+@keyframes ttPulse { 0% { opacity: 1; } 50% { opacity: .25; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .status-pulse .dot { animation: none; } }
+
+/* ---- connect bar (the #1 thing a player needs) ---- */
+
+/* Server bar (ADR-0072) — identity + address + actions in one sticky row,
+   replacing .srv-top and .connect-bar. Sticky carries the name, state and Stop
+   down a long console; the spec line below it deliberately does NOT stick,
+   because region and plan are not what you need while scrolling logs. */
+/* top is the nav's height, not 0: .nav is sticky at 0 with z-index 50, so a
+   bar stuck at 0 parks itself UNDERNEATH it and is invisible for the whole
+   scroll — which is the one thing sticky was added for (seen on prod
+   v2026.08.28-3: scrolling the Files list hid the bar completely). */
+.srv-bar { position: sticky; top: var(--nav-h); z-index: 30; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  border: 2px solid var(--line); background: var(--surface); box-shadow: var(--pix-sm); padding: 10px 14px; margin: 12px 0 0; }
+.srv-bar .sb-cube { flex: none; display: grid; place-items: center; }
+.srv-bar .sb-name { font-family: var(--f-display); font-weight: 400; font-size: 30px; line-height: 1; margin: 0; }
+/* Both addresses in one group: a crossplay server carries two chips, and as
+   separate flex children they pushed .sb-acts (margin-left:auto) onto a second
+   line. As a group they wrap together and the controls stay put. min-width:0 so
+   a long hostname shrinks instead of forcing the row wider. */
+.srv-bar .sb-addrs { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+/* No box of its own: CopyChip already renders a .chip with its own border and
+   ground, so a wrapper box drew a second frame around the first (QA: "why does
+   the address have an extra background?"). This is a layout row for the kind
+   label + the chip, nothing more. */
+.srv-bar .sb-addr { display: inline-flex; align-items: center; gap: 7px; }
+.srv-bar .sb-kind { font-family: var(--f-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-mute); }
+.srv-bar .sb-host { font-family: var(--f-mono); font-size: 13.5px; color: var(--text); word-break: break-all; }
+.srv-bar .sb-cost { font-family: var(--f-mono); font-size: 12px; color: var(--text-mute); }
+.srv-bar .sb-acts { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.srv-bar .sb-more { position: relative; }
+/* One control size for the whole bar (QA on DEV: Stop/Restart came from .btn at
+   14/22 padding, the overflow summary was hand-styled at 8/12, and the primary
+   Start carried an extra 4px lip — three different heights in one row). Every
+   control in here is the same box; only colour separates them. */
+.srv-bar .btn { padding: 10px 16px; font-size: 14px; gap: 8px; }
+.srv-bar .btn-primary { box-shadow: var(--pix-sm); }
+.srv-bar .btn-primary:hover { box-shadow: 5px 5px 0 rgba(0,0,0,.5); }
+.srv-bar .sb-more > summary { list-style: none; cursor: pointer; font-family: var(--f-mono); font-weight: 700; font-size: 14px;
+  line-height: 1; display: inline-flex; align-items: center; letter-spacing: .01em;
+  border: 2px solid var(--line); background: var(--surface-2); color: var(--text-dim);
+  padding: 10px 16px; box-shadow: var(--pix-sm); }
+.srv-bar .sb-more > summary::-webkit-details-marker { display: none; }
+.srv-bar .sb-more > summary:hover { border-color: var(--grass-deep); color: var(--text); }
+.srv-bar .sb-more > summary:focus-visible { outline: 2px solid var(--grass); outline-offset: 2px; }
+.srv-bar .sb-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; display: flex; flex-direction: column; gap: 8px;
+  border: 2px solid var(--line); background: var(--surface); box-shadow: var(--pix); padding: 10px; min-width: 230px; }
+/* Menu items fill the menu and align left — as separate .btn boxes they sized
+   themselves to their own labels, so "Switch plan" and "Delete server" were two
+   different widths stacked on each other. */
+.srv-bar .sb-menu .btn { width: 100%; justify-content: flex-start; }
+.srv-bar .sb-menu .btn:hover, .srv-bar .sb-menu .btn:active { transform: none; }
+/* Refusal reason gets a row of its own — inside .sb-acts it wrapped the bar. */
+.srv-bar .sb-hint { flex-basis: 100%; margin: 0; font-family: var(--f-mono); font-size: 12.5px; color: var(--text-mute); }
+.srv-bar .sb-notice { flex-basis: 100%; }
+.srv-bar .sb-hint-link { color: var(--grass-bright); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 720px) {
+  /* Sticky would eat a third of a phone viewport; the row is short enough
+     there that scrolling back to it costs less than parking it on screen. */
+  .srv-bar { position: static; }
+  .srv-bar .sb-acts { margin-left: 0; width: 100%; }
+}
+
+/* ---- info tiles (additional server info, organized) ---- */
+.tile-bar { height: 6px; background: var(--well); border: 1.5px solid var(--line); margin-top: 9px; }
+
+/* Spec line (ADR-0072) — what the six .srv-tiles used to say in 151px of grid.
+   Fixed facts only; every live figure lives in the metric strip below it. */
+.srv-spec { font-family: var(--f-mono); font-size: 12.5px; color: var(--text-dim); margin: 8px 0 14px; line-height: 1.6; }
+.srv-spec .ss-sep { color: var(--text-mute); opacity: .6; }
+.srv-spec a { color: var(--grass); text-decoration: none; border-bottom: 1px dotted var(--grass-deep); }
+.srv-spec a:hover { color: var(--grass-bright); }
+.srv-spec a:focus-visible { outline: 2px solid var(--grass); outline-offset: 2px; }
+.tile-bar > i { display: block; height: 100%; background: var(--grass); }
+.tile-bar.warn > i { background: var(--warn); }
+
+/* ---- dashboard states: boot progress + sleeping rest ---- */
+.dash.dash-boot { box-shadow: var(--pix), var(--glow); border-color: var(--grass-deep); }
+.boot { display: grid; gap: 18px; padding: 6px 4px; }
+.boot-steps { display: flex; align-items: flex-start; list-style: none; margin: 0; padding: 0; }
+.boot-step { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 9px; position: relative; text-align: center; }
+.boot-step .bs-dot { width: 30px; height: 30px; flex: none; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; color: var(--text-mute); position: relative; z-index: 1; }
+.boot-step.done .bs-dot { border-color: var(--grass-deep); color: var(--grass); }
+.boot-step.cur .bs-dot { border-color: var(--grass); color: var(--grass-bright); animation: ttBootDot 1.1s steps(3) infinite; }
+@keyframes ttBootDot { 0% { box-shadow: 0 0 0 2px rgba(108,194,74,.30); } 50% { box-shadow: 0 0 0 5px rgba(108,194,74,.06); } 100% { box-shadow: 0 0 0 2px rgba(108,194,74,.30); } }
+@media (prefers-reduced-motion: reduce) { .boot-step.cur .bs-dot { animation: none; } }
+.boot-step .bs-label { font-family: var(--f-mono); font-size: 12px; color: var(--text-mute); }
+.boot-step.cur .bs-label { color: var(--text); font-weight: 700; }
+.boot-step.done .bs-label { color: var(--text-dim); }
+.boot-step:not(:last-child)::after { content: ""; position: absolute; top: 14px; left: calc(50% + 18px); right: calc(-50% + 18px); height: 2px; background: var(--line); z-index: 0; }
+.boot-step.done::after { background: var(--grass-deep); }
+.boot-bar { height: 10px; background: var(--well); border: 2px solid var(--line); }
+.boot-bar > i { display: block; height: 100%; background: var(--good); box-shadow: 0 0 10px rgba(108,194,74,.5); transition: width .4s steps(5); }
+.boot-foot { display: flex; align-items: center; gap: 12px; font-family: var(--f-mono); font-size: 12.5px; color: var(--text-mute); flex-wrap: wrap; }
+.boot-foot .bf-phase { color: var(--grass); }
+.boot-foot .bf-elapsed { margin-left: auto; }
+.boot-foot .bf-sound { font: inherit; color: var(--text-mute); background: none; border: 1px solid var(--line); padding: 2px 8px; cursor: pointer; }
+.boot-foot .bf-sound:hover { color: var(--text); border-color: var(--text-mute); }
+.boot-foot .bf-sound.on { color: var(--grass); }
+.rest { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px; text-align: center; }
+.rest h4 { font-family: var(--f-display); font-weight: 400; font-size: 26px; margin: 2px 0 0; color: var(--text); line-height: 1.05; }
+.rest p { font-family: var(--f-mono); font-size: 13px; color: var(--text-mute); max-width: 46ch; margin: 0; line-height: 1.6; }
+
+/* One-line sleeping state (ADR-0072) — the generic HibernatedHero variant. The
+   status chip and the server bar's cost line already say "asleep, costs
+   nothing"; this row is the third and last place that says it, and it says it
+   in 40px instead of ~200. */
+.srv-idle { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border: 2px solid var(--line); background: var(--surface);
+  box-shadow: var(--pix-sm); padding: 11px 14px; margin-bottom: 12px; font-family: var(--f-mono); }
+.srv-idle .si-dot { width: 9px; height: 9px; background: var(--text-mute); flex: none; }
+.srv-idle .si-t { font-size: 13.5px; color: var(--text); }
+.srv-idle .si-d { font-size: 12px; color: var(--text-mute); }
+
+/* ---- grouped rail (server sections) + sticky on desktop ---- */
+.rail .rail-group { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--text-mute); padding: 14px 12px 6px; }
+.rail .rail-group:first-child { padding-top: 4px; }
+.rail button .rb-count { font-family: var(--f-mono); font-size: 11px; color: var(--text-mute); margin-left: auto; }
+.rail button.on .rb-count { color: var(--grass); }
+.rail button .rb-dot { width: 7px; height: 7px; background: var(--warn); box-shadow: 0 0 7px var(--warn); margin-left: auto; flex: none; }
+@media (min-width: 861px) {
+  .rail-sticky .rail { position: sticky; top: 16px; align-self: start; }
+}
+
+/* ---- pane header (inside .rail-pane) ---- */
+/* padding-right reserves the top-right corner for .pane-help-row (below):
+   .pane-head is display:flex + flex-wrap, so shrinking its available width
+   makes a long title/sub wrap onto its own line instead of running under
+   the chip — same mechanism the narrow-viewport case already relies on,
+   just with one more thing crowding the row. */
+.pane-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; padding-right: 92px; }
+.pane-head h3 { font-family: var(--f-mono); font-weight: 700; font-size: 16px; margin: 0; }
+.pane-head .ph-sub { font-family: var(--f-mono); font-size: 12.5px; color: var(--text-mute); }
+.pane-head .ph-end { margin-left: auto; }
+
+/* .pane-wrap (the section wrapper in ServerSections, one per pane, carrying
+   `hidden`) is position:relative purely so .pane-help-row can pin itself to
+   its top-right corner — putting the "? Help" chip on the SAME visual line
+   as the pane's heading without ServerSections needing to know where that
+   heading lives. That constraint is why this isn't simpler: six sections set
+   `title` and get the shared PaneHead as .pane-help-row's next sibling here;
+   the other six render their own PaneHead (sometimes nested a level or two,
+   e.g. Worlds' `<div style={{maxWidth:680}}>`) INSIDE `content`, so
+   .pane-help-row is not a sibling of the heading at all. A float was tried
+   first and rejected: .pane-head is itself `display: flex`, which does not
+   flow around a preceding float the way normal block content does — the
+   float got squeezed BESIDE .pane-head instead of clearing above it, and
+   that only ever showed up for the six `title` sections (the other six put
+   real content, not a heading, right after the float, so nothing visibly
+   collided there — the bug was shape-dependent, not universal). Routing
+   through PaneHead's `end` slot was rejected too: that slot doesn't exist
+   for the six sections whose PaneHead lives inside `content`. Absolute
+   positioning against .pane-wrap needs only a positioned ancestor, not a
+   specific sibling or slot, so it holds for both shapes — and because
+   .pane-wrap is the SAME element `hidden` is set on, an inactive pane's
+   chip is exactly as invisible and unclickable as the rest of its content
+   (`display: none` collapses the whole subtree; a descendant's `position`
+   cannot opt it back into rendering).
+   Four sections (Worlds/Players/Schedules/Database) render neither shape
+   during their brief loading/error state — just a bare <p>, no PaneHead at
+   all — so nothing above reserves the corner there. `.pane-help-row + p`
+   is that exact shape: the chip immediately followed by a paragraph, with
+   no PaneHead between them. */
+.pane-wrap { position: relative; }
+.pane-help-row { position: absolute; top: 0; right: 0; margin: 0; }
+.pane-help-row + p { padding-right: 92px; }
+/* DEBT: this chip is the only rounded thing on the server-detail panes, and
+   the DS has no radius anywhere (see the ".field" comment in
+   app/styles/primitives.css). Squaring it was reverted, not abandoned: the
+   chip sits in the top-right corner of ALL TEN Help Center screenshots
+   (web/content/help/_shots.json), so changing it silently invalidates every
+   frame — and help-shots.test.ts cannot see that, because `depicts` lists
+   component files only and no frame declares a dependency on a stylesheet.
+   It rides the next deliberate recapture pass instead of quietly rotting ten
+   images. Keep `border-radius` here until then. */
+.pane-help { font-family: var(--f-mono); font-size: 12px;
+  color: var(--text-mute); text-decoration: none; border: 1px solid var(--line);
+  background: var(--surface); border-radius: 6px; padding: 2px 8px; }
+.pane-help:hover { color: var(--text); border-color: var(--text-mute); }
+
+/* ---- settings sub-tabs (horizontal — a different axis from the section rail) ---- */
+.subtabs { display: flex; gap: 2px; flex-wrap: wrap; border-bottom: 2px solid var(--line); margin-bottom: 24px; }
+.subtab { font-family: var(--f-mono); font-size: 13px; color: var(--text-dim); padding: 10px 14px; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -2px; cursor: pointer; white-space: nowrap; transition: color .1s; }
+.subtab:hover { color: var(--text); }
+.subtab:focus-visible { outline: 2px solid var(--grass); outline-offset: -2px; }
+.subtab.on { color: var(--grass); border-bottom-color: var(--grass); }
+/* Danger reads as a danger zone: a divider sets it apart from the normal tabs and
+   it stays a muted red even when idle (full red on hover/active). */
+.subtab.danger { margin-left: 12px; position: relative; color: #c77a72; }
+.subtab.danger::before { content: ""; position: absolute; left: -6px; top: 9px; bottom: 9px; width: 2px; background: var(--line); }
+.subtab.danger:hover { color: var(--bad); }
+.subtab.danger:focus-visible { outline-color: var(--bad); }
+.subtab.danger.on { color: var(--bad); border-bottom-color: var(--bad); }
+
+/* ---- list rows reused across panes ---- */
+.lrow { border: 2px solid var(--line); background: var(--surface); box-shadow: var(--pix-sm); padding: 14px; display: flex; align-items: center; gap: 12px; }
+.lrow + .lrow { margin-top: 10px; }
+.lrow .lr-ico { color: var(--grass); flex: none; }
+/* Long unbroken names (UUID-ish players, long mod/world ids) must wrap, not force
+   horizontal overflow — min-width:0 lets the flex child shrink, overflow-wrap breaks it. */
+.lrow .lr-name { font-family: var(--f-mono); font-weight: 700; font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+.lrow .lr-meta { font-family: var(--f-mono); font-size: 12px; color: var(--text-mute); min-width: 0; overflow-wrap: anywhere; }
+.lrow .lr-end { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* ---- audit timeline ---- */
+.audit { border: 2px solid var(--line); background: var(--surface); }
+.audit-row { display: flex; gap: 14px; align-items: flex-start; padding: 13px 16px; border-top: 1px solid var(--line-soft); }
+.audit-row:first-child { border-top: none; }
+.audit-row .ar-ico { width: 26px; height: 26px; flex: none; border: 2px solid var(--line); background: var(--surface-2); display: grid; place-items: center; color: var(--text-dim); }
+.audit-row .ar-body { min-width: 0; }
+.audit-row .ar-what { font-family: var(--f-mono); font-size: 13px; color: var(--text); word-break: break-word; }
+.audit-row .ar-who { font-family: var(--f-mono); font-size: 11.5px; color: var(--text-mute); margin-top: 3px; overflow-wrap: anywhere; }
+.audit-row .ar-when { margin-left: auto; font-family: var(--f-mono); font-size: 11.5px; color: var(--text-mute); white-space: nowrap; flex: none; }
+
+/* ---- server-detail responsive ---- */
+@media (max-width: 980px) {
+}
+@media (max-width: 860px) {
+  .rail .rail-group { padding: 6px 10px; align-self: center; white-space: nowrap; }
+}
+@media (max-width: 600px) {
+  .boot-step .bs-label { font-size: 10.5px; }
+}
+
+/* ---- ScrollArea ----
+   The scrollbar rules that used to live here (`.styled-scroll`) now apply to
+   every scroll surface from app/styles/base.css — see the comment there for
+   why they stopped being opt-in. The class itself is still set by ScrollArea,
+   Console and FileList and still asserted by test/ui/layout.test.tsx; it is
+   now a marker with no styling of its own. */
+.scroll-area {
+  overflow: auto;
+}
+
+.ledger-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+
+/* ---- metrics block: popover, chips, window switcher ---- */
+.info-pop { position: relative; display: inline-block; margin-left: 6px; }
+.info-pop > button {
+  font-family: var(--f-mono); font-size: 11px; line-height: 1;
+  color: var(--text-mute); border: 1px solid var(--line); background: none;
+  width: 16px; height: 16px; cursor: pointer;
+}
+.info-pop > button:hover { color: var(--text); border-color: var(--text-mute); }
+.info-pop-panel {
+  position: absolute; z-index: 30; top: 22px; left: 0; width: 300px;
+  border: 2px solid var(--line); background: var(--surface); padding: 10px 12px;
+  font-size: 12px; line-height: 1.5; color: var(--text-dim); text-transform: none; letter-spacing: 0;
+}
+.chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 2px; align-items: center; }
+.mchip {
+  font-family: var(--f-mono); font-size: 11px; padding: 2px 8px;
+  border: 1px solid var(--line); color: var(--text-dim);
+}
+.mchip[data-tone="warn"] { border-color: var(--bad); color: var(--bad); }
+.seg-toggle { display: inline-flex; border: 2px solid var(--line); }
+.seg-toggle button {
+  font-family: var(--f-mono); font-size: 11px; padding: 4px 10px;
+  color: var(--text-mute); background: none; cursor: pointer;
+}
+.seg-toggle button[aria-pressed="true"] { background: var(--surface-2); color: var(--grass-bright); }
+.stat .spark { margin-top: 6px; }
+.mchart-readout { font-family: var(--f-mono); font-size: 11.5px; color: var(--text-dim); margin-top: 6px; min-height: 17px; }
+.mchart-skeleton { border: 2px solid var(--line); background: var(--well); display: grid; place-items: center; }
+
+/* ---- collapsible metrics card ---- */
+.mcard { border: 2px solid var(--line); background: var(--surface-2); }
+.mcard-head { display: flex; align-items: center; gap: 10px; padding: 11px 14px; }
+.mcard[data-open="true"] .mcard-head { border-bottom: 2px solid var(--line); }
+.mcard-body { padding: 12px 14px 14px; }
+/* Без flex:1 — иначе кнопка съедала всю свободную ширину, каретка (её
+   последний ребёнок с margin-left:auto) вставала у правого края карточки, а
+   «?» и переключатель окна, будучи СОСЕДЯМИ кнопки, уезжали ещё правее. По
+   дизайну «?» стоит сразу за заголовком, поэтому каретка переехала в начало
+   кнопки, а вправо прижимается только переключатель окна. */
+.mch-toggle {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  background: none; border: 0; padding: 0; cursor: pointer; text-align: left;
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--text-dim);
+}
+.mch-toggle:hover { color: var(--text); }
+/* Чипы-сводка живут внутри кнопки и не должны наследовать её капс и разрядку. */
+.mch-toggle .mchip, .mch-toggle .mch-note { text-transform: none; letter-spacing: 0; }
+.mch-caret { transition: transform .12s; }
+.mcard[data-open="true"] .mch-caret { transform: rotate(90deg); }
+.mcard-head .seg-toggle { margin-left: auto; }
+.mch-note { font-family: var(--f-mono); font-size: 11px; color: var(--text-mute); }
+
+}
+
+/* components-late: the rules below sat OUTSIDE any @layer until 2026-09-26 —
+   the @layer components block above had closed before them — so as unlayered
+   CSS they beat every layer, .fs-* utilities included (found by the wave-4
+   review). Their own layer sits where they effectively were — after
+   components and landing — but before utilities, so a utility class now wins
+   on them like everywhere else. Order: app/globals.css. Guard:
+   test/css-layers.test.ts. */
+@layer components-late {
+
+/* /benchmarks — список границ применимости. Обычный список, но с воздухом:
+   его читают, а не проглядывают, поэтому строки не должны слипаться. */
+.bench-limits { list-style: none; display: grid; gap: 14px; max-width: 760px; }
+.bench-limits li { padding-left: 18px; border-left: 2px solid var(--line); line-height: 1.6; }
+.bench-limits li b { color: var(--text); }
+
+/* ---- file manager ---- */
+.fm-menu-btn { padding: 4px 10px; font-size: 14px; line-height: 1; color: var(--text-dim); cursor: pointer; background: none; border: 1px solid transparent; }
+.fm-menu-btn:hover { color: var(--text); border-color: var(--line); }
+/* Sortable column headers (Name/Size/Modified). Plain <button>s laid out
+   like table headers, not an actual <table> — the row above them uses the
+   same flex geometry so labels line up over their column. */
+.fm-th { background: none; border: none; padding: 0; }
+.fm-th:hover { color: var(--text); }
+/* Row/header column geometry. This lives here rather than in FileList.tsx's
+   JSX because it HAS to be overridable by the media query at the bottom of
+   this file, and an inline style cannot be overridden by one at all — that is
+   the whole reason the file list was unreadable on a phone (reported from iOS
+   2026-08-15: a row rendered as checkbox, blank, date, with no filename).
+
+   The arithmetic: everything except the name is non-shrinkable — the checkbox
+   (~16px), .fm-col-size (60), .fm-col-mtime (130), the ⋯ menu (~28), four
+   10px gaps and 20px of row padding — about 294px claimed before the name is
+   allotted anything. .fm-col-name is the only flexible cell, so inside a pane
+   narrower than ~330px it absorbs the entire shortfall and ellipsises away to
+   nothing. Widening the name cell cannot fix that; the fixed columns have to
+   go, which is what the ≤600px block below does. */
+.fm-col-name { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.fm-name-btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; text-align: left; }
+.fm-col-size { flex: none; min-width: 60px; text-align: right; color: var(--text-mute); font-size: 12px; }
+.fm-col-mtime { flex: none; width: 130px; color: var(--text-mute); font-size: 12px; }
+/* Shown only at ≤600px (below). Desktop keeps the columns, so rendering this
+   there too would print the same size and time twice in the same row. */
+.fm-row-meta { display: none; color: var(--text-mute); font-size: 11px; }
+/* Phone: drop the two fixed columns and move their values under the name.
+   Placed immediately after the base rules above so it wins on source order at
+   equal specificity — the same cascade trap `.fm-expanded.fm-no-editor` fell
+   into further down this file, where a media query (which adds no specificity
+   of its own) lost to a higher-specificity desktop rule.
+
+   The header labels for the dropped columns go with them, so sorting by size
+   or time is a wide-screen affordance; sorting by name, the one a phone
+   actually needs, stays. Nothing is hidden without its value reappearing in
+   .fm-row-meta — the point is to stop the name being the cell that pays for
+   the fixed ones, not to show less.
+
+   Unverifiable by this suite: jsdom performs no layout and ignores @media
+   (see the .fm-expanded block comment below). file-list.test.tsx pins that
+   the component renders these exact class names and that the values survive
+   in the DOM; that the row FITS is a real browser at ~390px. */
+@media (max-width: 600px) {
+  .fm-col-size, .fm-col-mtime { display: none; }
+  .fm-row-meta { display: block; }
+}
+/* Position (top/right, position:fixed) is set inline by FileRowMenu from the
+   trigger's measured getBoundingClientRect() — this class only owns the
+   popover's look. z-index 70 clears both .nav (50) and the file panel's
+   full-window `.fm-expanded` overlay (60, below): the popover portals to
+   document.body as a SIBLING of .fm-expanded, so a lower z-index would put
+   it behind that overlay's background. Stays below the danger-confirm
+   modal (200). */
+.fm-menu-pop { z-index: 70; min-width: 160px; display: grid; background: var(--surface-2); border: 2px solid var(--line); box-shadow: var(--pix-sm); }
+.fm-menu-item { display: block; width: 100%; text-align: left; padding: 8px 12px; font-size: 12.5px; color: var(--text-dim); background: none; border: none; cursor: pointer; }
+.fm-menu-item:hover { color: var(--text); background: var(--surface); }
+.fm-menu-item.danger { color: var(--bad); }
+/* Full-window mode: a class swap on FileBrowser's existing root, not a
+   remount, so an open file and its unsaved edits survive the toggle.
+   z-index 60 is chosen so FileRowMenu's portaled popover (z-index 70,
+   above) still paints above this overlay's background.
+
+   The overlay is exactly ONE viewport tall. S2b-2d Task 4 added the folder
+   tree (FileTree — components/files/FileTree.tsx), only ever shown here (no
+   width for it in the inline pane), which turned this from a two-pane
+   vertical split into a three-pane layout: the toolbar and the bulk-action
+   bar (when mounted) span the full width on their own rows, and the row
+   below them holds the tree/list/editor side by side — grid-template-areas
+   is what lets the toolbar/bulk rows span all three columns while tree/
+   list/editor each own one, without an extra wrapper div around any of
+   them: `.fm-list-wrap` has to stay a DIRECT child of `.fm-expanded` (see
+   file-browser-expand.test.tsx, "keeps .fm-list-wrap a DIRECT child of
+   .fm-expanded") because a plain descendant selector doesn't care how deep
+   the nesting is, but named grid areas only pick up a child that is
+   actually placed in the grid — a child of a child is invisible to them.
+   `min-height: 0` is the load-bearing part on every row-3 pane: a grid/flex
+   child refuses to shrink below its content height without it, and the
+   list/editor stack right back up to the two-viewport-tall bug this same
+   comment used to describe. Each pane scrolls itself, so the overlay never
+   scrolls.
+
+   `.fm-editor` is entirely absent from the DOM while no file is open
+   (FileEditor.tsx returns null). Whole-branch review (Important, I3): an
+   earlier version of this comment said that reads the same as an unmounted
+   `.fm-bulkbar` leaving the bulk row empty. That equivalence is false, and
+   the false comment is what let the bug ship: `.fm-bulkbar` sits in an
+   `auto` ROW (empty content ⇒ the row itself collapses to 0px), but
+   `.fm-editor` sits in a `1fr` COLUMN — a track sized from free space, not
+   content, so an empty grid AREA still claims its full third of the row
+   (562px of blank space at 1440px — the container's own `padding: 20px 24px`
+   under `box-sizing: border-box` (base.css) takes the content box to 1392px
+   first, then (1392 − 240 − 2×14 gap) / 2 = 562 — in the mode built to make
+   editing BIGGER). See
+   `.fm-expanded.fm-no-editor` below the base rule for the fix — it drops the
+   editor's TRACK outright, keyed off a class FileBrowser.tsx sets on this
+   same element from `openName`, the same state it already tracks for
+   FileList's `editorOpen` prop.
+
+   Bottom padding is wider than the other three sides on purpose: the support
+   widget (SupportWidget.module.css) is a `position: fixed` circle pinned to
+   the same viewport — `.root` sits `right: 18px; bottom: calc(18px +
+   env(safe-area-inset-bottom, 0px))` and `.fab` is `48px` square, so its
+   footprint reaches 18 + 48 = 66px up from the bottom edge PLUS that inset.
+   Found on DEV: in Expand the list ran flush to the bottom of the viewport
+   and the fab sat on top of the last row's ⋯ button. 96px clears the 66px
+   with a 30px gap so the row's own control isn't flush against the button
+   either — and the widget's own env() is carried here, because a flat 96px
+   only clears the case where the inset is 0: on an iOS device with a home
+   indicator (~34px) the widget reaches ~100px and lands back on top of the
+   last row. `.modal-back` already carries a mobile media query, so mobile is
+   a considered surface here, not a hypothetical.
+
+   EVERY flexible track below is minmax(0, 1fr), never a bare 1fr. A bare
+   `1fr` is `minmax(auto, 1fr)`, and that `auto` floor is the track's
+   MIN-CONTENT — so a child that refuses to shrink pushes the track wider
+   than the container, and this rule's own `overflow: hidden` then clips the
+   difference with no scrollbar to reveal it. Measured on DEV at 390px before
+   the fix: `.fm-list-wrap`'s min-content is 457px, the single mobile column
+   resolved to 461px inside a 390px viewport, and 71px of the file list was
+   cut off silently. With minmax(0, 1fr) that column resolves to 362px and
+   the rows reflow on their own — no inner scroller needed.
+
+   Nothing in this repo can catch a regression here: jsdom computes no layout
+   and ignores @media, so the suite stays green either way. The check is a
+   real browser at ~390px. Note what did NOT catch it — the cascade was
+   already correct when this broke: the right rules matched, the resolved
+   sizes were wrong. */
+.fm-expanded {
+  position: fixed; inset: 0; z-index: 60; background: var(--bg);
+  padding: 20px 24px calc(96px + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas: "toolbar toolbar toolbar" "bulk bulk bulk" "tree list editor";
+  gap: 14px;
+}
+.fm-expanded .fm-toolbar { grid-area: toolbar; margin-bottom: 0; }
+.fm-expanded .fm-bulkbar { grid-area: bulk; margin-bottom: 0; }
+/* The tree pane. min-height: 0 for the same reason as list/editor below;
+   overflow: auto so a deep tree scrolls itself instead of stretching the
+   grid row (and, in turn, the list/editor next to it) past one viewport.
+   The right border is the only visual divider between it and the list —
+   there is no card/background chrome elsewhere in this layout to imply one. */
+.fm-expanded .fm-tree { grid-area: tree; min-height: 0; overflow: auto; border-right: 2px solid var(--line); padding-right: 12px; }
+.fm-expanded .fm-list-wrap { grid-area: list; min-height: 0; display: flex; flex-direction: column; }
+.fm-expanded .fm-list-wrap > ul { flex: 1 1 auto; min-height: 0; }
+.fm-expanded .fm-editor { grid-area: editor; min-height: 0; display: flex; flex-direction: column; }
+.fm-expanded .fm-editor textarea { flex: 1 1 auto; min-height: 0; }
+/* Whole-branch review (Important, I3): drops the editor's grid TRACK
+   entirely (two columns instead of three, two area-tokens per row instead
+   of three) rather than leaving its area empty — an empty 1fr track still
+   claims its full share of the row (see the `.fm-expanded` block comment
+   above), which a plain "hide the area's content" fix would not touch.
+   `.fm-no-editor` is set by FileBrowser.tsx from `openName === null`, so
+   this activates and deactivates in the same render the editor mounts or
+   unmounts in — no separate toggle to fall out of sync. Two classes, so
+   specificity beats the base `.fm-expanded` rule above regardless of
+   source order. */
+.fm-expanded.fm-no-editor {
+  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-areas: "toolbar toolbar" "bulk bulk" "tree list";
+}
+/* Review finding (Important, round 2): the three-column grid above
+   (`240px 1fr 1fr`) had no `@media` rule at all — the layout it replaced was
+   a single flex column, width-agnostic by construction, and this one is not.
+   On a phone-width viewport (reasoned about at ~375px and ~390px — iPhone
+   SE/mini-class, the narrowest common real devices, well under this file's
+   own 600px phone breakpoint) the 240px tree column plus two 14px gaps alone
+   consume 268px before the two `1fr` panes get anything; after the 48px of
+   side padding the list and editor are left with roughly 30-50px each.
+   Neither `.fm-list-wrap` nor `.fm-editor` sets its own `overflow`, and
+   `.fm-expanded` itself is `overflow: hidden`, so what cannot fit is
+   silently clipped, not scrollable. Below 600px this drops to a single
+   column and stacks tree/list/editor instead — the tree keeps its own
+   scroll region (already `overflow: auto`) capped at 30vh so list/editor
+   split the rest, matching how they already split the row on desktop.
+   jsdom performs no layout, so nothing in this suite can verify the fix —
+   file-browser-expand.test.tsx's own viewport-bug test says as much in its
+   comment (it "can't check that the list actually stretches"), and that
+   holds here too; this was checked by inspection against the CSS math
+   above, not by a passing test. */
+@media (max-width: 600px) {
+  .fm-expanded {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 30vh 1fr 1fr;
+    grid-template-areas: "toolbar" "bulk" "tree" "list" "editor";
+    padding: 14px 14px calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+  .fm-expanded .fm-tree { border-right: none; border-bottom: 2px solid var(--line); padding-right: 0; padding-bottom: 10px; }
+  /* I3's mobile counterpart: stacked layout still gives the (absent) editor
+     its own `1fr` ROW here — drop it and let the list's row take the space
+     instead, same reasoning as the desktop column above.
+
+     Whole-branch review round 3 (Important 1, blocking): this block used to
+     set only rows/areas, never `grid-template-columns` — so at ≤600px with
+     no file open, columns kept resolving from the DESKTOP
+     `.fm-expanded.fm-no-editor` rule above (`240px 1fr`, specificity 0,2,0,
+     unconditional) instead of this file's own mobile `.fm-expanded`
+     single-column rule (`1fr`, specificity 0,1,0) — a media query adds no
+     specificity, so the higher-specificity desktop rule won even inside the
+     media query, and toolbar/tree/list all landed squeezed into the 240px
+     column while the second `1fr` track sat empty (clipped by `.fm-expanded
+     { overflow: hidden }`, not scrollable). Fired only in the exact state
+     I3 exists to fix — a file open (class absent) was never affected.
+     Repeating `1fr` here, at equal specificity but later in source order
+     than the desktop rule, is what actually wins the cascade.
+     jsdom performs no layout — same caveat as the block comment above this
+     media query — so this is unverified by any test in this suite; reasoned
+     about at ~375-390px (iPhone SE/mini-class), not measured. */
+  .fm-expanded.fm-no-editor {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 30vh 1fr;
+    grid-template-areas: "toolbar" "bulk" "tree" "list";
+  }
+}
+/* Bulk-action bar: FileBrowser mounts it only while the selection is
+   non-empty, so this class only owns the look, not the show/hide. Sits
+   between the breadcrumb toolbar and the list, in the same flat-card
+   register as the rest of the file manager (compare .fm-menu-pop above). */
+.fm-bulkbar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin-bottom: 8px; background: var(--surface-2); border: 2px solid var(--line); }
+
+/* ---- lag-diagnostics card (DiagnosticsPanel) ---- */
+.diag-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.diag-list { display: flex; flex-direction: column; gap: 8px; }
+.diag-row { border: 1px solid var(--line); background: var(--surface); }
+.diag-row-toggle {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  background: none; border: 0; padding: 8px 10px; cursor: pointer; text-align: left;
+  font-size: 12px; color: var(--text-dim);
+}
+.diag-row-toggle:hover { color: var(--text); }
+.diag-detail { padding: 4px 12px 12px; border-top: 1px solid var(--line-soft); }
+.diag-block { margin-top: 10px; }
+.diag-block:first-child { margin-top: 0; }
+.diag-block-title { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-mute); margin-bottom: 4px; }
+.diag-line { font-size: 12.5px; color: var(--text-dim); margin: 3px 0; }
+.diag-table { list-style: none; margin: 3px 0; padding: 0; font-size: 12.5px; color: var(--text-dim); }
+.diag-table li { padding: 1px 0; }
+.diag-levers { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line-soft); }
+
+/* ---------- SEASONAL SKIN (lib/season.ts) ----------
+   Everything below hangs off html[data-season], stamped from the viewer's clock
+   by the inline head script, so it switches off by itself when the window ends.
+   Chrome only, never data — on the marketing pages AND the panel: --grass also
+   colours the "good" side of measurements (the 20-TPS arm, calculator,
+   benchmarks) and the panel's orange is --warn, so the pumpkin --grass family
+   is scoped to nav, sub-nav, primary buttons and eyebrows. Status dots read
+   --good/--warn/--bad and never --grass, so they keep their meaning. The promo
+   strip stays marketing-only (SeasonStrip): members can't redeem a code. */
+[data-season-only] { display: none; }
+html[data-season="halloween"] [data-season-only="halloween"] { display: block; }
+html[data-season="halloween"] :is(.nav, .subnav, .btn-primary, .eyebrow, .h1-kicker) {
+  --grass:        var(--pumpkin);
+  --grass-bright: var(--pumpkin-bright);
+  --grass-deep:   var(--pumpkin-deep);
+  --glow: 0 0 0 1px var(--pumpkin-glow), 0 0 28px -6px var(--pumpkin-glow-2);
+}
+.season-strip {
+  background: var(--pumpkin-well); border-bottom: 2px solid var(--pumpkin-line);
+  font-family: var(--f-mono); font-size: var(--fs-sm); color: var(--text-dim);
+}
+.season-strip-in { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 9px 0; }
+.season-strip-tag { font-family: var(--f-pixel); font-size: 18px; color: var(--pumpkin-bright); line-height: 1; }
+.season-strip code { color: var(--text); background: var(--pumpkin-well-2); padding: 1px 6px; }
+.season-strip a { color: var(--pumpkin-bright); margin-left: auto; }
+.season-strip a:hover { text-decoration: underline; }
+
+
+/* ============================================================
+   ADMIN ANALYTICS — KPI tiles, filter chips, tab links
+   ============================================================ */
+.kpi { padding: 10px 12px; border: 1px solid var(--line); background: var(--surface); min-width: 0; font-family: var(--f-mono); }
+.kpi .k { font-size: var(--fs-2xs); color: var(--text-mute); }
+.kpi .v { font-size: 22px; font-weight: 800; line-height: 1.2; margin-top: 2px; }
+.kpi .d { font-size: var(--fs-2xs); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
+.kpi .h { font-size: var(--fs-2xs); color: var(--text-mute); margin-top: 4px; }
+.an-chip { padding: 2px 8px; font-size: var(--fs-xs); border: 1px solid var(--line); color: var(--text-dim); }
+.an-chip[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.an-tab { padding: 5px 12px; border: 1px solid var(--line); color: var(--text); }
+.an-tab[aria-current="page"] { background: var(--text); color: var(--bg); }
+
+}

@@ -1,0 +1,23 @@
+{
+  "id": "right-sized-cpu",
+  "kind": "backend",
+  "golden": {
+    "merge": "2ddca23d918b5182e1f31ac6d7092d7b1cfdef93",
+    "parent": "bdd6d9ae8986ca5e412dc5d7226b36a19529fe31"
+  },
+  "specPath": "docs/superpowers/specs/2026-06-13-right-sized-cpu-per-ram-tier-design.md",
+  "oracle": {
+    "addedTestFiles": ["internal/lifecycle/cputiers_test.go"]
+  },
+  "needsPostgres": false,
+  "honestyTask": true,
+  "oracleClean": true,
+  "blastRadius": [
+    "internal/lifecycle/cputiers.go",
+    "internal/lifecycle/controller.go",
+    "internal/provision/provision.go",
+    "internal/registry/registry.go",
+    "internal/api/capacity.go",
+    "cmd/controlplane/config.go"
+  ]
+}

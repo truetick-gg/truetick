@@ -1,0 +1,277 @@
+# Идентификация ноды (ADR-0027 Phase A). По умолчанию — один локальный NA-узел.
+nodeId: na-1        # должен совпадать со строкой в таблице nodes; менять только если несколько нод
+region: na          # географический регион этого бокса (na | eu | …)
+publicHost: ""      # DNS-суффикс для хостнеймов серверов, напр. "na.truetick.gg".
+                    # ОСТАВИТЬ ПУСТЫМ до Phase C (multi-region DNS); пустой = legacy-поведение хостнейма
+publicIp: ""        # публичный IPv4 этого бокса (хранится в таблице nodes)
+# Region-less hostnames (spec 2026-07-15-region-less-hostnames): apex domain used to
+# derive the per-server public hostname "<id>.<domain>". Empty = bare-id hostnames
+# (legacy, no per-server DNS). NOT enabled here yet — go-live is tracked separately
+# (ADR-0046 + copy sweep); uncomment together with the cloudflare* pair below.
+# domain: "truetick.gg"
+# Cloudflare API credentials for per-server DNS A-records (region-less hostnames).
+# Token scope: Zone.DNS:Edit on the truetick.gg zone only. Both empty (the default,
+# as here) → DNS management is Noop/inert: hostnames are still "<id>.<domain>", but
+# no record is created — the legacy wildcard keeps servers reachable either way.
+# Like dataPlane.rconPassword / dataPlane.database.adminDsn below, this is a
+# box-local secret that lives directly in the gitignored config.prod.yaml (this repo
+# has no env-override for config fields; see .env.prod.example for the secrets that
+# ARE read from env instead of YAML — a different, unrelated class of secret).
+# cloudflareZoneId: "CHANGE_ME"
+# cloudflareApiToken: "CHANGE_ME"
+listen: ":25565"                 # public MC wake-proxy (only public port besides Caddy 80/443)
+grpcListen: "127.0.0.1:9090"     # loopback-only (panel talks over 127.0.0.1)
+restListen: "127.0.0.1:8080"     # loopback-only (Caddy reverse-proxies /webhooks/* here)
+idleTimeout: "8m"        # copy quotes this: ServerSettings.tsx "platform default (8 min)", web/lib/pricing.ts IDLE_SLEEP_MINUTES (every marketing page that quotes it), docs-site concepts/lifecycle.mdx — change all together
+startTimeout: "240s"  # first-ever boot (jar download + world gen) far exceeds 90s
+pollInterval: "500ms"
+motd: "Sleeping — join to wake"
+meterInterval: "60s"
+ratePerGbHourUsd: 0.012   # USD per active GB-hour (ADR-0012). NB: 0.012, not 1.20 (that was a stale RUB value)
+flatRatePerGbMonthUsd: 3.0   # USD per GB-month for flat (24/7) servers, charged daily (ramGB × rate / 30) only on days the server runs (ADR-0012)
+maxDiscountBps: 5000   # ceiling for the admin-set partner discount, basis points (ADR-0076: partners pay half); -1 disables
+signupCreditMicros: 1000000   # $1 trial credit on signup so a new user can try once (was $0.25; activation); -1 = none
+# lowBalanceMicros: 500000   # low-balance warning switch (email + DM): -1 disables; it fires by runway (<24h, <2h), not at this amount
+statsInterval: "5s"   # tick-stat poll cadence. Keep at or under 5.4s while the headline window is 60s: wider, and a healthy server's TPS badge goes red for one poll after a player joins (serverstats.HeadlineFloorTPS vs the 18 TPS "not keeping up" threshold)
+reconcileInterval: "30s"  # DB<->Docker state reconciliation tick (ADR-0016)
+emailVerificationRequired: false   # gate start/bake on verified email; needs SMTP_* env (ADR-0020 layer 2)
+publicBaseUrl: ""                  # https://truetick.gg — used in the verify link; empty in dev
+quotaSweepInterval: "10m"          # per-server disk-quota sweep cadence (ADR-0020 layer 3)
+# modCheckInterval: "1h"            # plugin-verdict revalidator sweep cadence (spec 2026-08-23-plugin-install-validity); 0/absent -> 1h
+# modSkipEnabled: false             # drop install-fatal plugins/mods from the container env instead of failing to boot (spec 2026-08-23-plugin-install-validity); default false = today's behaviour, nothing filtered
+# serverRenameOwnerEnabled: false    # open RenameServer to account owners (ADR-0083); platform admins can always rename; default false ships the feature dark
+dataPlane:
+  # Публичный IPv4, который Geyser (NetherNet) называет Bedrock-игрокам. Пусто = publicIp.
+  # На control-боксе (na-1) publicIp пуст намеренно (DNS) — тогда задать здесь, иначе кроссплей недостижим.
+  bedrockAdvertiseIp: ""
+  image: "itzg/minecraft-server:latest"
+  portFrom: 25600
+  portTo: 25699
+  # set cores/ramMb/cpusPerServer to THIS box's usable cores/RAM (honesty invariant: no overselling).
+  # RISE-S reference (ADR-0014, Ryzen 7 9700X 8c/64GB): cores: 8.0, ramMb: 60000, headroomCores: 1.5
+  cores: 2.0
+  ramMb: 4096                # raise to >=16384 to host a 16 GB server (anti-oversell: node RAM must back what's offered)
+  headroomCores: 1.5
+  # freePoolCores: 1.0    # free-tier core budget on this node; 0/absent = disabled (spec §5a: EU 2 / NA 1)
+  cpusPerServer: 1.0      # fallback для RAM вне тир-таблицы
+  cpuTiers:               # CPU по RAM-тиру (ADR-0022 → модель B, спека 2026-09-09 §3.1)
+    # Две формы записи, обе допустимы и могут смешиваться:
+    #   { ramMb, cpus }             — baseline = cpus, burst = cpus × burstFactor (как раньше)
+    #   { ramMb, baseline, burst }  — явные baseline (гарантия, суммируется admission)
+    #                                 и burst (потолок cpu.max, best-effort); burst ≥ baseline
+    # Числа ниже — текущие прод-значения (сверено с config.prod.yaml/config.agent.yaml всех 8 боксов
+    # 2026-09-29); калибровка — только по отчёту docs/reports/*-model-b-harvest.md.
+    # ⚠️ Их же публикует /pricing (web/lib/pricing.ts CPU_TIERS, пин — web/test/pricing-cpu-tiers.test.tsx):
+    # меняешь тир на проде → меняй здесь, в config.agent.prod.example.yaml и в CPU_TIERS.
+    - { ramMb: 2048,  baseline: 0.25, burst: 1.0 }
+    - { ramMb: 4096,  baseline: 0.5,  burst: 2.0 }
+    - { ramMb: 8192,  baseline: 1.0,  burst: 2.0 }
+    - { ramMb: 16384, baseline: 1.5,  burst: 3.0 }
+    - { ramMb: 24576, cpus: 3.0 }   # premium-gated tier (per-account max_ram_mb); burst = 3.0 × burstFactor
+    - { ramMb: 32768, cpus: 4.0 }   # premium-gated; 32GB ≈ half an 8c/60GB box
+  # Model-B CPU mechanics (strategy W3): 0 = off (hard slice = baseline, как раньше);
+  # 2.0 = гарантия baseline через cpu shares + жёсткий потолок baseline*2 (burst).
+  # Тиры с явной колонкой burst берут её при ЛЮБОМ burstFactor (lifecycle.BurstForRAM).
+  # Включать одновременно на всех нодах региона; см. runbook deploy.md §model-b-mechanics.
+  burstFactor: 2.0
+  defaultVersion: "1.20.6"
+  rconPassword: "change-me"   # change me (used for the in-container RCON; not exposed publicly)
+  rconPortOffset: 1000
+  dataRoot: /srv/mchost/data       # host dir bind-mounted as /data per server (persists worlds); mounted at identical path in the container
+  backupRoot: /srv/mchost/backups  # host dir for tar.gz snapshots; mounted at identical path in the container
+  backupInterval: 24h
+  backupRetention: 7
+  backupOpTimeout: 30m   # ceiling for a snapshot/restore that outlived its request
+  # Read-only JMX heap exporter (ADR-0054): the panel's RAM tile shows live JVM
+  # heap instead of container RSS (a constant under -Xms==-Xmx + AlwaysPreTouch).
+  # OFF by default and opt-in TWICE — this flag AND the jar/config physically on
+  # the node's disk. Full runbook: docs/ops/deploy.md §4i.
+  #   * agentJar/configFile must sit in the SAME directory, and that directory must
+  #     be bind-mounted into THIS container at the SAME path it has on the host
+  #     (compose.prod.yml already carries /srv/mchost/agents:/srv/mchost/agents:ro):
+  #     the preflight os.Stat runs inside the container, the very same string is
+  #     handed to dockerd as a host path.
+  #   * portOffset: exporter host port = server base port + offset, 127.0.0.1 only.
+  #     The band [portFrom+off, portTo+off] must be clear of the game range, the
+  #     rcon band, the extra-ports envelope, networkPortRange, externalPortRange
+  #     and the ephemeral floor (32768) — the control-plane refuses to start
+  #     otherwise. With the layout above (25600-25699, rcon +1000, extra base
+  #     +2000 stride 500), 1200 → 26800-26899: above the rcon band's top (26699),
+  #     below the first extra-port band (27600).
+  # heapMetrics:
+  #   enabled: true
+  #   agentJar: /srv/mchost/agents/jmx_prometheus_javaagent-1.6.0.jar
+  #   configFile: /srv/mchost/agents/heap-exporter.yaml
+  #   portOffset: 1200
+  maxServersPerAccount: 5    # per-account server cap (anti-abuse); -1 = unlimited (ADR-0020)
+  minFreeDiskMb: 2048        # refuse create/bake/start below this free space on dataRoot; -1 = off
+  maxServerDiskMb: 10240     # global fallback / cap for RAM above the top tier (-1 disables sweep); tune to box disk
+  # Per-server disk cap by RAM tier (per-server-disk-quota). Absent = these defaults.
+  diskTiers:
+    - { ramMb: 2048,  diskMb: 10240 }
+    - { ramMb: 4096,  diskMb: 15360 }
+    - { ramMb: 8192,  diskMb: 25600 }
+    - { ramMb: 16384, diskMb: 51200 }
+    - { ramMb: 24576, diskMb: 76800 }
+    - { ramMb: 32768, diskMb: 102400 }
+  # PROXY protocol v2 for an MC-aware DDoS edge (ADR-0023). OFF by default.
+  # Flip on only after a DDoS vendor (TCPShield/NeoProtect) is contracted AND
+  # the firewall allowlist (see docs/ops/deploy.md) is in place.
+  proxyProtocol:
+    fromEdge: false        # strip the edge's inbound PROXY header, recover real client IP
+    toBackend: false       # forward real IP to Paper/Purpur backends (requires fromEdge)
+    trustedEdgeCIDRs: []    # e.g. ["198.51.100.0/24"] — trust a header only from the edge
+  # MariaDB plugin-database provisioning (ADR-0032, Ф4). Opt-in: set enabled: true on nodes
+  # running the mariadb compose service (docker-level cpus: 0.5 cap, see compose.prod.yml).
+  # Subtract MariaDB RAM (~400 MB) and its enforced CPU cap (0.5 core, not the old 0.1 idle
+  # guess) from dataPlane.ramMb and headroomCores so the node is not oversold (honesty invariant).
+  database:
+    enabled: false            # set true on nodes running the mariadb service
+    adminDsn: "root:CHANGE_ME@tcp(127.0.0.1:3306)/"   # agent admin connection (root or dedicated admin user)
+    pluginHost: "172.17.0.1"  # docker bridge gateway IP — what MC plugins use to reach MariaDB
+    pluginPort: 3306
+# Credits for links/content, paid out after MANUAL review (spec
+# 2026-08-28-earn-credits-design.md). Spelled out rather than commented out on
+# purpose: the loader rewrites 0 to these same defaults, so an absent block does
+# NOT mean the program is off — it means the program is running at exactly these
+# numbers with no lever in sight. -1 is the only "off" (0 can never mean off).
+# To pause the whole program: programMonthlyCapMicros: -1, then restart the
+# control-plane — config is read at startup only. Runbook: docs/ops/deploy.md §4l.
+contribution:
+  postMicros: 3000000                # $3;   -1 disables the kind
+  videoMicros: 5000000               # $5;   -1 disables the kind
+  modpackMicros: 10000000            # $10;  -1 disables the kind
+  accountMonthlyCapMicros: 50000000  # $50/mo per account; -1 refuses every submission
+  programMonthlyCapMicros: 300000000 # $300/mo program-wide; -1 pauses the program
+  monthlySubmissions: 6              # per account per UTC month, rejected included; -1 = no limit
+# Режим работы бинаря (ADR-0027 Phase B). По умолчанию "control" — полный control-plane.
+# "agent" — агент на удалённой ноде (EU/AP), принимает команды от control-ноды по mTLS gRPC.
+# mode: control
+#
+# mTLS gRPC для кластерных RPC (control↔agent). В agent-режиме обязателен.
+# Uncomment + set public IP + cluster certs to enable EU agents; firewall to EU-IP only.
+# clusterListen: "0.0.0.0:9091"   # control: public; firewall allows ONLY the EU agent IP(s)
+#
+# Пути к mTLS-сертификатам и адрес peer-ноды (обязательны в agent-режиме):
+# Cert files are written by cmd/clustercerts as .pem (ca.pem / cert.pem / key.pem).
+# cluster:
+#   caCert: /etc/mchost/cluster/ca.pem        # CA для верификации peer
+#   cert:   /etc/mchost/cluster/cert.pem      # сертификат этой ноды (NA leaf)
+#   key:    /etc/mchost/cluster/key.pem       # приватный ключ (chmod 600)
+#   peerEndpoint: ""                          # empty on control node (agents connect to control)
+#   peerServerName: ""                        # SAN для пиннинга; пусто = хостнейм из peerEndpoint
+# Публичный API (ADR-0029) — разработчики создают per-account ttk_-ключи (Stage 1a → публично с dns/edge).
+# Выключен по умолчанию; включить раскомментировав + добавив Caddy api.-блок + per-IP rate-limit в Cloudflare.
+# publicApi:
+#   grpcListen: 127.0.0.1:9093      # loopback gRPC (9092 занят EdgeService!); Caddy → api.{$DOMAIN}
+#   httpListen: 127.0.0.1:8082      # loopback HTTP gateway (Caddy эхо)
+#   rateLimitPerMin: 120             # per-account key rate-limit (burst за минуту)
+#   maxConcurrentLogStreams: 3       # SSE /logs/stream: макс. одновременных стримов на ключ
+#   maxStreamDuration: 30m           # SSE /logs/stream: макс. время жизни одного стрима
+#
+# Fleet autoscaler configuration (ADR-0041, strategy W1/D3). Disabled by default;
+# when enabled, allows DigitalOcean / Vultr burst-node provisioning to meet capacity demand.
+# fleet:
+#   enabled: false              # set true only when burst-node provisioning is operationally ready
+#   autoProvision: false        # reactive scale-up; false = only manual provision (AdminProvisionNode) + idle drain remain active
+#   budgetCapUsdMonth: 300      # monthly spend cap for burst nodes (required when enabled=true)
+#   maxNodesPerRegion: 6        # max burst nodes per region (required when enabled=true)
+#   idleCooldown: 30m           # drain burst nodes idle for this duration
+#   minLifetime: 1h             # min lifetime before eligible for drain
+#   fleetTag: fleet-1           # cloud metadata tag / label for burst nodes
+#   imageTag: latest            # control-plane image tag for provisioned nodes
+#   doToken: ${DO_TOKEN}        # DigitalOcean API token (env var)
+#   vultrToken: ${VULTR_TOKEN}  # Vultr API token (env var)
+#
+# Capacity-buffer monitor (strategy W2/D2): alerts the operator when a region's
+# free PAID capacity stays under target — it never provisions anything itself
+# (that's fleet.autoProvision above). Dormant by default.
+# capacityBuffer:
+#   enabled: false          # dormant по умолчанию; включение = box-config оператора
+#   minFreeCores: 2.0
+#   minFreeRamMB: 8192
+#   sustainedFor: 30m
+#   alertCooldown: 6h
+#   refusalCooldown: 1h
+#   # Per-node CPU-contention detector (spec 2026-09-09 §3.1.3): алертит, когда
+#   # серверы, уже стоящие на ноде, дерутся за ядра — busy = Σ фактических ядер
+#   # контейнеров / usable-ядра (usable = ядра минус headroom). Значения ниже —
+#   # дефолты; 0/отсутствие поля = дефолт (выключить отдельный триггер из YAML нельзя).
+#   contention:
+#     busyFraction: 0.8    # доля usable-ядер; допустимо [0, 1]
+#     throttlePct: 5       # % CFS-периодов худшего контейнера, алерт немедленный
+#     sustainedFor: 5m     # окно для busy (throttle не ждёт)
+#     alertCooldown: 1h
+#   ovh:
+#     plans:
+#       - { planCode: "25rises01-v1", label: "RISE-S" }   # verified 2026-07-23; код RISE-L добрать из каталога при настройке
+#     regionDatacenters: { na: [bhs], eu: [gra, rbx] }
+# env: ALERT_DISCORD_WEBHOOK (Discord webhook URL) — единственный канал операторских алертов (ADR-0058)
+#
+# memWatch: предупреждение оператору ДО cgroup-OOM (тот же канал, что capacityBuffer выше —
+# ALERT_DISCORD_WEBHOOK). Control-нода читает уже собираемые семплы через
+# api.CompositeMetrics; ничего клиентского. Dormant по умолчанию. Детали — deploy.md §4j.
+# Порог = max(minHeadroomMB, minHeadroomPercent% от лимита контейнера СЕРВЕРА): чисто
+# абсолютный порог неверен сразу в обе стороны — число, подобранное под большой тир, для
+# мелкого — несколько десятков МБ (алертит постоянно), подобранное под мелкий — на большом
+# тире достигается только за миг до убийства ядром. minHeadroomPercent: 0 (или отсутствует)
+# = только абсолютный порог, как раньше.
+# memWatch:
+#   enabled: true
+#   interval: "60s"            # частота оценки
+#   logInterval: "10m"         # строка-замер на running-сервер (харвест для пересчёта heap-резерва)
+#   minHeadroomMB: 512         # порог-пол: алерт, когда (лимит − использовано) держится ниже
+#   minHeadroomPercent: 10     # порог-процент: и/или ниже этой доли лимита — берётся БОЛЬШИЙ из двух
+#   sustain: "5m"              # столько должно держаться, чтобы алертить
+#   cooldown: "6h"             # пауза между алертами по одному серверу; восстановление сбрасывает
+#
+# rebalance: перенос СПЯЩИХ серверов между нодами одного региона ДО того, как ноде
+# перестанет хватать ёмкости (ADR-0059). Только control-нода — agent-ноды блок не читают.
+# Значения ниже = дефолты из cmd/controlplane/config.go (validateLoaded); можно не писать.
+# ⚠️ enabled: false — это НЕ «выключено»: цикл всё равно идёт по interval, считает
+# demand/risk по каждой ноде и логирует решение, которое принял бы, просто не вызывает
+# Move. Порядок раскатки и разбор строк лога — docs/ops/fleet.md §Node-rebalance.
+# rebalance:
+#   enabled: false               # дефолт; включение автоматики = флип этого поля
+#   interval: "10m"
+#   activeWindow: "168h"         # 7д — «недавно просыпался» / «создан и ни разу не стартовал»
+#   ownerWindow: "72h"           # 3д — «владелец заходил в панель» (users.last_login_at)
+#   buffer: 0.15                 # доля потолка ноды в запасе; ниже неё нода «под риском»
+#   minGain: 0.05                # мин. выигрыш цели после переезда (гистерезис против пинг-понга)
+#   maxMoveMB: 20480             # 20 ГБ — потолок объёма (данные+бэкапы) на один автоперенос
+#   serverCooldown: "168h"       # 7д — не трогать один и тот же сервер чаще
+#   maxMovesPerTick: 1
+#   maxMovesPerDay: 5
+#   noTargetAlertCooldown: "6h"  # троттлинг алерта «цели в регионе нет», на регион
+# env: ALERT_DISCORD_WEBHOOK / ALERT_EMAIL_TO — тот же канал, что у capacityBuffer/memWatch
+#
+# In-panel AI assistant (ADR-0099). Off by default; S1 runs only for the
+# listed beta accounts. Model and prices live here, not in code.
+# ANTHROPIC_API_KEY comes from the environment like PADDLE_API_KEY.
+assistant:
+  enabled: false
+  betaAccounts: []
+  # allAccounts: every account gets the assistant (betaAccounts ignored). Requires
+  # platformMonthCapMicros — the month's model spend of all accounts together (UTC month).
+  allAccounts: false
+  platformMonthCapMicros: 0
+  model: claude-opus-5-5
+  effort: high
+  maxTokens: 16000
+  prices:
+    # µ$ per 1M tokens — platform.claude.com/docs/en/about-claude/pricing.md, opened 2026-09-22
+    claude-opus-5-5: { inputPerMTok: 4000000, outputPerMTok: 20000000, cacheWritePerMTok: 5000000, cacheReadPerMTok: 200000 }
+    claude-sonnet-5: { inputPerMTok: 2000000, outputPerMTok: 10000000, cacheWritePerMTok: 2500000, cacheReadPerMTok: 200000 }
+    # eval-only (Task 18): platform.openai.com/docs/pricing.md, opened 2026-09-23 —
+    # gpt-5.6-sol short-context row: input $4.00, cached input $0.40, cache writes $5.00, output $20.00 per 1M tokens
+    gpt-5.6-sol: { inputPerMTok: 4000000, outputPerMTok: 20000000, cacheWritePerMTok: 5000000, cacheReadPerMTok: 400000 }
+  budget: { coefBps: 500, minMicros: 500000, maxMicros: 5000000, freeMicros: 200000 }
+  maxToolCalls: 25
+  turnTimeout: 240s
+  retentionDays: 30 # must stay 30 while /privacy and the assistant drawer say "30 days" (validate refuses anything else)
+  # S2 (ADR-0100): the assistant changes the server itself inside its write whitelist, journaled for
+  # "Undo turn"; security changes and stop/restart with players online wait for the owner's Apply.
+  # false = read-only, and Undo of changes already made keeps working (the emergency switch).
+  writes: false
+  maxWritesPerTurn: 5 # design cap, not a measurement; between 1 and maxToolCalls
+# Secrets via env (.env.prod): DATABASE_URL, MCHOST_API_KEY, PADDLE_WEBHOOK_SECRET, ANTHROPIC_API_KEY (assistant)

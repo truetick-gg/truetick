@@ -1,0 +1,117 @@
+---
+title: Stream logs
+description: Follow a server's logs live over Server-Sent Events, with curl and the SDK streamLogs helper.
+---
+
+import { Callout, Tabs } from 'nextra/components'
+
+# Stream logs
+
+TrueTick gives you two ways to read container logs: a **snapshot** (one request, recent lines) and a
+**live stream** over Server-Sent Events (SSE). Both need only `servers:read`.
+
+## Snapshot
+
+`GET /v1/servers/{id}/logs?tail={n}&cursor={c}` returns recent lines plus a `cursor`. Pass the returned
+cursor back to poll incrementally for just the new lines since last time:
+
+<Tabs items={['curl', 'SDK']}>
+<Tabs.Tab>
+
+```bash
+curl -s -H "x-api-key: $TRUETICK_API_KEY" \
+  "https://api.truetick.gg/v1/servers/my-smp/logs?tail=100"
+# → { "lines": [...], "cursor": "...", "containerMissing": false }
+```
+
+</Tabs.Tab>
+<Tabs.Tab>
+
+```typescript
+const { lines, cursor, containerMissing } = await client.servers.recentLogs("my-smp", { tail: 100 });
+lines.forEach((l) => console.log(l));
+
+// Poll for new lines later:
+const next = await client.servers.recentLogs("my-smp", { cursor });
+```
+
+</Tabs.Tab>
+</Tabs>
+
+`containerMissing: true` means there's no running container to read from (hibernated / not yet started).
+
+## Live stream (SSE)
+
+`GET /v1/servers/{id}/logs/stream?tail={n}` opens a Server-Sent Events stream. Each log line arrives as
+one SSE event; the server also sends a heartbeat comment so the connection stays open through quiet
+periods.
+
+**Frame format:**
+
+```text
+data: [12:00:01] [Server thread/INFO]: Done (12.3s)! For help, type "help"
+
+: ping
+
+data: [12:00:05] [Server thread/INFO]: player joined the game
+```
+
+- `data: <line>` — one log line.
+- `: ping` — a heartbeat comment every **15 s**. Ignore lines starting with `:`.
+
+<Tabs items={['curl', 'SDK']}>
+<Tabs.Tab>
+
+```bash
+curl -N -H "x-api-key: $TRUETICK_API_KEY" \
+  "https://api.truetick.gg/v1/servers/my-smp/logs/stream?tail=50"
+```
+
+`-N` disables curl buffering so lines print as they arrive. Ctrl-C to stop.
+
+</Tabs.Tab>
+<Tabs.Tab>
+
+`streamLogs` parses the SSE frames and yields plain log lines as an async iterable. Heartbeats are
+filtered out for you:
+
+```typescript
+const controller = new AbortController();
+
+// Stop after 30s for the example
+setTimeout(() => controller.abort(), 30_000);
+
+try {
+  for await (const line of client.servers.streamLogs("my-smp", { tail: 50, signal: controller.signal })) {
+    console.log(line);
+  }
+} catch (e) {
+  if ((e as Error).name !== "AbortError") throw e; // AbortError = clean stop
+}
+```
+
+</Tabs.Tab>
+</Tabs>
+
+CLI shortcut:
+
+```bash
+truetick logs my-smp --follow      # live stream, Ctrl-C to stop
+truetick logs my-smp --tail 100    # snapshot
+```
+
+## Behavior & limits
+
+- **Backlog then live.** The stream first replays `tail` recent lines, then follows new ones.
+- **Non-running servers** get the backlog, then the stream closes — there's no live tick loop to follow
+  on a hibernated server.
+- **Concurrency caps:** **3** concurrent streams per key and **10** per account. Exceeding either
+  returns `429` (Too Many Requests).
+- **Max duration:** a stream is held open up to **30 minutes**, then closes — reconnect to continue.
+- `tail` is clamped to `[0, 1000]` (default 100).
+
+<Callout type="info">
+  The SSE stream is a raw streaming endpoint, so it isn't part of the JSON [API Reference](/api-reference)
+  (which renders only the request/response OpenAPI surface). It's a first-class, supported endpoint —
+  documented here and wrapped by `streamLogs` in the SDK.
+</Callout>

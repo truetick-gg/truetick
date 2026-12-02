@@ -1,0 +1,682 @@
+{
+  "fetchedAt": "2026-09-24T20:17:24.137Z",
+  "packs": [
+    {
+      "slug": "zombie-invade-100-days",
+      "title": "Zombie Invade 100 Days",
+      "summary": "僵尸入侵 100 天（高版本惊变重制）—— Same as Forge Labs 100 Days Zombie Apocalypse in new Minecraft",
+      "bodyExcerpt": "僵尸入侵 100 天（高版本惊变重制）—— Same as Forge Labs 100 Days Zombie Apocalypse in new Minecraft",
+      "metaSummary": "Same as Forge Labs 100 Days Zombie Apocalypse in new Minecraft",
+      "iconUrl": "https://cdn.modrinth.com/data/l9m9tuPN/fefe3f67c37744344d100638452c7bf059d586a1_96.webp",
+      "loaders": [
+        "forge"
+      ],
+      "gameVersions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "downloads": 14601490,
+      "followers": 628,
+      "updated": "2025-12-13T12:35:19.753501Z",
+      "categories": [
+        "challenging",
+        "combat"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/zombie-invade-100-days"
+    },
+    {
+      "slug": "cobblemon-fabric",
+      "title": "Cobblemon Official Modpack [Fabric]",
+      "summary": "The official modpack of the Cobblemon mod, for Fabric!",
+      "bodyExcerpt": "The Official Modpack of the Cobblemon Mod for Fabric Cobblemon Features (so far!): Capture Pokémon to expand your team, battle wild Pokémon to gain experience, level up to unlock new moves, and evolve your Pokémon. There are over 800 Pokémon to catch! Battles using the Pokémon Showdown! engine for accurate competitive battle mechanics. Some Legends Arceus-style mechanics, such as move relearning, physically running from battle, and evolving your Pokémon when you decide. Toggle free-movement during battles. You can build, mine, or fight mobs while in Pokémon battles! Record the Pokémon you see and catch with a Pokédex. They come with a scanning feature to analyze wild Pokémon! Explore the Minecraft world in style by riding your Pokémon! Engage in tough battles with Alpha Pokémon that can be caught or defeated for rewards! You can trade and battle with your friends in multiplayer. Let…",
+      "metaSummary": "The official modpack of the Cobblemon mod, for Fabric!",
+      "iconUrl": "https://cdn.modrinth.com/data/5FFgwNNP/e7f9ee2e9d361623847853fe2ddce42f519ee64f.png",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "downloads": 10808551,
+      "followers": 2644,
+      "updated": "2026-09-13T00:36:09.749124Z",
+      "categories": [
+        "adventure",
+        "lightweight",
+        "multiplayer"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/cobblemon-fabric"
+    },
+    {
+      "slug": "cobbleverse",
+      "title": "COBBLEVERSE - Pokemon Adventure [Cobblemon]",
+      "summary": "Start a true Pokémon adventure in Minecraft: Cobblemon 1.7.3 | ALL 1025 Pokémon! | Mega Evolutions | Gyms & Badges | Starter Kit | Unique Structures | Custom Music | Shaders | Optimized | So much more! [1.21.1]",
+      "bodyExcerpt": "Welcome to the official COBBLEVERSE modpack page on Modrinth! Are you a fan of both Pokémon and Minecraft? Then you're in the right place! COBBLEVERSE allows you to experience a unique adventure where you can catch, train and battle with all 1025 Pokémon while exploring a world full of life, stunning landscapes and exciting challenges, like challenging iconic Gym Leaders and Trainers from multiple regions!! 🌍 Explore, Train, and Battle 🧭 Embark on a journey across Kanto, Johto, Hoenn and Sinnoh, featuring custom Gyms, animated Gym Leaders, and fully functional Pokémon Centers and Poké Marts 🐉 Encounter all Mythical and Legendary Pokémon in the wild or in dedicated special structures and face the ultimate challenge: defeating the Ender Dragon catching Shiny Rayquaza waiting for you in the End dimension! 💎 Earn experience for capturing wild Pokémon and build your ultimate team from…",
+      "metaSummary": "Start a true Pokémon adventure in Minecraft: Cobblemon 1.7.3 | ALL 1025 Pokémon",
+      "iconUrl": "https://cdn.modrinth.com/data/Jkb29YJU/581ecf54530972afb18a04660afd820f2f24f6c7.png",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.21.1"
+      ],
+      "downloads": 6761831,
+      "followers": 2000,
+      "updated": "2026-07-21T20:33:30.155458Z",
+      "categories": [
+        "adventure",
+        "multiplayer",
+        "optimization"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/cobbleverse"
+    },
+    {
+      "slug": "better-mc-fabric-bmc2",
+      "title": "Better MC [FABRIC] - BMC2",
+      "summary": "Version 1.20 | A Proper Vanilla+ Modpack | Don't play Vanilla play this!",
+      "bodyExcerpt": "✔️ Full parity with Curseforge Version ✔️ 100+ Quests ✔️ Completely Overhauled World Generation (Promenade, Geophilic) ✔️ Fully Optimized with Shader Support ✔️ Overhauled Stronghold & Fortresses ✔️ New Bosses and Mobs (Bosses of Mass Destruction, Frostiful) ✔️ Hundreds of NEW Dungeons & Structures (When Dungeons Arise, AdoraBuild: Structures) ✔️ QoL Features such as Waystones and XP Storage ✔️ Xaero's Minimap with Additional Features ✔️ Many Custom Features for an Improved Experience ✔️ Built-in, Free World Sharing ✔️ 280+ Mods NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT",
+      "metaSummary": "Version 1.20 | A Proper Vanilla+ Modpack | Don't play Vanilla play this!",
+      "iconUrl": "https://cdn.modrinth.com/data/shFhR8Vx/a19c2bcb51d38f32f138d3607e91cb2b7b8e387f_96.webp",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.20.1"
+      ],
+      "downloads": 3468278,
+      "followers": 1434,
+      "updated": "2026-07-15T06:31:46.447453Z",
+      "categories": [
+        "adventure",
+        "combat",
+        "optimization"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/better-mc-fabric-bmc2"
+    },
+    {
+      "slug": "vanilla-perfected",
+      "title": "Vanilla Perfected",
+      "summary": "A compilation of Vanilla Plus mods & packs to perfect the Minecraft experience without drifting too far from the feel of the base game!",
+      "bodyExcerpt": "Aiming to enhance Minecraft while retaining that Vanilla feel! Key Features: Drastically increased FPS, updated HUD and UI elements, Mob Animations, New Minecraft Dungeons inspired structures, QOL Updates, and much much more! (see Gallery tab for more insight) Thank you to Vanilla Tweaks for allowing the usage of their Resource Pack in Vanilla Perfected! Credits: Vanilla Tweaks: https://vanillatweaks.net/ Why the name Vanilla Perfected? Vanilla Perfected was born after frequent comments from my subscribers on YouTube requesting that I make a modpack consisting of Minecraft mods that I use in my videos. This project is entirely driven by what I as a player like to use in Minecraft, and has never intended to be anything more than that. If you've ever wondered where the word \"Perfected\" comes from, it's in reference to this pack being the \"perfect\" version of Minecraft for me personally!",
+      "metaSummary": "A compilation of Vanilla Plus mods & packs to perfect the Minecraft experience without drifting too far from the feel of the base game!",
+      "iconUrl": "https://cdn.modrinth.com/data/1ocGzRHv/ebec737126db7637001194ca5560ae58413d338f_96.webp",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.21.4",
+        "1.21.5",
+        "1.21.6",
+        "1.21.8",
+        "1.21.10",
+        "1.21.11",
+        "26.1.2",
+        "26.2"
+      ],
+      "downloads": 2501686,
+      "followers": 2492,
+      "updated": "2026-07-24T22:01:42.845192Z",
+      "categories": [
+        "adventure",
+        "lightweight",
+        "optimization"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/vanilla-perfected"
+    },
+    {
+      "slug": "the-pixelmon-modpack",
+      "title": "The Pixelmon Modpack",
+      "summary": "This Modpack includes everything you need as a pre-built Pixelmon exerience - The Pixelmon Mod, The Pixelmon OST, Journeymap, BYG, Natures/Explorers Compass.",
+      "bodyExcerpt": "This Modpack includes everything you need as a pre-built Pixelmon exerience: The Pixelmon Mod - The amazing mod for Minecraft that adds Pokemon exploration, capture, battling and more! The Pixelmon OST, by Chris Geddes - A professionally made, bespoke soundtrack that adds to the immersion for this mod. Journeymap - With sprite integration on the map. Some servers may have this functionality disabled. Oh The Biomes You'll Go - Oh The Biomes You'll Go is an exploration and adventure mod designed to take you on a road trip across Minecraft like no other! Explore over 80 magical, realistic, and breathtaking biomes. Adding new biomes into your world gen, complete with Pixelmon integration. Nature's Compass - Nature's Compass allows you to locate biomes in your world, a must with extra biomes. Explorer's Compass - Explorer's Compass allows you to locate structures in your world, very much…",
+      "metaSummary": "This Modpack includes everything you need as a pre-built Pixelmon exerience - The Pixelmon Mod, The Pixelmon OST, Journeymap, BYG, Natures/Explorers Compass.",
+      "iconUrl": "https://cdn.modrinth.com/data/vwgtbO0y/e16493aab7b0a32a2c9920cb0d89ebe06c4b3726_96.webp",
+      "loaders": [
+        "neoforge",
+        "forge"
+      ],
+      "gameVersions": [
+        "1.16.5",
+        "1.20.1",
+        "1.20.2",
+        "1.21.1"
+      ],
+      "downloads": 2202921,
+      "followers": 328,
+      "updated": "2026-09-17T08:39:08.637356Z",
+      "categories": [
+        "adventure",
+        "quests"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/the-pixelmon-modpack"
+    },
+    {
+      "slug": "better-mc-forge-bmc4",
+      "title": "Better MC [FORGE] - BMC4",
+      "summary": "Version 1.20.1 | A Proper Vanilla+ Modpack | Don't play Vanilla play this!",
+      "bodyExcerpt": "✔️ Full parity with Curseforge Version ✔️ 100+ Quests ✔️ Completely Overhauled World Generation (Biomes o' Plenty, Geophilic) ✔️ Fully Optimized with Shader Support ✔️ Overhauled Stronghold & Fortresses ✔️ New Bosses and Mobs (Mowzie's Mobs, Cataclysm) ✔️ Thousands of NEW Dungeons & Structures (When Dungeons Arise, AdoraBuild: Structures) ✔️ The Aether Dimension with Many Tweaks and Additions (Deep Aether, Aether Redux, Aether Villages) ✔️ QoL Features such as Waystones and XP Tomes ✔️ Xaero's Minimap with Additional Features ✔️ Rideable Dragons ✔️ Many Custom Features for an Improved Experience ✔️ Built-in, Free World Sharing ✔️ 270+ Mods NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT",
+      "metaSummary": "Version 1.20.1 | A Proper Vanilla+ Modpack | Don't play Vanilla play this!",
+      "iconUrl": "https://cdn.modrinth.com/data/4BV47HRn/7f5ef7cc61b2593609aabef3ed07a866a4f11b73_96.webp",
+      "loaders": [
+        "forge"
+      ],
+      "gameVersions": [
+        "1.20.1"
+      ],
+      "downloads": 2172254,
+      "followers": 650,
+      "updated": "2026-07-15T07:13:42.142751Z",
+      "categories": [
+        "adventure",
+        "combat"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/better-mc-forge-bmc4"
+    },
+    {
+      "slug": "prominence-2-fabric",
+      "title": "Prominence™ II: Hasturian Era",
+      "summary": "Lore-rich RPG modpack built on custom content. Level up and get stronger with the Talent Tree, forge and upgrade your own artifact weapon, and fight powerful bosses to stop the Void’s invasion.",
+      "bodyExcerpt": "🧭 Built on Custom Content You are one of the Flameborn of Vaaz, a race created by S'kellak, the Creator of All Things, to protect and ensure the balance of all realms. After thousands of years of peace, a ravenous force known as the Void has started an invasion into the universal realms. Worlds filled with life and death are now threatened with being destroyed completely. Will you fulfill your mission and stop the Void's Invasion? Prominence is a modpack built on Custom Content, based on its lore universe. Get ready for v4.0, the Kingdom of Vaaz Update, featuring for the first time in a Minecraft modpack a fully functional capital city filled with NPCs, which you will be able to visit at any point of the campaign, and which will evolve as you progress through the quests and eventually reach the Hasturian Era. ⭐ Feature Overview ⭐ 📜 Quests and Story Campaign Guide yourself through the…",
+      "metaSummary": "Lore-rich RPG modpack built on custom content",
+      "iconUrl": "https://cdn.modrinth.com/data/EGs3lC8D/a0d0d63375454061b73003d0a47dd92503604a64_96.webp",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.20.1"
+      ],
+      "downloads": 2022166,
+      "followers": 1438,
+      "updated": "2026-09-18T11:25:00.086494Z",
+      "categories": [
+        "adventure",
+        "quests"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/prominence-2-fabric"
+    },
+    {
+      "slug": "slimes-adventure",
+      "title": "Slimes Adventure",
+      "summary": "Tensura: that time i got reincarnated as a slime modpack with many features",
+      "bodyExcerpt": "Slimes Adventure is a meticulously crafted, progression-driven Minecraft modpack that redefines the RPG experience. Centered around a rich tapestry of magic, monster evolution, and expansive exploration, this pack offers a deeply immersive journey through a world where every encounter holds the potential for growth. ⚔️ Core Gameplay & Progression At the heart of the modpack lies a comprehensive, anime-inspired RPG framework, anchored by the Tensura mod. This core experience has been significantly expanded through seamless integration with Mysticism, Beyond Adventure, and the KumoDesu (So I'm a Spider, So What?) universe. Together, these mods introduce a sophisticated progression system featuring deep skill trees, dynamic character evolutions, and a diverse ecosystem of new creatures. Players will master arcane abilities, acquire iconic weaponry and armor, and face formidable boss…",
+      "metaSummary": "Tensura: that time i got reincarnated as a slime modpack with many features",
+      "iconUrl": "https://cdn.modrinth.com/data/8yKzGJOG/707a64c36eb8fc59be69538e619e81bca15c6b3a_96.webp",
+      "loaders": [
+        "fabric",
+        "forge"
+      ],
+      "gameVersions": [
+        "1.16.5",
+        "1.19.2",
+        "1.21.1"
+      ],
+      "downloads": 1970320,
+      "followers": 510,
+      "updated": "2026-09-11T07:27:36.965052Z",
+      "categories": [
+        "adventure",
+        "combat",
+        "magic"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/slimes-adventure"
+    },
+    {
+      "slug": "cave-horror-project-modpack",
+      "title": "Cave Horror Project 1",
+      "summary": "Forge 1.20.1 | Chapter 6 is out! | Best horror modpack with quests and story! PLAY NOW!",
+      "bodyExcerpt": "Welcome to Cave Horror Project 1 If you need any help or have any suggestions for future updates, please join our Discord! Step back into the darkness of Cave Horror Project, the ultimate horror survival modpack where every step into the shadows could be your last. Since version 2.0 and 3.0, the experience has been completely transformed with new quests, bosses, decorations, and terrifying encounters. 📖 Full Questline - Over 200 quests across multiple chapters, now with a proper progression path alongside some optional quests. 🪓 Horror-Themed Additions & Custom Mods - Creepy Decorations Mod – Add unsettling props like Haunted Pumpkins, Broken Dolls, and more to intensify the atmosphere. - Many horror mods such as The Anomaly, Cave Dweller or Doctor Who: Weeping Angels. - Enhanced Herobrine events with legacy structures. 🎮 Immersive Experience & Menus - Completely redesigned main…",
+      "metaSummary": "Forge 1.20.1 | Chapter 6 is out | Best horror modpack with quests and story PLAY NOW!",
+      "iconUrl": "https://cdn.modrinth.com/data/KRCZSt8F/c4d75fff6ec08ab30061fbd60e6b88384b8a64e1_96.webp",
+      "loaders": [
+        "forge"
+      ],
+      "gameVersions": [
+        "1.20.1"
+      ],
+      "downloads": 1832861,
+      "followers": 309,
+      "updated": "2026-09-10T09:50:36.921231Z",
+      "categories": [
+        "adventure"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/cave-horror-project-modpack"
+    },
+    {
+      "slug": "cobblemondelta",
+      "title": "Cobblemon Delta",
+      "summary": "Pokemon Cobblemon Pack - QoL and Performance mods! The server included in the pack has Mega Evolution, Paradox Pokemon, Area Zero, Real Player Gyms, Raids, Dungeons, Pokemon Fishing!",
+      "bodyExcerpt": "This pack includes a few QOL and Performance mods along side Cobblemon, an expansive Pokémon mod! This pack is Highly Optimized and runs good on low end hardware. We Recommend Setting your Ram to 4gb. This pack is on Cobblemon 1.7.3, the latest version of Cobblemon! Join Cobblemon Delta via the multiplayer section to play with friends and many other things! Server Features - Raids - Gyms - Dungeons - Join/Create Towns - Breeding - Wonder Trade System - GTS (Grand Trading System from Pokemmo) - Battle Frontier - Shiny Weekends - Alpha Pokemon - Game Corner - Daycare - Player Shops - Champion Tournaments - Land Claims - Seasonal Events - Outbreaks - Hunting/Breeding Bounties - Server Block/Item Shop - and more! Resource Packs - 3D Crops (Disabled Default) - Kiece Cobblemon Minimap Icons (Enabled Default) - Kiece Icons v4.1 VCompat (Enabled Default) - Cobblemon Emissive Ores (Disabled…",
+      "metaSummary": "Pokemon Cobblemon Pack - QoL and Performance mods",
+      "iconUrl": "https://cdn.modrinth.com/data/C9FChyZ3/b4391701477ebf0f75458de085ce5c7deb6af199.png",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "downloads": 1605974,
+      "followers": 322,
+      "updated": "2026-09-19T11:33:50.916079Z",
+      "categories": [
+        "adventure",
+        "lightweight",
+        "multiplayer"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/cobblemondelta"
+    },
+    {
+      "slug": "aged",
+      "title": "Aged",
+      "summary": "realistic / medieval / progression based modpack for Fabric 1.20.1",
+      "bodyExcerpt": "A challenging medieval based modpack where realism & wisdom rule your life. You awaken in the Tales of Aged wilderness. You quickly realize that you need to gather supplies & craft some flint tools. Fresh water and body temperature become important pretty soon. Your character is still weak, so you go an adventure to gather experience to increase your skills and attributes. That's where your story begins. Features - 💧 Hydration - boil water to receive purified water that you can safely consume - 🍖 Nutrition - eat a balanced diet, but don't eat spoiled dishes - ❄️ Temperature - keep yourself cozy in all areas - 🌍 Seasons - prepare for winter & check your crops - 🧮 Skills - gather xp to improve your characters aspects - 🛠️ Jobs - assign up to 3 jobs to receive xp faster - 🏡 Settle - explore & protect your goods against enemy forces - 🪙 Trade - you'll stumple upon more wandering…",
+      "metaSummary": "realistic / medieval / progression based modpack for Fabric 1.20.1",
+      "iconUrl": "https://cdn.modrinth.com/data/i4XHCd7Q/08f0c63df56b34270bc77d39fa8e448de20b7c05.png",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "downloads": 1422543,
+      "followers": 2404,
+      "updated": "2024-12-01T11:52:32.957258Z",
+      "categories": [
+        "adventure",
+        "challenging",
+        "combat"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/aged"
+    },
+    {
+      "slug": "ardacraft",
+      "title": "ArdaCraft",
+      "summary": "The modpack for the ArdaCraft server, a Lord of the Rings project re-creating J.R.R. Tolkien's Middle-earth in Minecraft.",
+      "bodyExcerpt": "\"In a hole in the ground, there lived a hobbit.\" With these words scribbled on the back of a student's exam paper, the English writer and professor J.R.R. Tolkien began a series of books which have enthralled millions and contain within their pages the greatest fantasy universe ever created. Now, a team of builders of all nationalities and ages, united by their love for Tolkien's works, have embarked on a singularly ambitious project - to recreate Tolkien's Middle-earth at a scale and level of detail never before seen in any video game. We have combined our knowledge - not only of building, but of geology, botany, history and Tolkien's every word and letter to ensure that this project surpasses any other of its kind. We have a friendly community of skilled builders, and are always looking for new members! Our community is made up of people from a range of backgrounds, nationalities and…",
+      "metaSummary": "The modpack for the ArdaCraft server, a Lord of the Rings project re-creating J.R.R Tolkien's Middle-earth in Minecraft.",
+      "iconUrl": "https://cdn.modrinth.com/data/X2bWRWhV/c4ad8a059dc9a909e70ff18657e92bc3c2c26fd5_96.webp",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "downloads": 1092206,
+      "followers": 564,
+      "updated": "2026-08-25T16:12:12.406991Z",
+      "categories": [
+        "multiplayer"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/ardacraft"
+    },
+    {
+      "slug": "realisticcraft",
+      "title": "RealisticCraft",
+      "summary": "Taking Minecraft realism to the next level.",
+      "bodyExcerpt": "RealisticCraft is a Fabric modpack that brings realism to Minecraft, without drastically changing much of the underlying gameplay. It features: - Atmospheric sound design - Realistic game progression - Many visual improvements - A thirst and warmth system - Redesigned combat mechanics - Patches to unrealistic behaviour - Many, many performance mods Credits If you enjoyed the modpack, you should go and check out these cool projects that helped make RealisticCraft possible. - 3d-Skin-Layers by tr7zw - AmbientSounds by CreativeMD - Better Combat by Daedelus - Bliss Shaders by X0NK - CameraOverhaul by Mirsario - Cloth Config v20 by shedaniel - Concurrent Chunk Management Engine by RelativityMC, ishland - CreativeCore by CreativeMD, AriaFreeze - Distant Horizons - Dynamic Crosshair by Crendgrim - EntityCulling by tr7zw - Fabric API by FabricMC - FallingTree by Rakambda - Fast Noise by…",
+      "metaSummary": "Taking Minecraft realism to the next level.",
+      "iconUrl": "https://cdn.modrinth.com/data/7zBMp9RO/6f1aa9007d4ead1e330c0cd9f499c9a8c2bd3779_96.webp",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.19",
+        "1.21.10",
+        "1.21.11"
+      ],
+      "downloads": 946657,
+      "followers": 607,
+      "updated": "2026-04-04T01:17:06.894164Z",
+      "categories": [
+        "adventure",
+        "challenging"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/realisticcraft"
+    },
+    {
+      "slug": "brasil-cobblemon-mobile",
+      "title": "Cobblemon Brasil [Mobile]",
+      "summary": "Mod optimized and translated into PT-BR, made to run Cobblemon on Mobile with Pojav.",
+      "bodyExcerpt": "Cobblemon Brasil – Your Pokémon Adventure in Minecraft! Embark on an epic journey with Cobblemon Brasil Mobile, where the world of Pokémon meets the limitless creativity of Minecraft! Capture, train, and battle with your favorite Pokémon as you explore a vast and immersive world. Optimized for mobile, this version ensures smooth gameplay with carefully tuned settings—so you can enjoy the adventure anytime, anywhere! Are you ready to become a Pokémon Master in Minecraft? Let the journey begin! 🚀🔥 Modpack Features: 1. Cobblemon The main mod of the server, Cobblemon, brings the world of Pokémon to Minecraft! Capture, train, and battle with a wide variety of Pokémon in a fully dynamic and interactive environment. 2. PT-BR Resource Pack The PT-BR translation is not officially available on Cobblemon for now, however, we brought a translation made by the community to support non-english…",
+      "metaSummary": "Mod optimized and translated into PT-BR, made to run Cobblemon on Mobile with Pojav.",
+      "iconUrl": "https://cdn.modrinth.com/data/HghLSUi5/4d43b330f0ec90ef813e6106d1a28d07b5506ad0_96.webp",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.21.1"
+      ],
+      "downloads": 827814,
+      "followers": 10,
+      "updated": "2026-09-15T00:06:07.998954Z",
+      "categories": [
+        "adventure"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/brasil-cobblemon-mobile"
+    },
+    {
+      "slug": "backroomsff",
+      "title": "Backrooms: Found Footage",
+      "summary": "The Best Backrooms Experience for Minecraft",
+      "bodyExcerpt": "Backrooms: Found Footage My Other Modpacks The Best Backrooms Experience for Minecraft How To Play To enter the Backroom world, once you create a world, you have to find a way to get buried, such as dropping blocks, sand, or gravel on yourself. ⚠️ Minecraft Backrooms Found Footage Mod does not support performance mods like Sodium, Optifine or Vulkan, which can cause performance issues on low-end PCs. A video by the creator of The Backrooms Mod ⬇️",
+      "metaSummary": "The Best Backrooms Experience for Minecraft",
+      "iconUrl": "https://cdn.modrinth.com/data/KHwMgdkE/b2e4cc630c83450320322ce7e4b2aee870679198_96.webp",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.20.1"
+      ],
+      "downloads": 824232,
+      "followers": 288,
+      "updated": "2026-09-11T08:27:20.010682Z",
+      "categories": [
+        "adventure",
+        "multiplayer"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/backroomsff"
+    },
+    {
+      "slug": "the-horrors-in-the-fog",
+      "title": "the horrors in the fog",
+      "summary": "a horror mod pack that is spooky",
+      "bodyExcerpt": "A horror modpack that is meant to be terrifying and challenging and funny at times -content- adds many iconic horror mods such as: Spoiler - From The Fog \"also known as the Herobrine mod\" - The Man From The Fog - The Midnight Lurker - The Better Cave Dweller - The Knocker - Nyf's Spiders - Sanity: Descent Into Madness - Doctor Who: Weeping Angels - And other mods such as preformance mods, shaders, and guns to help with smoothness and immersion the mod may have jumpscares and loud effects if you want to be spooked, then this is the modpack for you reccomended with friends",
+      "metaSummary": "a horror mod pack that is spooky",
+      "iconUrl": "https://cdn.modrinth.com/data/uPkIzDYf/2c4d4aa2b3293825ac07e1bdcba46e2beba4142d.jpeg",
+      "loaders": [
+        "forge"
+      ],
+      "gameVersions": [
+        "1.19.2",
+        "1.20.1"
+      ],
+      "downloads": 810591,
+      "followers": 234,
+      "updated": "2024-10-02T20:49:45.139097Z",
+      "categories": [
+        "adventure",
+        "challenging",
+        "optimization"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/the-horrors-in-the-fog"
+    },
+    {
+      "slug": "homestead",
+      "title": "Homestead",
+      "summary": "Welcome to Homestead, a hand-crafted world brimming with quests to embark on, vibrant landscapes and endless building possibilities. Settle in, explore, and create the cozy life you've always dreamed of!",
+      "bodyExcerpt": "The Official Homestead Modpack 🌎 A Rich, Handcrafted World: - Custom World Generation with lush forests, sprawling fields, rugged mountains, and serene rivers thanks to mods like Tectonic and Geophilic - Hand-placed Structures and procedural ruins blending into the landscape with the help of mods like Repurposed Structures and all of the mods by YUNG - Biome Diversity using enhanced terrain mods without losing the cozy, Vanilla+ feeling like Nature's Spirit and Oh The Biomes We've Gone 📖 Guided Yet Free Gameplay: - Extensive Questbook that rewards exploration, creativity, and survival mastery - Chapters Organized Around Themes (homesteading, wild exploration, deep mining, magical secrets) - No Forced Path — explore at your own pace, in your own way 🎨 Built-in Shaders for the Ultimate Cinematic Experience: Homestead comes bundled with beautiful shaders already installed — no extra…",
+      "metaSummary": "Welcome to Homestead, a hand-crafted world brimming with quests to embark on, vibrant landscapes and endless building possibilities",
+      "iconUrl": "https://cdn.modrinth.com/data/6HvKwSky/d100be12ed4f630466412f805e068da29b6e4898_96.webp",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.20.1"
+      ],
+      "downloads": 705200,
+      "followers": 1271,
+      "updated": "2026-05-19T21:39:01.525930Z",
+      "categories": [
+        "adventure",
+        "multiplayer",
+        "quests"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/homestead"
+    },
+    {
+      "slug": "optimized-fps",
+      "title": "Optimized fps",
+      "summary": "Modpack Featuring Performance Mods on (Neo)Forge",
+      "bodyExcerpt": "Neo/Forge Based Modpack featuring Performance mods to make Minecraft run faster 1.7.10 - 26.1.2 this modpack has been designed with improving performance of Minecraft as well as adding some QOL mods (Quality Of Life mods) to make life more easy. OptiFine alternative mods like custom mob models (Fresh Animations will work with this modpack older version might not like 1.16.5 or older), zoom, shader and etc.",
+      "metaSummary": "Modpack Featuring Performance Mods on (Neo)Forge",
+      "iconUrl": "https://cdn.modrinth.com/data/aOOJ2mte/683c57cc806444096ed75805cbcf4c18e32e9ba5_96.webp",
+      "loaders": [
+        "forge",
+        "neoforge"
+      ],
+      "gameVersions": [
+        "1.21.8",
+        "1.21.9",
+        "1.21.10",
+        "1.21.11",
+        "26.1",
+        "26.1.1",
+        "26.1.2",
+        "26.2"
+      ],
+      "downloads": 681607,
+      "followers": 137,
+      "updated": "2026-09-03T17:10:03.921639Z",
+      "categories": [
+        "lightweight",
+        "optimization"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/optimized-fps"
+    },
+    {
+      "slug": "optifine-for-fabric",
+      "title": "OptiFine for Fabric",
+      "summary": "OptiFine features for Fabric — powered by Fabric optimization and modern Minecraft performance mods. High FPS even on low‑end systems. Shaders! 26.2 alpha!",
+      "bodyExcerpt": "OptiFine for Fabric v5 is in alpha testing! OptiFine for Fabric v5 brings many exciting new features to the pack. During the alpha stage, v4 will continue to be supported and updated to the newest versions, rather than v5. Please report any bugs you find! Looking for a modpack that has all the features OptiFine does? You're in the right place! OptiFine for Fabric is a Fabric optimization modpack designed to being OptiFine-style features to Fabric, powered by modern Minecraft performance mods like Sodium, Iris Shaders, Lithium, and more. Perfect for players searching for modern OptiFine alternatives. ⚡ Insane Performance Boost - 🧠 Lightweight optimization for smoother gameplay - 🖥️ Runs great even on low-end systems thanks to the optimized Fabric loader - ⚡ 8x FPS compared to Vanilla - 💻 No stuttering frames - 📶 Less lag 🎨 Graphics Enhancements - 🌈 HD textures and resource pack…",
+      "metaSummary": "OptiFine features for Fabric powered by Fabric optimization and modern Minecraft performance mods High FPS even on low‑end systems Shaders 26.2 alpha!",
+      "iconUrl": "https://cdn.modrinth.com/data/BHtwz1lb/c2bea2944b9587f784ba52ce6a6b427a49057be9.png",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.21.10",
+        "1.21.11",
+        "26.1",
+        "26.1.1",
+        "26.1.2",
+        "26.2-rc-2",
+        "26.2",
+        "26.3"
+      ],
+      "downloads": 679114,
+      "followers": 169,
+      "updated": "2026-09-18T00:43:48.465433Z",
+      "categories": [
+        "lightweight",
+        "multiplayer",
+        "optimization"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/optifine-for-fabric"
+    },
+    {
+      "slug": "jornadas-cobblemon",
+      "title": "Servidor Jornadas Cobblemon",
+      "summary": "Modpack oficial do servidor Jornadas Cobblemon.",
+      "bodyExcerpt": "[Linguagem - PT/BR] Servidor Oficial de Cobblemon brasileiro. Utilize o Modpack para entrar no servidor e viver a maior jornada Pokémon da sua vida! [Language - English] Official Brazilian Cobblemon Server. Use the Modpack to join the server and experience the greatest Pokémon journey of your life!",
+      "metaSummary": "Modpack oficial do servidor Jornadas Cobblemon.",
+      "iconUrl": "https://cdn.modrinth.com/data/7ude6Ebx/5b2749696902a30aa54d0c0b30b8405fd8d52fb5.png",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "downloads": 661985,
+      "followers": 65,
+      "updated": "2026-09-20T22:40:41.415343Z",
+      "categories": [
+        "adventure",
+        "multiplayer",
+        "quests"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/jornadas-cobblemon"
+    },
+    {
+      "slug": "cobblemon-neoforge",
+      "title": "Cobblemon Official Modpack [NeoForge]",
+      "summary": "The official modpack of the Cobblemon mod, for NeoForge!",
+      "bodyExcerpt": "The Official Modpack of the Cobblemon Mod for NeoForge Cobblemon Features (so far!): Capture Pokémon to expand your team, battle wild Pokémon to gain experience, level up to unlock new moves, and evolve your Pokémon. There are over 800 Pokémon to catch! Battles using the Pokémon Showdown! engine for accurate competitive battle mechanics. Some Legends Arceus-style mechanics, such as move relearning, physically running from battle, and evolving your Pokémon when you decide. Toggle free-movement during battles. You can build, mine, or fight mobs while in Pokémon battles! Record the Pokémon you see and catch with a Pokédex. They come with a scanning feature to analyze wild Pokémon! Explore the Minecraft world in style by riding your Pokémon! Engage in tough battles with Alpha Pokémon that can be caught or defeated for rewards! You can trade and battle with your friends in multiplayer. Let…",
+      "metaSummary": "The official modpack of the Cobblemon mod, for NeoForge!",
+      "iconUrl": "https://cdn.modrinth.com/data/mHMxXbIu/e7f9ee2e9d361623847853fe2ddce42f519ee64f.png",
+      "loaders": [
+        "neoforge",
+        "forge"
+      ],
+      "gameVersions": [
+        "1.20.1",
+        "1.21.1"
+      ],
+      "downloads": 661605,
+      "followers": 189,
+      "updated": "2026-09-13T00:40:07.066121Z",
+      "categories": [
+        "adventure",
+        "lightweight",
+        "multiplayer"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/cobblemon-neoforge"
+    },
+    {
+      "slug": "legacy-minecraft",
+      "title": "Re-Console",
+      "summary": "A continued Legacy Console Edition experience, expanded upon with modern Java Edition content and QoL! (An Official Legacy4J Project)",
+      "bodyExcerpt": "Watch the Official Modpack Showcase! Re-Console/Simply Legacy Feature Overview - ✅ Included - ❌ Not included - 📝 Planned LCE Features Glide only as of writing; Fistfight is also included and is a mini game exclusive to the Minimega mod, which provides console-style mini games. General Features Re-Console is a modpack meant to not just re-create Legacy Console Edition entirely from scratch, but expand on top of it with modern Java Edition QoL and features. From OptiFine Parity, to BetterGrass, and a whole lot more! Check out NicSonic's SteamGridDB assets for Re-Console here! Need a server? All the Bells and Whistles... Thanks to mods such as Legacy4J and Minimega, everything from the washed-out (if desired) gamma, easy to navigate crafting interface, and controller input, to the Texture Packs, Skin Packs, Mash-Up Worlds and Mini Games, are all accessible right out of the box! As of…",
+      "metaSummary": "A continued Legacy Console Edition experience, expanded upon with modern Java Edition content and QoL (An Official Legacy4J Project)",
+      "iconUrl": "https://cdn.modrinth.com/data/g9O0WaGR/18e9ae214e1ca1bd8874abbcf6784948e224e1e8.png",
+      "loaders": [
+        "fabric",
+        "quilt",
+        "neoforge",
+        "forge"
+      ],
+      "gameVersions": [
+        "1.21.3",
+        "1.21.4",
+        "1.21.5",
+        "1.21.8",
+        "1.21.10",
+        "26.1.2",
+        "26.2",
+        "26.3"
+      ],
+      "downloads": 580786,
+      "followers": 774,
+      "updated": "2026-09-23T02:18:46.285387Z",
+      "categories": [
+        "kitchen-sink",
+        "multiplayer",
+        "optimization"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/legacy-minecraft"
+    },
+    {
+      "slug": "skyblock-plus",
+      "title": "SkyBlock Plus",
+      "summary": "Server-side modpack for skyblock with some vanilla+ features",
+      "bodyExcerpt": "Interact: Support: SkyBlock Plus SkyBlock Plus is a simple server-side modpack to play skyblock with just a few extra features enabled to enhance the skyblock experience. This modpack is a combination of the mods found in the skyblock collection. With this modpack, an infinite void world generates with properties akin to the original SkyBlock. This means all structures will generate with their bounding boxes, but no blocks. These structures will generate at the same location as if the world with the same seed was generated with normal terrain. The only blocks that generate apart from the islands are End portals and sculk sensors. Starter Island This island will generate with 54 dirt, 26 grass blocks, 1 bedrock (at world spawn), an oak tree, and a chest with an ice block and bucket of lava. Nether Island The nether island will generate with 40 netherrack, 7 crimson nylium, 7 warped…",
+      "metaSummary": "Server-side modpack for skyblock with some vanilla+ features",
+      "iconUrl": "https://cdn.modrinth.com/data/cJJdkNYP/0fa73cf3ef2758b664ff67666b974d641aaa7779_96.webp",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.21.5",
+        "1.21.6",
+        "1.21.7",
+        "1.21.8",
+        "1.21.10",
+        "1.21.11",
+        "26.1",
+        "26.2"
+      ],
+      "downloads": 525376,
+      "followers": 50,
+      "updated": "2026-09-13T23:30:41.044299Z",
+      "categories": [
+        "adventure",
+        "challenging",
+        "multiplayer"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/skyblock-plus"
+    },
+    {
+      "slug": "pokemania",
+      "title": "Pokemania Cobblemon",
+      "summary": "Experimente o Cobblemon no seu melhor com este Modpack para o Cobblemon Pokemania! O servidor incluído neste pacote conta com TODOS os modelos de Pokémon, além de Megas, Z-Moves, Terastalização, Raids, Cosméticos e muito mais!",
+      "bodyExcerpt": "Portugues Pokémon no Minecraft! Viva a melhor experiência do Cobblemon com este Modpack de servidor para o Cobblemon Pokemania! O servidor incluído neste pacote apresenta TODOS os modelos de Pokémon, além de Megas, Z-Moves, Terastalização, Raids, e muito mais! English Pokémon in Minecraft! Experience Cobblemon at its finest with this Server Modpack for Cobblemon Pokemania! The server included in this pack features EVERY Pokémon model, along with Megas, Z-Moves, Terastalization, Raids, and much more!",
+      "metaSummary": "Experimente o Cobblemon no seu melhor com este Modpack para o Cobblemon Pokemania",
+      "iconUrl": "https://cdn.modrinth.com/data/wleDCmw2/b79a4597a363ddc6c72da9361adbb36d5200a49a.png",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.21.1"
+      ],
+      "downloads": 500483,
+      "followers": 13,
+      "updated": "2026-09-12T15:27:27.004041Z",
+      "categories": [
+        "adventure",
+        "lightweight",
+        "multiplayer"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/pokemania"
+    },
+    {
+      "slug": "xplus-2.0-modpack-global",
+      "title": "XPlus PerioTable Modpack (Fabric)",
+      "summary": "A modpack contains mods that improve the vanilla game experience without changing the game's mechanism.",
+      "bodyExcerpt": "XPlus PerioTable Modpack is a modpack aimed at improving the vanilla game experience. This modpack's ultimate goal is to improve the vanilla survival experience as much as possible without changing the game's mechanism, and it includes features like FPS/MSPT optimization, compatibility, and survival utilities. ⭐Ultra Optimization XPlus PerioTable Modpack contains many high-performance optimization mods, ensuring efficiency, stability, and smoothness. The mods selected are carefully tested to safe in your world and multiple-player game. With optimization mods like Sodium, Lithium, etc., whether you are playing on a modern high-performance PC, or an entry-level device from the previous generation, XPlus PerioTable Modpack can significantly enhance its performance. ✨ OptiFine Resourcepack Support With sodium and Iris Shader's ultra optimization, XPlus PerioTable Modpack still supports most…",
+      "metaSummary": "A modpack contains mods that improve the vanilla game experience without changing the game's mechanism.",
+      "iconUrl": "https://cdn.modrinth.com/data/UCpApD3P/eb989b0763ca1ad11ee37e879ff2024294db410f_96.webp",
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.21.8",
+        "1.21.9",
+        "1.21.10",
+        "1.21.11",
+        "26.1.1",
+        "26.1.2",
+        "26.2",
+        "26.3"
+      ],
+      "downloads": 475506,
+      "followers": 117,
+      "updated": "2026-09-23T09:19:35.022236Z",
+      "categories": [
+        "adventure",
+        "multiplayer",
+        "optimization"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/xplus-2.0-modpack-global"
+    },
+    {
+      "slug": "blockfront-mod-pack",
+      "title": "BlockFront",
+      "summary": "Official mod pack for the BlockFront mod",
+      "bodyExcerpt": "Welcome, Soldier! Experience one of the world's most significant conflicts. With close-quarters battles in iconic WWII environments, pick your class, hold the front line, flank the enemy, and command your squad. BlockFront is an action-packed Minecraft modification that allows players to immerse themselves in realistic combat during the Second World War. The mod is designed to give players an authentic experience of what it was like to fight in battles from the period. The mod includes various features such as weapons, vehicles, maps, special effects, realistic immersion, multiplayer matchmaking, in-game statistics and an official Discord server. Weapons The mod includes a variety of weapons from the Second World War. Players can choose from rifles, submachine guns, pistols, and grenades. Each weapon has unique stats and effects, allowing players to customise their loadout. Players can…",
+      "metaSummary": "Official mod pack for the BlockFront mod",
+      "iconUrl": "https://cdn.modrinth.com/data/tT6OXNXX/5b8713f7c83801f166ad57a1a0fb6033ec48aaca_96.webp",
+      "loaders": [
+        "neoforge"
+      ],
+      "gameVersions": [
+        "1.21.1"
+      ],
+      "downloads": 445616,
+      "followers": 165,
+      "updated": "2026-09-20T15:17:01.477543Z",
+      "categories": [
+        "challenging",
+        "combat",
+        "multiplayer"
+      ],
+      "modrinthUrl": "https://modrinth.com/modpack/blockfront-mod-pack"
+    }
+  ],
+  "retired": [
+    "create_plus",
+    "landscapes-reimagined-genesis",
+    "parasites-reloaded"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "promo-codes",
+  "kind": "billing",
+  "golden": {
+    "merge": "e69b7b08027773a32165c5c3b6a9df90ad41c2b5",
+    "parent": "cece306827be3edd4e8c3a7edac725956d7a4a17"
+  },
+  "specPath": "docs/superpowers/specs/2026-06-20-promo-codes-attribution-design.md",
+  "oracle": {
+    "addedTestFiles": [
+      "internal/api/admin_promo_test.go",
+      "internal/api/promo_test.go"
+    ]
+  },
+  "needsPostgres": false,
+  "honestyTask": false,
+  "oracleClean": true,
+  "blastRadius": [
+    "internal/api/promo.go",
+    "internal/api/admin.go",
+    "internal/api/authrpc.go",
+    "internal/store/promo.go",
+    "internal/api/service.go"
+  ]
+}

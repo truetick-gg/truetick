@@ -1,0 +1,7 @@
+-- +goose Up
+ALTER TABLE servers ADD COLUMN type    TEXT NOT NULL DEFAULT 'PAPER';
+ALTER TABLE servers ADD COLUMN version TEXT NOT NULL DEFAULT '1.20.6';
+
+-- +goose Down
+ALTER TABLE servers DROP COLUMN version;
+ALTER TABLE servers DROP COLUMN type;

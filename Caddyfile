@@ -1,0 +1,84 @@
+{$DOMAIN} {
+	encode gzip
+	# external payment webhooks -> control-plane REST (loopback)
+	handle /webhooks/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+	# everything else -> the panel
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}
+
+# legacy/vanity hosts -> apex (ADR-0019)
+app.{$DOMAIN}, www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+
+# analytics dashboard (Umami login protects it)
+stats.{$DOMAIN} {
+	encode gzip
+	reverse_proxy 127.0.0.1:3001
+}
+
+# public API (ttk_ keys + tta_ app tokens; control-plane public gateway) — ADR-0029, ADR-0084.
+# CORS is open on the token-authenticated routes: auth is header-only (no
+# cookies), so a foreign origin gains nothing without a token. Needed by the
+# docs "Try it" and browser/Electron apps (device/start + device/poll + the
+# gateway RPCs).
+# NEVER on /v1/public/login or /v1/public/signup: both take credentials and
+# answer with a freshly minted full-scope ttk_ key, and decode JSON whatever the
+# Content-Type — with ACAO "*" any website could read that answer. No CORS
+# header and no preflight answer there, so a browser refuses the cross-origin
+# read (ADR-0084 final review). Check after deploy: docs/ops/deploy.md §11a.
+# NEVER on /v1/public/tickwait/* either (ADR-0105): uploads are unauthenticated,
+# so a preflight answered with ACAO "*" + content-type would let any page make
+# its visitors' browsers write reports. The handler takes only application/json,
+# which a browser can't send cross-origin without that preflight.
+api.{$DOMAIN} {
+	encode gzip
+	@cors not path /v1/public/login /v1/public/login/* /v1/public/signup /v1/public/signup/* /v1/public/tickwait/*
+	header @cors {
+		Access-Control-Allow-Origin "*"
+		Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+		Access-Control-Allow-Headers "authorization, x-api-key, content-type"
+		Access-Control-Expose-Headers "Retry-After"
+		Access-Control-Max-Age "600"
+	}
+	@preflight {
+		method OPTIONS
+		not path /v1/public/login /v1/public/login/* /v1/public/signup /v1/public/signup/* /v1/public/tickwait/*
+	}
+	respond @preflight 204
+	reverse_proxy 127.0.0.1:8082 {
+		header_up -X-Account-Id
+		header_up -X-User-Id
+		header_up -X-Client-Id
+		header_up -X-Actor-Kind
+	}
+}
+
+# developer docs portal — static Nextra export served from /srv/docs
+docs.{$DOMAIN} {
+	root * /srv/docs
+	encode gzip
+	# Resolve extensionless docs routes (/quickstart -> quickstart.html, /concepts ->
+	# concepts/index.html). The candidate list must NOT end in a file that always exists:
+	# try_files rewrites the URI, so a trailing /404.html made file_server answer unknown
+	# paths with 200 + 404 body — a soft-404. Google crawled the /v1/* path strings out of
+	# openapi.json (Redoc's spec), got 200 on all of them, and filed 4 under
+	# "Crawled - currently not indexed". Unknown paths now fall through to handle_errors.
+	try_files {path} {path}.html {path}/index.html
+	file_server
+	handle_errors 404 {
+		rewrite * /404.html
+		file_server {
+			status 404
+		}
+	}
+}
+
+# status.truetick.gg (DEV box only): vhost lives in untracked /srv/status/status.caddy
+# so it survives the deploy's git reset --hard; on prod boxes the glob matches
+# nothing and is a no-op. Runbook: docs/ops/status-page.md
+import /srv/status/*.caddy

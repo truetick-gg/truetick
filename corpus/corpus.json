@@ -1,0 +1,11 @@
+[
+  "right-sized-cpu.json",
+  "custom-jar-upload.json",
+  "file-upload.json",
+  "discord-bot-v2.json",
+  "subusers-membership-gate.json",
+  "subusers-listcreate-gate.json",
+  "extra-ports.json",
+  "promo-codes.json",
+  "edge-proxy-split.json"
+]

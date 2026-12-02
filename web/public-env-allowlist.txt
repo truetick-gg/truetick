@@ -1,0 +1,14 @@
+# NEXT_PUBLIC_* env vars that are intentionally public (baked into the JS bundle).
+# Prefix-matched: an entry allows any var name that starts with it.
+# Adding a line here is a conscious decision that the value may be public forever.
+NEXT_PUBLIC_CF_ENABLED
+NEXT_PUBLIC_DISCORD_BOT_INVITE
+NEXT_PUBLIC_DISCORD_INVITE
+NEXT_PUBLIC_EMAIL_VERIFY
+NEXT_PUBLIC_NODE_LABEL
+NEXT_PUBLIC_PADDLE_CLIENT_TOKEN
+NEXT_PUBLIC_PADDLE_ENV
+NEXT_PUBLIC_SENTRY_DSN
+NEXT_PUBLIC_SENTRY_ENVIRONMENT
+NEXT_PUBLIC_SITE_HOST
+NEXT_PUBLIC_UMAMI_WEBSITE_ID

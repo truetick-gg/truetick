@@ -1,0 +1,25 @@
+{
+  "id": "discord-bot-v2",
+  "kind": "ops",
+  "golden": {
+    "merge": "852ae96be77d5f761be263c5e684d287403eb913",
+    "parent": "cf7017e2c99b70744cc03e0ac1061704d3c4053e"
+  },
+  "specPath": "docs/superpowers/specs/2026-06-17-discord-bot-v2-panel-design.md",
+  "oracle": {
+    "addedTestFiles": [
+      "internal/discordbot/panel_test.go",
+      "internal/discordbot/render_test.go"
+    ]
+  },
+  "needsPostgres": false,
+  "honestyTask": false,
+  "oracleClean": true,
+  "blastRadius": [
+    "internal/discordbot/render.go",
+    "internal/discordbot/bot.go",
+    "internal/discordbot/format.go",
+    "internal/discordbot/notify.go",
+    "cmd/discordbot/main.go"
+  ]
+}

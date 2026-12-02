@@ -1,0 +1,21 @@
+{
+  "id": "file-upload",
+  "kind": "backend",
+  "golden": {
+    "merge": "609b9a50344f68032e1c88697240ad2fcfcf1e77",
+    "parent": "2cfc7105ea500ed9db3af892e9a481580bc8910a"
+  },
+  "specPath": "docs/superpowers/specs/2026-06-21-file-upload-design.md",
+  "oracle": {
+    "addedTestFiles": ["internal/provision/fileupload_test.go"]
+  },
+  "needsPostgres": false,
+  "honestyTask": false,
+  "oracleClean": true,
+  "blastRadius": [
+    "internal/provision/fileupload.go",
+    "web/app/dashboard/servers/[id]/files/upload/route.ts",
+    "web/components/FileBrowser.tsx",
+    "web/lib/files.ts"
+  ]
+}

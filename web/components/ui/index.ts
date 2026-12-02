@@ -1,0 +1,33 @@
+// Design system barrel — import from "@/components/ui"
+export { cx } from "./cx";
+export { Button } from "./Button";
+export type { ButtonProps } from "./Button";
+export { Field, FieldLabel, FieldHint } from "./Field";
+export { Chip } from "./Chip";
+export { Card } from "./Card";
+export { SectionCard } from "./SectionCard";
+export { IconButton } from "./IconButton";
+export { GrassCube } from "./GrassCube";
+export { StatusChip } from "./StatusChip";
+export { CopyChip } from "./CopyChip";
+export { Tabs } from "./Tabs";
+export type { Tab } from "./Tabs";
+export { Sparkline } from "./Sparkline";
+export { ConfirmProvider, useConfirm, useConfirmDismissAll } from "./Confirm";
+export type { ConfirmOpts } from "./Confirm";
+export { PromptProvider, usePrompt, usePromptDismissAll } from "./Prompt";
+export type { PromptOpts } from "./Prompt";
+// Layout primitives
+export { Rail, RailItem, RailGroup, RailSep, RailLayout } from "./Rail";
+export { PaneHead } from "./PaneHead";
+export { HelpLink } from "./HelpLink";
+export { ScrollArea } from "./ScrollArea";
+export { Toggle } from "./Toggle";
+export { StatRow, Stat } from "./Stat";
+export { KV, KVRow } from "./KV";
+export { Empty } from "./Empty";
+export { RunBanner } from "./RunBanner";
+export { SaveBar } from "./SaveBar";
+export { PropGroup, PropRow } from "./PropGroup";
+export { SearchBox } from "./SearchBox";
+export { Identity } from "./Identity";

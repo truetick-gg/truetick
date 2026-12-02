@@ -1,0 +1,113 @@
+.root {
+  position: fixed;
+  right: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  /* Above page content, below modals (.modal-back = 200 in components.css). */
+  z-index: 190;
+}
+.fab {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--grass);
+  color: var(--bg);
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+.panel {
+  position: absolute;
+  bottom: 60px;
+  right: 0;
+  width: min(320px, calc(100vw - 36px));
+  background: var(--bg-2);
+  border: 2px solid var(--line);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.common {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.commonHead {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  opacity: .6;
+}
+.common a {
+  font-size: 13px;
+  color: var(--text-dim);
+  text-decoration: none;
+}
+.common a:hover {
+  text-decoration: underline;
+}
+.discordBtn {
+  display: block;
+  text-align: center;
+  background: var(--grass);
+  color: var(--bg);
+  font-weight: 700;
+  text-decoration: none;
+  padding: 10px 12px;
+}
+.divider {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+/* Same recipe as the .field primitive (app/styles/primitives.css): recessed
+   --well background, 2px line. This is a CSS module, so it cannot reuse the
+   class, but it should not look like a different kind of input either. */
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--well);
+  border: 2px solid var(--line-field);
+  color: var(--text);
+  padding: 8px 10px;
+  font: inherit;
+  margin-bottom: 8px;
+}
+.sendBtn {
+  width: 100%;
+  background: transparent;
+  border: 2px solid var(--grass);
+  color: var(--grass);
+  font-weight: 700;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.sendBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.error {
+  color: var(--bad);
+  font-size: 12px;
+  margin: 0 0 8px;
+}
+.sent {
+  color: var(--text);
+  font-size: 13px;
+  margin: 0;
+}
+.mailto {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: center;
+  text-decoration: underline;
+}
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}

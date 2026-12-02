@@ -1,0 +1,45 @@
+# Read-only JMX exporter config for the panel's heap metric.
+#
+# What the RULES below scrape: one MBean, one attribute — java.lang:type=Memory
+# HeapMemoryUsage used/max -> mchost_heap_used_bytes / mchost_heap_max_bytes.
+#
+# What the ENDPOINT actually serves is MORE than that, and this file cannot
+# change it. The client library's built-in JVM instrumentation registers
+# independently of includeObjectNames/rules. Measured against this exact file
+# (jmx_prometheus_javaagent-1.6.0, Temurin 25 JVM, 2026-07-25): 39 metric
+# families / 96 series, of which 2 are ours. This was measured against a
+# trivial bench JVM, not a game server under load — the family inventory
+# doesn't depend on load (the JVM subsystems are fixed by the runtime), but
+# a real game server has more threads and pools, so its series count will
+# be higher. The rest is the JVM's standard telemetry profile —
+# jvm_memory_*, jvm_memory_pool_* (every pool),
+# jvm_gc_collection_seconds, jvm_threads_*, jvm_classes_*, jvm_buffer_pool_*,
+# jvm_compilation_time_seconds_total, process_cpu_seconds_total,
+# process_start_time_seconds, jvm_runtime_info{vendor,version} — plus the
+# exporter's own jmx_scrape_*/jmx_exporter_build_info.
+#
+# Do NOT "fix" that with excludeJvmMetrics: true. Measured, same rig: excludes
+# beat includes, so java.lang:* drops out entirely and the scrape returns ZERO
+# mchost_heap_* lines (6 series left, all exporter-self). The feature stops
+# working and the leak surface is unchanged.
+#
+# The accepted residual risk is therefore "a neighbour on the shared docker
+# bridge can read this JVM's standard telemetry", not "two numbers" — see
+# ADR-0054. It is still READ-only: no MBean exec/write, which is the whole
+# reason ENABLE_JMX/Jolokia were rejected.
+includeObjectNames:
+  - "java.lang:type=Memory"
+includeObjectNameAttributes:
+  "java.lang:type=Memory":
+    - HeapMemoryUsage
+rules:
+  - pattern: 'java.lang<type=Memory><HeapMemoryUsage>used: (.*)'
+    name: mchost_heap_used_bytes
+    value: '$1'
+    type: GAUGE
+    help: JVM heap bytes in use.
+  - pattern: 'java.lang<type=Memory><HeapMemoryUsage>max: (.*)'
+    name: mchost_heap_max_bytes
+    value: '$1'
+    type: GAUGE
+    help: JVM heap maximum (-Xmx) in bytes.

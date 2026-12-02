@@ -1,0 +1,104 @@
+@layer tokens {
+:root {
+  /* base */
+  --bg:        #0b110d;
+  --bg-2:      #0e1611;
+  --surface:   #121c15;
+  --surface-2: #16221a;
+  --surface-3: #1c2c22;
+  --line:      #25382c;
+  --line-soft: #1a2a20;
+  /* Form-control border. --line (#25382c) is a divider tone: ~1.5:1 against
+     --well/--surface, under WCAG 1.4.11's 3:1 for a control's boundary.
+     #587a63 is 4.0:1 on --well, 3.6:1 on --surface, 3.4:1 on --surface-2. */
+  --line-field: #587a63;
+  --well:           #0a100c;   /* recessed input / track / graph well (darker than --bg) */
+  --surface-sunken: #101a12;   /* sunken panel surface / gradient base */
+  --surface-sunken-2: #0c130e;  /* gradient bottom for sunken panels (calc-out) — mig-visual named here was deleted on this branch (M2, final whole-branch review) */
+
+  /* red-tinted "them / oversold" surfaces (honesty compare, calc flat bar) */
+  --surface-bad:   #16100f;
+  --surface-bad-2: #3a2420;
+  --line-bad:      #2a1c1a;
+
+  /* green-tinted CTA band gradient stops */
+  --well-green:   #13261a;
+  --well-green-2: #0d1810;
+
+  /* greens */
+  --grass:        #6cc24a;
+  --grass-bright: #8fe35c;
+  --grass-deep:   #46962d;
+  --emerald:      #2fd27a;
+  --good:         #54e088;
+
+  /* dirt / earth */
+  --dirt:      #7c5331;
+  --dirt-dark: #553720;
+
+  /* seasonal: Halloween pumpkin (landing.css SEASONAL SKIN, lib/season.ts) */
+  --pumpkin:        #f08a24;
+  --pumpkin-bright: #ffa94d;
+  --pumpkin-deep:   #b85f0e;
+  --pumpkin-glow:   rgba(240,138,36,.25);
+  --pumpkin-glow-2: rgba(240,138,36,.35);
+  --pumpkin-well:   #1a1008;
+  --pumpkin-well-2: #2a1a0c;
+  --pumpkin-line:   #3a2410;
+
+  /* signal */
+  --warn: #f4b14a;
+  --bad:  #f2585d;
+
+  /* ink */
+  --text:      #eaf3ec;
+  --text-dim:  #9fb2a6;
+  --text-mute: #7e948a;
+  --on-grass:  #08130b;
+
+  /* categorical chart series (admin analytics). Fixed order, never cycled;
+     dataviz reference palette, dark steps. Validated as a 5-slot set against
+     --surface (#121c15): lightness band, chroma, adjacent CVD ΔE >= 8.4,
+     normal-vision ΔE >= 19.3, >= 3:1 contrast. Do not reuse for status. */
+  --viz-1: #3987e5; /* blue */
+  --viz-2: #d95926; /* orange */
+  --viz-3: #199e70; /* aqua */
+  --viz-4: #c98500; /* yellow */
+  --viz-5: #d55181; /* magenta */
+
+  /* type */
+  /* UI type scale for the dense panel sizes (11–14px). Use the .fs-* classes
+     (utilities.css) instead of an inline fontSize — test/inline-font-size.test.ts
+     only lets the inline count go down. */
+  --fs-2xs: 11px;
+  --fs-xs:  12px;
+  --fs-sm:  13px;
+  --fs-md:  14px;
+  /* Families resolve to the next/font self-hosted faces (vars set on <html> in
+     layout.tsx); literal names + system fonts are fallbacks before hydration. */
+  --f-display: var(--font-vt323), 'VT323', 'JetBrains Mono', monospace;
+  --f-pixel:   var(--font-vt323), 'VT323', 'JetBrains Mono', monospace;
+  --f-mono:    var(--font-jetbrains), 'JetBrains Mono', ui-monospace, monospace;
+  --f-body:    var(--font-manrope), 'Manrope', system-ui, sans-serif;
+
+  /* shape */
+  --pix: 5px 5px 0 rgba(0,0,0,.5);
+  --pix-sm: 3px 3px 0 rgba(0,0,0,.45);
+  --glow: 0 0 0 1px rgba(108,194,74,.25), 0 0 28px -6px rgba(108,194,74,.35);
+  /* Height of the sticky site nav (.nav-in's box + .nav's 2px bottom border).
+     One number so anything that parks itself below the nav — .srv-bar's own
+     sticky top — cannot drift out of step with it. */
+  --nav-h: 72px;
+  /* I2 (final whole-branch review): --maxw stays 1200px here — this token
+     has ONE consumer, .wrap (base.css), and .wrap is shared by every
+     dashboard page (14 files under app/dashboard/) as well as the marketing
+     pages. The redesign spec put the panel out of scope (its own line 6) but
+     widening this token to 1440px would have re-widened the panel too, on
+     the spec's own line 142 — a self-contradiction only a whole-page read
+     caught. The wider grid is scoped to marketing only, in landing.css's
+     .marketing-shell (set on app/(marketing)/layout.tsx's wrapper). */
+  --maxw: 1200px;
+  --wrap-doc: 760px;   /* longform / collection content measure */
+}
+
+}

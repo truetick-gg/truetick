@@ -1,0 +1,21 @@
+{
+  "name": "@truetick/example-launcher-widget",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Example: a Sign in with TrueTick widget for a third-party Minecraft launcher (My/Shared servers, Aternos-style).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run --environment jsdom"
+  },
+  "dependencies": {
+    "@truetick/sdk": "file:../../sdk"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0",
+    "jsdom": "^25.0.0"
+  }
+}

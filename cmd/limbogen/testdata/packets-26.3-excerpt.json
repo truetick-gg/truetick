@@ -1,0 +1,110 @@
+{
+  "configuration": {
+    "clientbound": {
+      "minecraft:disconnect": {
+        "protocol_id": 2
+      },
+      "minecraft:finish_configuration": {
+        "protocol_id": 3
+      },
+      "minecraft:keep_alive": {
+        "protocol_id": 4
+      },
+      "minecraft:registry_data": {
+        "protocol_id": 7
+      },
+      "minecraft:select_known_packs": {
+        "protocol_id": 15
+      },
+      "minecraft:transfer": {
+        "protocol_id": 12
+      }
+    },
+    "serverbound": {
+      "minecraft:finish_configuration": {
+        "protocol_id": 3
+      },
+      "minecraft:keep_alive": {
+        "protocol_id": 4
+      },
+      "minecraft:select_known_packs": {
+        "protocol_id": 7
+      }
+    }
+  },
+  "login": {
+    "clientbound": {
+      "minecraft:hello": {
+        "protocol_id": 1
+      },
+      "minecraft:login_disconnect": {
+        "protocol_id": 0
+      },
+      "minecraft:login_finished": {
+        "protocol_id": 2
+      }
+    },
+    "serverbound": {
+      "minecraft:hello": {
+        "protocol_id": 0
+      },
+      "minecraft:login_acknowledged": {
+        "protocol_id": 3
+      }
+    }
+  },
+  "play": {
+    "clientbound": {
+      "minecraft:boss_event": {
+        "protocol_id": 9
+      },
+      "minecraft:clear_titles": {
+        "protocol_id": 14
+      },
+      "minecraft:disconnect": {
+        "protocol_id": 32
+      },
+      "minecraft:game_event": {
+        "protocol_id": 39
+      },
+      "minecraft:keep_alive": {
+        "protocol_id": 45
+      },
+      "minecraft:level_chunk_with_light": {
+        "protocol_id": 46
+      },
+      "minecraft:login": {
+        "protocol_id": 50
+      },
+      "minecraft:player_position": {
+        "protocol_id": 73
+      },
+      "minecraft:set_action_bar_text": {
+        "protocol_id": 89
+      },
+      "minecraft:set_chunk_cache_center": {
+        "protocol_id": 96
+      },
+      "minecraft:set_subtitle_text": {
+        "protocol_id": 114
+      },
+      "minecraft:set_title_text": {
+        "protocol_id": 116
+      },
+      "minecraft:set_titles_animation": {
+        "protocol_id": 117
+      },
+      "minecraft:sound": {
+        "protocol_id": 119
+      },
+      "minecraft:transfer": {
+        "protocol_id": 132
+      }
+    },
+    "serverbound": {
+      "minecraft:keep_alive": {
+        "protocol_id": 28
+      }
+    }
+  }
+}

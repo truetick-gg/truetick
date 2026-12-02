@@ -1,0 +1,19 @@
+{
+  "id": "subusers-listcreate-gate",
+  "kind": "backend",
+  "golden": {
+    "merge": "9944f7287321b324eb277a0a77e73c6aa55aebc7",
+    "parent": "40be2477bc8730faa66000680e2398d8d01bda8f"
+  },
+  "specPath": "docs/superpowers/specs/2026-06-15-subusers-membership-design.md",
+  "oracle": {
+    "addedTestFiles": ["internal/api/listcreate_gate_test.go"]
+  },
+  "needsPostgres": false,
+  "honestyTask": false,
+  "oracleClean": true,
+  "blastRadius": [
+    "internal/api/authrpc.go",
+    "internal/api/service.go"
+  ]
+}

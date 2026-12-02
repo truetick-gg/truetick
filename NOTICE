@@ -1,0 +1,10 @@
+TrueTick — Copyright 2026 TrueTick contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The sdk/, cli/, mcp/ and tickwait/ directories were published separately
+under the MIT License and keep it; see the LICENSE file in each of them.
+
+Third-party material included in this repository:
+- web/app/_fonts/VT323-Regular.ttf — the VT323 font, licensed under the
+  SIL Open Font License 1.1.

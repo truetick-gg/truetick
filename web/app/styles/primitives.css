@@ -1,0 +1,155 @@
+@layer primitives {
+/* Voxel primitives — reusable visual atoms (buttons, fields, chips, blocks). */
+
+/* ---------- voxel primitives ---------- */
+.block {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  box-shadow: var(--pix);
+}
+.block-2 { background: var(--surface-2); border: 2px solid var(--line); box-shadow: var(--pix); }
+
+/* a real little grass cube */
+.grass-cube {
+  width: var(--s, 34px); height: var(--s, 34px);
+  background:
+    linear-gradient(var(--dirt) 0 0) bottom/100% 38% no-repeat,
+    var(--grass-deep);
+  position: relative; flex: none;
+  box-shadow:
+    inset 0 0 0 2px rgba(0,0,0,.35),
+    inset 3px 3px 0 rgba(255,255,255,.18),
+    inset -3px -3px 0 rgba(0,0,0,.3),
+    var(--pix-sm);
+  image-rendering: pixelated;
+}
+.grass-cube::before {
+  content: ''; position: absolute; inset: 2px 2px auto 2px; height: 34%;
+  background:
+    radial-gradient(circle at 30% 60%, var(--grass-bright) 0 2px, transparent 2px) 0 0/8px 8px,
+    var(--grass);
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--f-mono); font-weight: 700; font-size: 15px;
+  letter-spacing: .01em;
+  padding: 14px 22px;
+  border: 2px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: var(--pix-sm);
+  transition: transform .08s steps(2), box-shadow .08s steps(2), background .15s;
+  white-space: nowrap;
+}
+.btn:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 rgba(0,0,0,.5); }
+.btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 rgba(0,0,0,.5); }
+.btn-primary {
+  background: var(--grass); color: var(--on-grass);
+  border-color: var(--grass-deep);
+  box-shadow: 0 4px 0 var(--grass-deep), var(--pix-sm);
+}
+.btn-primary:hover { background: var(--grass-bright); box-shadow: 0 4px 0 var(--grass-deep), 5px 5px 0 rgba(0,0,0,.5); }
+.btn-ghost { background: transparent; }
+.btn-lg { padding: 17px 28px; font-size: 16px; }
+.btn-sm { padding: 4px 10px; font-size: var(--fs-xs); }
+.btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: var(--pix-sm);
+}
+.btn:disabled:hover, .btn:disabled:active { transform: none; box-shadow: var(--pix-sm); }
+.btn-primary:disabled, .btn-primary:disabled:hover {
+  background: var(--grass);
+  box-shadow: 0 4px 0 var(--grass-deep), var(--pix-sm);
+}
+
+/* ---------- field label + hint ---------- */
+.field-label { display: block; font-family: var(--f-mono); font-size: 14px; color: var(--text); }
+.field-hint { display: block; margin-top: 6px; font-family: var(--f-mono); font-size: 12px; color: var(--text-mute); }
+.field-hint.ok b, .field-ok { color: var(--grass-bright); }
+.field-hint.bad, .field-err { color: var(--bad); }
+
+/* shared form field (inputs/selects/textarea) — voxel: well bg, 2px line, no radius */
+.field {
+  font-family: var(--f-mono);
+  background: var(--well);
+  border: 2px solid var(--line-field);
+  color: var(--text);
+  padding: 11px 13px;
+}
+.field:focus-visible { outline: 2px solid var(--grass); outline-offset: 2px; }
+
+/* danger button (destructive actions outside modals) */
+.btn-danger { border-color: var(--bad); color: var(--bad); }
+.btn-danger:hover { background: #1a1210; border-color: var(--bad); }
+
+/* field size/format variants used by grids and prop rows */
+.field--block { display: block; width: 100%; margin-top: 8px; }
+.field--sm { padding: 10px; margin-top: 0; }
+
+/* ---------- tag / chip ---------- */
+.chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--f-mono); font-size: 12.5px; font-weight: 600;
+  padding: 6px 11px; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--text-dim);
+}
+.chip .dot { width: 8px; height: 8px; flex: none; }
+.dot-good { background: var(--good); box-shadow: 0 0 8px var(--good); }
+.dot-warn { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+.dot-bad  { background: var(--bad);  box-shadow: 0 0 8px var(--bad); }
+.dot-mute { background: var(--text-mute); }
+
+/* live blink */
+.live-dot { width:9px; height:9px; background: var(--bad); border-radius:50%; box-shadow:0 0 0 0 rgba(242,88,93,.6); animation: pulse 1.6s infinite; }
+@keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(242,88,93,.6)} 70%{box-shadow:0 0 0 8px rgba(242,88,93,0)} 100%{box-shadow:0 0 0 0 rgba(242,88,93,0)} }
+
+/* card glow overlay */
+.card-glow { box-shadow: var(--pix), var(--glow); }
+
+/* ---------- grid twinkle (decorative lit cells on the body grid) ---------- */
+/* Load-bearing notes:
+   - Anchored to the base.css body grid: 28px tiles at `center top` → cell
+     left edges at 50% - 14px + n*28px, cell tops at m*28px from document top.
+   - absolute (not fixed) so cells scroll WITH the grid; body is
+     position:relative so the layer spans the full document height.
+   - z-index:-1 paints above the canvas background (the grid propagates from
+     body only while html has no background — keep html background-free) and
+     below all content: any opaque surface (cards, .sec-alt bands) hides
+     cells together with the grid — cells only show where the grid does.
+   - opacity is the ONLY animated property → compositor, zero repaints. */
+.twinkle {
+  position: absolute; inset: 0; overflow: hidden;
+  pointer-events: none; z-index: -1;
+  --twinkle-peak: .12;
+}
+.twinkle-quiet { --twinkle-peak: .06; }
+.twinkle i {
+  position: absolute; width: 28px; height: 28px;
+  left: calc(50% - 14px + var(--gx) * 28px);
+  top: var(--ty); /* vh from doc top; pre-round() fallback may sit off-row */
+  background: var(--grass);
+  opacity: 0;
+  animation: twinkleCell var(--dur) steps(3, jump-none) var(--delay) infinite;
+}
+@supports (top: round(down, 10vh, 28px)) {
+  .twinkle i { top: round(down, var(--ty), 28px); } /* snap to grid rows */
+}
+/* steps(3, jump-none) runs PER SEGMENT and holds the segment's start value
+   for its first third — a plain rise→fall shape spends most of the "lit"
+   window invisible or at half-peak (founder pass 4 finding). So: short rise,
+   long HOLD at full peak, short fall → visible ~42% of each cycle, at full
+   peak ~27%; steps keep the discrete pixel feel. */
+@keyframes twinkleCell {
+  0%, 50% { opacity: 0; }
+  58%, 85% { opacity: var(--twinkle-peak); }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .twinkle i { animation: none; opacity: 0; }
+}
+
+}

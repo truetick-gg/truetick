@@ -1,0 +1,147 @@
+# Log rotation applies to EVERY service below via the *logcap anchor.
+# docker's json-file driver is unbounded by default: prod has seen a single
+# container write 1.73 GB in 33 seconds (tealsmp, 2026-08-27), and
+# /var/lib/docker shares a partition with customer worlds on these boxes.
+# dockerd's daemon.json would also work but is box-local and untracked, so it
+# would not survive a rebuild. Pinned by cmd/controlplane/compose_logging_test.go.
+x-logcap: &logcap
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16
+    network_mode: host
+    command: ["postgres", "-c", "listen_addresses=127.0.0.1"]
+    environment:
+      POSTGRES_USER: mchost
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: mchost
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    logging: *logcap
+
+  mariadb:
+    image: mariadb:11
+    network_mode: host
+    cpus: 0.5
+    # MariaDB binds 0.0.0.0 so MC containers (on docker bridge) can reach it via the
+    # bridge gateway IP (typically 172.17.0.1). Port 3306 must be open to the docker
+    # bridge subnet but DENIED from the public interface — see ufw rules in docs/ops/deploy.md.
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+    volumes:
+      - /srv/mchost/mariadb:/var/lib/mysql
+    restart: unless-stopped
+    logging: *logcap
+
+  controlplane:
+    image: ghcr.io/your-org/truetick-controlplane:${IMAGE_TAG:-latest}
+    build: { context: ., dockerfile: Dockerfile }
+    network_mode: host
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /srv/mchost/data:/srv/mchost/data
+      - /srv/mchost/backups:/srv/mchost/backups
+      # JMX heap exporter jar + config (ADR-0054, deploy.md §4i). MUST be the SAME
+      # path inside and out, like /srv/mchost/data above: the provisioner os.Stat's
+      # this path INSIDE this container as its preflight, then hands the SAME string
+      # to dockerd as the game container's bind-mount SOURCE, which dockerd resolves
+      # on the HOST. A different container path makes the preflight pass while
+      # dockerd creates an empty host dir — the jar is then absent, and a missing
+      # javaagent aborts JVM startup for every game container that restarts.
+      # An absent dir is harmless: the preflight fails, servers boot without the
+      # exporter. Pinned by cmd/controlplane/heapmount_compose_test.go.
+      - /srv/mchost/agents:/srv/mchost/agents:ro
+      - /etc/mchost/cluster:/etc/mchost/cluster:ro   # multi-region mTLS certs (Phase C); harmless if dir absent
+      - ./config.prod.yaml:/config.prod.yaml:ro
+    env_file: .env.prod
+    depends_on: [postgres]
+    restart: unless-stopped
+    logging: *logcap
+
+  panel:
+    image: ghcr.io/your-org/truetick-panel:${IMAGE_TAG:-latest}
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: ${NEXT_PUBLIC_PADDLE_CLIENT_TOKEN:-}
+        NEXT_PUBLIC_PADDLE_ENV: ${NEXT_PUBLIC_PADDLE_ENV:-sandbox}
+        NEXT_PUBLIC_DISCORD_INVITE: ${NEXT_PUBLIC_DISCORD_INVITE:-}
+        NEXT_PUBLIC_DISCORD_BOT_INVITE: ${NEXT_PUBLIC_DISCORD_BOT_INVITE:-}
+        NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-}
+        NEXT_PUBLIC_CF_ENABLED: ${NEXT_PUBLIC_CF_ENABLED:-}
+        NEXT_PUBLIC_EMAIL_VERIFY: ${NEXT_PUBLIC_EMAIL_VERIFY:-}
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+    network_mode: host
+    env_file: .env.prod
+    environment:
+      CONTROLPLANE_URL: http://127.0.0.1:8080
+      PORT: "3000"
+      HOSTNAME: 127.0.0.1
+    depends_on: [controlplane]
+    restart: unless-stopped
+    logging: *logcap
+
+  discordbot:
+    image: ghcr.io/your-org/truetick-discordbot:${IMAGE_TAG:-latest}
+    build: { context: ., dockerfile: Dockerfile.discordbot }
+    network_mode: host
+    env_file: .env.prod
+    environment:
+      CONTROLPLANE_GRPC: 127.0.0.1:9090   # matches grpcListen in config.prod.yaml (loopback)
+      PANEL_PUBLIC_URL: https://${DOMAIN}/dashboard/wallet
+    depends_on: [controlplane]
+    restart: unless-stopped
+    logging: *logcap
+
+  edge:
+    image: ghcr.io/your-org/truetick-controlplane:${IMAGE_TAG:-latest}
+    network_mode: host
+    # Edge mode = player-traffic proxy only (owns :25565). Deploys of controlplane/
+    # panel do NOT restart this service (see deploy.yml + docs/ops/deploy.md), so live
+    # MC sessions survive a deploy. The edge is updated deliberately in a maintenance
+    # window. Override the hardcoded ENTRYPOINT so it reads the edge config.
+    entrypoint: ["controlplane", "/config.edge.yaml"]
+    volumes:
+      - ./config.edge.yaml:/config.edge.yaml:ro
+    env_file: .env.prod
+    depends_on: [controlplane]
+    restart: unless-stopped
+    logging: *logcap
+
+  umami:
+    image: ghcr.io/umami-software/umami:postgresql-3.0.0
+    network_mode: host
+    environment:
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD}@127.0.0.1:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET}
+      HOSTNAME: 127.0.0.1
+      PORT: "3001"
+    depends_on: [postgres]
+    restart: unless-stopped
+    logging: *logcap
+
+  caddy:
+    image: caddy:2
+    network_mode: host
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /srv/docs:/srv/docs:ro          # developer docs portal static export (docs.{$DOMAIN})
+      - /srv/status:/srv/status:ro      # DEV-only status.{$DOMAIN} vhost snippet (import glob); see docs/ops/status-page.md
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+    logging: *logcap
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
+  # mariadb data is bind-mounted to /srv/mchost/mariadb (no named volume needed)

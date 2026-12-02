@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: mchost
+      POSTGRES_PASSWORD: mchost
+      POSTGRES_DB: mchost
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  mariadb:
+    image: mariadb:11
+    cpus: 0.5
+    environment:
+      MARIADB_ROOT_PASSWORD: mchost_dev
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+volumes:
+  pgdata:
+  mariadb_data:

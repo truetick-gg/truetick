@@ -1,0 +1,73 @@
+---
+title: Introduction
+description: TrueTick developer platform — build agents, plugins, and integrations on an honest Minecraft hosting platform.
+---
+
+import { Callout, Cards } from 'nextra/components'
+
+# TrueTick Developer Platform
+
+TrueTick is a Minecraft hosting platform built on a single principle: **no hidden overselling**.
+Every active server is guaranteed its allocated RAM and CPU. TPS and MSPT are real RCON measurements,
+not fabricated numbers — and you can read them straight from the API. When there's no data, you get an
+honest empty state, not green metrics pulled from thin air.
+
+## Who this API is for
+
+- **AI agents and bots** — automate server lifecycle (create, start, stop, hibernate) and read live
+  health metrics (TPS, MSPT, players) to make data-driven decisions. See [Agents](/guides/agents).
+- **Plugin and mod developers** — provision isolated test servers, deploy jars, and run automated smoke
+  tests over RCON. See [Deploy a plugin](/guides/deploy-a-plugin).
+- **Dashboard & SRE tooling** — compose your own monitoring on the same data the TrueTick panel uses;
+  wire Discord alerts, backups, and restores programmatically.
+
+## What the API gives you
+
+| Capability | Example endpoint |
+|---|---|
+| Server CRUD + lifecycle | `POST /v1/servers`, `POST /v1/servers/{id}:start`, `…:stop` |
+| Live metrics (TPS / MSPT / players) | `GET /v1/servers/{id}/metrics` |
+| Tick history (one-minute buckets) | `GET /v1/servers/{id}/tick-history` |
+| Console (RCON) | `POST /v1/servers/{id}:command` |
+| Logs (snapshot + SSE stream) | `GET /v1/servers/{id}/logs`, `…/logs/stream` |
+| File manager (jail-scoped) + SFTP | `GET /v1/servers/{id}/files`, `…:enable-sftp` |
+| Backups (create / restore / delete / keep) | `GET /v1/servers/{id}/backups`, `…/backups/{backupId}:set-kept` |
+| Mods & modpacks | `POST /v1/servers/{id}/mods` |
+| Wallet & billing ledger | `GET /v1/accounts/{id}/wallet`, `…/ledger` |
+| Multi-region capacity | `GET /v1/regions` |
+
+<Callout type="info">
+  **Metered + scale-to-zero.** You're billed only for actual runtime, per GB-hour, on a 60-second meter tick. Idle servers
+  hibernate automatically, and a player joining wakes the server automatically — see
+  [Wake-on-join](/concepts/lifecycle#wake-on-join) for what the player sees while it boots. A flat plan
+  is available for always-on servers. See [Billing](/concepts/billing) and
+  [Lifecycle](/concepts/lifecycle).
+</Callout>
+
+## Key facts
+
+- **Base URL** — `https://api.truetick.gg` (production).
+- **Authentication** — a `ttk_` key in the **`x-api-key`** header for your own scripts, or a `tta_` app
+  token in **`Authorization: Bearer`** for a third-party app signing users in. See
+  [Authentication](/authentication) and [Sign in with TrueTick](/guides/sign-in-with-truetick).
+- **98 REST operations** across 90 paths, rendered from the OpenAPI spec at
+  [`/openapi.json`](/openapi.json) in the [API Reference](/api-reference).
+- **Honest empty states** — hibernated or stale metrics report `live: false` rather than cached-but-false
+  numbers. See [Honesty metrics](/concepts/honesty-metrics).
+
+## Get started
+
+1. [Sign up](https://truetick.gg/signup) and fund your wallet (new accounts get a small starting credit).
+2. Create a `ttk_` key at **[Dashboard → API keys](https://truetick.gg/dashboard/api-keys)** with the
+   scopes you need.
+3. Follow the [Quickstart](/quickstart) — create a server, wake it, run a command, read its logs in
+   curl, the SDK, or the CLI.
+
+<Cards>
+  <Cards.Card title="Quickstart" href="/quickstart" arrow />
+  <Cards.Card title="Authentication" href="/authentication" arrow />
+  <Cards.Card title="Concepts" href="/concepts/servers" arrow />
+  <Cards.Card title="Guides" href="/guides/ephemeral-test-server" arrow />
+  <Cards.Card title="Libraries (SDK / CLI / MCP)" href="/libraries/sdk" arrow />
+  <Cards.Card title="API Reference" href="/api-reference" arrow />
+</Cards>

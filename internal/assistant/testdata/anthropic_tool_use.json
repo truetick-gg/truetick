@@ -1,0 +1,13 @@
+{
+  "id": "msg_test",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+    {"type": "thinking", "thinking": "", "signature": "sig-abc"},
+    {"type": "text", "text": "Let me measure."},
+    {"type": "tool_use", "id": "toolu_1", "name": "run_diagnostic", "input": {}}
+  ],
+  "stop_reason": "tool_use",
+  "usage": {"input_tokens": 120, "output_tokens": 30, "cache_creation_input_tokens": 900, "cache_read_input_tokens": 0}
+}

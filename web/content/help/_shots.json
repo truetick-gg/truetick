@@ -1,0 +1,75 @@
+[
+  {
+    "file": "manage-files/row-menu.png",
+    "slug": "manage-files",
+    "route": "/dashboard/servers/<id> → Files, a folder row's menu open",
+    "taken_at": "2026-11-07",
+    "depicts": [
+      "web/components/FileBrowser.tsx",
+      "web/components/files/FileList.tsx",
+      "web/components/server/ServerSections.tsx"
+    ]
+  },
+  {
+    "file": "players-whitelist-ops/players-pane.png",
+    "slug": "players-whitelist-ops",
+    "route": "/dashboard/servers/<id> → Players",
+    "taken_at": "2026-11-07",
+    "depicts": [
+      "web/components/server/PlayerManager.tsx",
+      "web/components/server/ServerSections.tsx"
+    ]
+  },
+  {
+    "file": "backups-restore/backups-list.png",
+    "slug": "backups-restore",
+    "route": "/dashboard/servers/<id> → Backups, server not running, newest daily backup just kept",
+    "taken_at": "2026-11-07",
+    "depicts": [
+      "web/components/Backups.tsx",
+      "web/components/server/ServerSections.tsx",
+      "web/lib/backupKind.ts"
+    ]
+  },
+  {
+    "file": "schedules/add-schedule.png",
+    "slug": "schedules",
+    "route": "/dashboard/servers/<id> → Schedules",
+    "taken_at": "2026-11-07",
+    "depicts": [
+      "web/components/server/Schedules.tsx",
+      "web/components/server/ServerSections.tsx"
+    ]
+  },
+  {
+    "file": "mysql-database/create.png",
+    "slug": "mysql-database",
+    "route": "/dashboard/servers/<id> → Database, none created yet",
+    "taken_at": "2026-11-07",
+    "depicts": [
+      "web/components/server/Databases.tsx",
+      "web/components/server/ServerSections.tsx"
+    ]
+  },
+  {
+    "file": "manage-worlds/worlds-pane.png",
+    "slug": "manage-worlds",
+    "route": "/dashboard/servers/<id> → Worlds",
+    "taken_at": "2026-11-07",
+    "depicts": [
+      "web/components/server/Worlds.tsx",
+      "web/components/server/ServerSections.tsx"
+    ]
+  },
+  {
+    "file": "install-plugins-mods/catalog.png",
+    "slug": "install-plugins-mods",
+    "route": "/dashboard/servers/<id> → Plugins, Version open on an installed plugin",
+    "taken_at": "2026-11-07",
+    "depicts": [
+      "web/components/ModsManager.tsx",
+      "web/components/ModVersionPicker.tsx",
+      "web/components/ModCatalog.tsx"
+    ]
+  }
+]

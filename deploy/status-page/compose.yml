@@ -1,0 +1,14 @@
+# Uptime Kuma — the platform status page behind status.truetick.gg.
+# Runs on the DEV box OUTSIDE the app stack: copy to /srv/status/compose.yml
+# so it survives app-stack deploy/reset cycles. Runbook: docs/ops/status-page.md
+services:
+  kuma:
+    image: louislam/uptime-kuma:1
+    container_name: status-kuma
+    restart: unless-stopped
+    # Host port 3001 is taken by umami (network_mode: host in the app stack);
+    # Caddy (also host-network) proxies status.truetick.gg -> 127.0.0.1:3010.
+    ports:
+      - "127.0.0.1:3010:3001"
+    volumes:
+      - ./kuma-data:/app/data

@@ -1,0 +1,161 @@
+# Идентификация ноды (ADR-0027 Phase A). По умолчанию — один локальный NA-узел.
+nodeId: na-1        # должен совпадать со строкой в таблице nodes; менять только если несколько нод
+region: na          # географический регион этого бокса (na | eu | …)
+publicHost: ""      # DNS-суффикс для хостнеймов серверов, напр. "na.truetick.gg".
+                    # ОСТАВИТЬ ПУСТЫМ до Phase C (multi-region DNS); пустой = legacy-поведение хостнейма
+publicIp: ""        # публичный IPv4 этого бокса (хранится в таблице nodes, не обязателен в dev)
+listen: ":25565"
+grpcListen: ":9090"
+restListen: ":8080"
+idleTimeout: "8m"
+startTimeout: "240s"         # first-ever boot (jar download + world gen) far exceeds 90s
+startTimeoutModded: "10m"    # modded/modpack servers need extra time on first boot
+pollInterval: "500ms"
+motd: "Sleeping — join to wake"
+meterInterval: "60s"
+ratePerGbHourUsd: 0.012   # USD per active GB-hour (ADR-0012). NB: 0.012, not 1.20 (that was a stale RUB value)
+flatRatePerGbMonthUsd: 3.0   # USD per GB-month for flat (24/7) servers, charged daily (ramGB × rate / 30) only on days the server runs (ADR-0012)
+signupCreditMicros: 1000000   # $1 trial credit on signup so a new user can try once (was $0.25; activation); -1 = none
+# lowBalanceMicros: 500000   # low-balance warning switch (email + DM): -1 disables; it fires by runway (<24h, <2h), not at this amount
+# freeGrantHours: 20         # monthly free-tier awake-hour grant per account, not carried over (spec §5a); default 20
+# autoTopup:                 # background auto-topup worker (2026-07-03-auto-topup design)
+#   mode: email-link          # "email-link" (default, never charges automatically, one-click link only) | "off" (kill-switch)
+#   intervalSeconds: 60       # worker tick period; min 10
+statsInterval: "5s"   # tick-stat poll cadence. Keep at or under 5.4s while the headline window is 60s: wider, and a healthy server's TPS badge goes red for one poll after a player joins (serverstats.HeadlineFloorTPS vs the 18 TPS "not keeping up" threshold)
+reconcileInterval: "30s"  # DB<->Docker state reconciliation tick (ADR-0016)
+emailVerificationRequired: false   # gate start/bake on verified email; needs SMTP_* env (ADR-0020 layer 2)
+publicBaseUrl: ""                  # https://truetick.gg — used in the verify link; empty in dev
+quotaSweepInterval: "10m"          # per-server disk-quota sweep cadence (ADR-0020 layer 3)
+# modCheckInterval: "1h"            # plugin-verdict revalidator sweep cadence (spec 2026-08-23-plugin-install-validity); 0/absent -> 1h
+# modSkipEnabled: false             # drop install-fatal plugins/mods from the container env instead of failing to boot (spec 2026-08-23-plugin-install-validity); default false = today's behaviour, nothing filtered
+# serverRenameOwnerEnabled: false    # open RenameServer to account owners (ADR-0083); platform admins can always rename; default false ships the feature dark
+dataPlane:
+  # REPO only — the tag written here is IGNORED for Minecraft servers. itzg
+  # ships one JRE per image tag, so provision picks the tag from each server's
+  # Minecraft version (internal/provision/image.go). Writing ":java17" here
+  # will not pin Java 17 — and leaving ":latest" can no longer move a running
+  # fleet's JRE when itzg republishes that tag.
+  image: "itzg/minecraft-server:latest"
+  portFrom: 25600
+  portTo: 25699
+  cores: 2.0
+  ramMb: 4096                # raise to >=16384 to host a 16 GB server (anti-oversell: node RAM must back what's offered)
+  headroomCores: 1.0
+  # freePoolCores: 1.0    # free-tier core budget on this node; 0/absent = disabled (spec §5a: EU 2 / NA 1)
+  cpusPerServer: 1.0      # fallback для RAM вне тир-таблицы
+  cpuTiers:               # CPU по RAM-тиру (ADR-0022 → модель B, спека 2026-09-09 §3.1)
+    # Две формы записи, обе допустимы и могут смешиваться:
+    #   { ramMb, cpus }             — baseline = cpus, burst = cpus × burstFactor (как раньше)
+    #   { ramMb, baseline, burst }  — явные baseline (гарантия, суммируется admission)
+    #                                 и burst (потолок cpu.max, best-effort); burst ≥ baseline
+    # Числа ниже — локальные дефолты (одна колонка, без burst), НЕ прод: прод-таблица —
+    # config.prod.example.yaml; калибровка — только по отчёту docs/reports/*-model-b-harvest.md
+    - { ramMb: 2048,  cpus: 0.5 }
+    - { ramMb: 4096,  cpus: 1.0 }
+    - { ramMb: 8192,  cpus: 1.0 }
+    - { ramMb: 16384, cpus: 2.0 }
+    - { ramMb: 24576, cpus: 3.0 }
+    - { ramMb: 32768, cpus: 4.0 }
+  defaultVersion: "1.20.6"
+  rconPassword: "change-me"
+  rconPortOffset: 1000
+  dataRoot: ./_data    # host dir bind-mounted as /data per server (persists worlds)
+  backupRoot: ./_backups   # host dir for tar.gz snapshots
+  backupInterval: 24h
+  backupRetention: 7
+  backupOpTimeout: 30m   # ceiling for a snapshot/restore that outlived its request
+  maxConcurrentInstalls: 2   # parallel mod/modpack install workers per node
+  maxServersPerAccount: 5    # per-account server cap (anti-abuse); -1 = unlimited (ADR-0020)
+  minFreeDiskMb: 2048        # refuse create/bake/start below this free space on dataRoot; -1 = off
+  maxServerDiskMb: 10240     # global fallback / cap for RAM above the top tier (-1 disables sweep)
+  # Per-server disk cap by RAM tier (per-server-disk-quota). Absent = these defaults.
+  diskTiers:
+    - { ramMb: 2048,  diskMb: 10240 }
+    - { ramMb: 4096,  diskMb: 15360 }
+    - { ramMb: 8192,  diskMb: 25600 }
+    - { ramMb: 16384, diskMb: 51200 }
+    - { ramMb: 24576, diskMb: 76800 }
+    - { ramMb: 32768, diskMb: 102400 }
+  # PROXY protocol v2 for an MC-aware DDoS edge (ADR-0023). OFF by default.
+  # Flip on only after a DDoS vendor (TCPShield/NeoProtect) is contracted AND
+  # the firewall allowlist (see docs/ops/deploy.md) is in place.
+  proxyProtocol:
+    fromEdge: false        # strip the edge's inbound PROXY header, recover real client IP
+    toBackend: false       # forward real IP to Paper/Purpur backends (requires fromEdge)
+    trustedEdgeCIDRs: []    # e.g. ["198.51.100.0/24"] — trust a header only from the edge
+  # MariaDB plugin-database provisioning (ADR-0032, Ф4). Opt-in; inert in dev (enabled: false).
+  database:
+    enabled: false            # set true on nodes running the mariadb service
+    adminDsn: "root:mchost_dev@tcp(127.0.0.1:3306)/"   # local dev: matches docker-compose.yml MARIADB_ROOT_PASSWORD
+    pluginHost: "172.17.0.1"  # docker bridge gateway IP — what MC plugins use to reach MariaDB
+    pluginPort: 3306
+# Credits for links/content, paid out after MANUAL review (spec
+# 2026-08-28-earn-credits-design.md). Spelled out rather than commented out on
+# purpose: the loader rewrites 0 to these same defaults, so an absent block does
+# NOT mean the program is off — it means the program is running at exactly these
+# numbers with no lever in sight. -1 is the only "off" (0 can never mean off).
+# To pause the whole program: programMonthlyCapMicros: -1, then restart the
+# control-plane — config is read at startup only. Runbook: docs/ops/deploy.md.
+contribution:
+  postMicros: 3000000                # $3;   -1 disables the kind
+  videoMicros: 5000000               # $5;   -1 disables the kind
+  modpackMicros: 10000000            # $10;  -1 disables the kind
+  accountMonthlyCapMicros: 50000000  # $50/mo per account; -1 refuses every submission
+  programMonthlyCapMicros: 300000000 # $300/mo program-wide; -1 pauses the program
+  monthlySubmissions: 6              # per account per UTC month, rejected included; -1 = no limit
+# In-panel AI assistant (ADR-0099). Off by default; S1 runs only for the
+# listed beta accounts. Model and prices live here, not in code.
+# ANTHROPIC_API_KEY comes from the environment like PADDLE_API_KEY.
+assistant:
+  enabled: false
+  betaAccounts: []
+  model: claude-opus-5-5
+  effort: high
+  maxTokens: 16000
+  prices:
+    # µ$ per 1M tokens — platform.claude.com/docs/en/about-claude/pricing.md, opened 2026-09-22
+    claude-opus-5-5: { inputPerMTok: 4000000, outputPerMTok: 20000000, cacheWritePerMTok: 5000000, cacheReadPerMTok: 200000 }
+    claude-sonnet-5: { inputPerMTok: 2000000, outputPerMTok: 10000000, cacheWritePerMTok: 2500000, cacheReadPerMTok: 200000 }
+    # eval-only (Task 18): platform.openai.com/docs/pricing.md, opened 2026-09-23 —
+    # gpt-5.6-sol short-context row: input $4.00, cached input $0.40, cache writes $5.00, output $20.00 per 1M tokens
+    gpt-5.6-sol: { inputPerMTok: 4000000, outputPerMTok: 20000000, cacheWritePerMTok: 5000000, cacheReadPerMTok: 400000 }
+  budget: { coefBps: 500, minMicros: 500000, maxMicros: 5000000, freeMicros: 200000 }
+  maxToolCalls: 25
+  turnTimeout: 240s
+  retentionDays: 30 # must stay 30 while /privacy and the assistant drawer say "30 days" (validate refuses anything else)
+  # S2 (ADR-0100): the assistant changes the server itself inside its write whitelist, journaled for
+  # "Undo turn"; security changes and stop/restart with players online wait for the owner's Apply.
+  # false = read-only, and Undo of changes already made keeps working (the emergency switch).
+  writes: false
+  maxWritesPerTurn: 5 # design cap, not a measurement; between 1 and maxToolCalls
+# Режим работы бинаря (ADR-0027 Phase B). По умолчанию "control" — полный control-plane.
+# "agent" — агент на удалённой ноде, принимает команды от control-ноды по mTLS gRPC.
+# mode: control
+#
+# mTLS gRPC для кластерных RPC (control↔agent). В agent-режиме обязателен.
+# clusterListen: ":9091"
+#
+# Пути к mTLS-сертификатам и адрес peer-ноды (обязательны в agent-режиме):
+# cluster:
+#   caCert: /etc/mchost/ca.crt          # CA для верификации peer
+#   cert:   /etc/mchost/node.crt        # сертификат этой ноды
+#   key:    /etc/mchost/node.key        # приватный ключ
+#   peerEndpoint: na.truetick.gg:9091   # agent: адрес cluster-listener control-ноды
+#   peerServerName: ""                  # SAN для пиннинга; пусто = хостнейм из peerEndpoint
+#
+# memWatch: предупреждение оператору ДО cgroup-OOM (control-нода; канал — ALERT_DISCORD_WEBHOOK, ADR-0058)
+# Порог = max(minHeadroomMB, minHeadroomPercent% от лимита контейнера СЕРВЕРА): чисто
+# абсолютный порог неверен сразу в обе стороны — фиксированное число, подобранное под
+# большой тир, для мелкого тира — это несколько десятков МБ (алертит постоянно), а
+# подобранное под мелкий — на большом тире достигается только за миг до убийства ядром.
+# minHeadroomPercent: 0 (или отсутствует в конфиге) = только абсолютный порог, как раньше.
+# memWatch:
+#   enabled: true
+#   interval: "60s"            # частота оценки
+#   logInterval: "10m"         # строка-замер на running-сервер (харвест для пересчёта heap-резерва)
+#   minHeadroomMB: 512         # порог-пол: алерт, когда (лимит − использовано) держится ниже
+#   minHeadroomPercent: 10     # порог-процент: и/или ниже этой доли лимита — берётся БОЛЬШИЙ из двух
+#   sustain: "5m"              # столько должно держаться, чтобы алертить
+#   cooldown: "6h"             # пауза между алертами по одному серверу; восстановление сбрасывает
+# Secrets via env: DATABASE_URL, MCHOST_API_KEY, PADDLE_WEBHOOK_SECRET
+# CurseForge (optional): CF_API_KEY — without it the CurseForge rail (catalog + modpacks) is disabled; Modrinth always works

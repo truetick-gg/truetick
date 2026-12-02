@@ -1,0 +1,26 @@
+[
+  {
+    "file": "tour-tick.png",
+    "slug": "panel-tour-tick",
+    "route": "/ — Panel tour (\"The panel\"), tick health row",
+    "taken_at": "2026-11-07",
+    "depicts": [
+      "web/components/Dashboard.tsx",
+      "web/components/server/TickChart.tsx",
+      "web/components/server/TickHistoryPanel.tsx"
+    ]
+  },
+  {
+    "file": "tour-plugins.png",
+    "slug": "panel-tour-plugins",
+    "route": "/ — Panel tour (\"The panel\"), plugins row",
+    "taken_at": "2026-11-09",
+    "audited_through": "6ddd1e78",
+    "depicts": [
+      "web/components/ModsManager.tsx",
+      "web/components/ModCatalog.tsx",
+      "web/components/server/ServerSections.tsx",
+      "web/app/dashboard/servers/[id]/page.tsx"
+    ]
+  }
+]

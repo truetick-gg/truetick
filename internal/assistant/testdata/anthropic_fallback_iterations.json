@@ -1,0 +1,21 @@
+{
+  "id": "msg_fallback",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-sonnet-5",
+  "content": [
+    {"type": "fallback", "from": {"model": "claude-opus-5-5"}, "to": {"model": "claude-sonnet-5"}},
+    {"type": "text", "text": "Fallback answered."}
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 110,
+    "output_tokens": 20,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "iterations": [
+      {"type": "message", "model": "claude-opus-5-5", "input_tokens": 100, "output_tokens": 5, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0},
+      {"type": "fallback_message", "model": "claude-sonnet-5", "input_tokens": 110, "output_tokens": 20, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
+    ]
+  }
+}

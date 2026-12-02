@@ -1,0 +1,17 @@
+/* TrueTick — global stylesheet loader. Source of truth for tokens is styles/tokens.css.
+   Cascade order is fixed by @layer (declared below) so rule order across files never
+   matters. Each imported file wraps its own rules in `@layer <name> { … }`; the @import
+   itself stays plain — Next's css-loader mis-compiles `@import … layer(x)` into an
+   invalid `@media layer(x){}` that never matches, so the layer is assigned inside the
+   file instead.
+   Fonts are loaded via next/font in app/layout.tsx (NOT a runtime @import url() —
+   Next strips external CSS @imports, which left the voxel fonts unloaded). */
+
+@layer tokens, base, primitives, components, landing, components-late, utilities;
+
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+@import "./styles/primitives.css";
+@import "./styles/components.css";
+@import "./styles/landing.css";
+@import "./styles/utilities.css";

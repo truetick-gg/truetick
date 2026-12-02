@@ -1,0 +1,2571 @@
+syntax = "proto3";
+package controlplane.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "mchost/internal/genpb/controlplane/v1;controlplanev1";
+
+message Server {
+  string id = 1;
+  string hostname = 2;
+  string container = 3;
+  string addr = 4;
+  string state = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+  google.protobuf.Timestamp last_active_at = 8;
+  string account_id = 9;
+  int32 ram_mb = 10;
+  string type = 11;
+  string version = 12;
+  // First successful boot completed (ADR-0018); unset = world still preparing.
+  google.protobuf.Timestamp baked_at = 13;
+  string modpack_platform = 14;
+  string modpack_ref = 15;
+  string modpack_version = 16;
+  string install_error = 17;
+  // Billing plan: "metered" (default) | "flat".
+  string plan = 18;
+  // Discord webhook for TPS alerts; empty = alerts off.
+  string alert_webhook_url = 19;
+  // Disk-quota tripped (ADR-0020): server stopped + start/bake gated until freed.
+  bool quota_exceeded = 20;
+  // In-game description (MOTD); shown by the sleeping ping responder and the
+  // running container (applies on next start). Empty = default.
+  string motd = 21;
+  // Live boot progress (populated only while state == "starting"):
+  // startup_phase ∈ {starting, loading_mods, generating_world, ready};
+  // startup_percent is the world-gen percent (0 otherwise, 100 when ready).
+  string startup_phase = 22;
+  int32 startup_percent = 23;
+  // Editable server.properties subset (see internal/serverprops); applies on
+  // next start via EnsureCurrent. Empty = all defaults.
+  map<string, string> properties = 24;
+  // Per-server idle timeout in minutes; 0 = use the node's global default.
+  int32 idle_timeout_minutes = 25;
+  // Region this server lives in (e.g. "na", "eu").
+  string region = 26;
+  // Human-readable node label (e.g. "North America (Canada)").
+  string node_label = 27;
+  string public_slug = 28;            // "" = unset
+  bool public_status_enabled = 29;
+  bool public_show_address = 30;
+  repeated PortMapping ports = 31;
+  // Disk usage/quota (per-server-disk-quota). disk_usage_known distinguishes
+  // "never measured" (false → panel shows "—") from a real 0. effective is the
+  // applied cap (override>0 ? override : per-tier/global). override_mb is the raw
+  // admin override (0 = none), for the admin control.
+  int64 disk_usage_mb = 32;
+  bool disk_usage_known = 33;
+  int64 disk_quota_effective_mb = 34;
+  int64 disk_quota_override_mb = 35;
+  // SFTP subsystem enabled; credentials set on last EnableSftp/RotateSftpPassword.
+  bool sftp_enabled = 36;
+  string start_error = 37;             // raw last start-failure tail; "" when none
+  string start_error_code = 38;        // diag code (e.g. missing_dependency, unknown)
+  string start_error_summary = 39;     // friendly cause (Title — Detail)
+  string start_error_suggestion = 40;  // friendly fix
+  string install_error_code = 41;      // diag over install_error (unify)
+  string install_error_summary = 42;
+  string install_error_suggestion = 43;
+  // Join-triggered wake (default true). false = a sleeping server is only
+  // started manually (panel/API); joining players get an honest kick.
+  bool wake_on_join = 44;
+  // Server-networks (ADR-0050): "" = not attached to any network.
+  string network_id = 45;
+  // Private backend flag (spec §5). Enforced: both resolvers answer
+  // not-found on the public hostname (identical to a missing server) —
+  // registry.Cache (control-node joins) and clustersvc.AgentStore
+  // (agent-node joins, ResolveByHost) both gate on this field. The backend
+  // is reachable only through its network port on its own node's edge
+  // (loopback+docker0 bind; see network_port below) — same-node only.
+  bool public_join_disabled = 46;
+  // Node-local Velocity edge port allocated on AttachServer (ADR-0050 phase
+  // 1b port-routing); 0 = not attached to a network / no port allocated.
+  // Listens on the backend's own node's edge, bound to loopback + docker0
+  // only (never 0.0.0.0) — reachable from the node's containers and the
+  // node's own edge process, not from the public internet.
+  int32 network_port = 47;
+  // Geyser+Floodgate bundle (installed via itzg PLUGINS from GeyserMC's own
+  // download service). Was derived from two modrinth server_mods rows until
+  // 2026-07-21; Modrinth has no Paper build of Floodgate, so that rail could
+  // never work and the derived state is gone.
+  bool bedrock_crossplay = 48;
+  // Public external-backend port (2026-07-21 design); 0 = off.
+  int32 external_backend_port = 49;
+  // Ready-to-paste dial address <node public ip>:<external_backend_port> the
+  // panel shows an operator for their external proxy's [servers] entry; "" when
+  // off or the node's public IP is unknown. Computed by the control-plane so
+  // the panel never has to know node IPs.
+  string external_backend_address = 50;
+  // Java feature release this server runs on ("8", "17", "21", "25"), derived
+  // from `version` by provision.JavaRuntimeForVersion — the same function that
+  // picks the container's image tag, so the panel cannot state a JRE that
+  // provisioning did not choose. Read-only, computed per response, never
+  // stored: there is no column and no migration behind it.
+  //
+  // "" when the server's image is not an itzg Minecraft image — VELOCITY runs
+  // itzg/mc-proxy and PUMPKIN is not a JVM server at all — rather than a Java
+  // version invented for a Rust binary.
+  string java_runtime = 51;
+  // The id of the network proxy that actually routes THIS server on its own
+  // node (multi-region networks, final review #1) — "" when not a network
+  // member, or when the node has no proxy yet. This is server.NetworkProxyForNode's
+  // derivation, computed here so the panel never has to reconstruct "which
+  // proxy serves this server" from node_label — node_label is a display
+  // string with no uniqueness guarantee (two nodes can share one), and
+  // grouping/wiring decisions built on it can silently point a backend's
+  // instructions at another node's proxy. For a proxy server itself this
+  // resolves to its OWN id (it is the network's member on its own node).
+  string network_proxy_id = 52;
+  // A node move is in flight for this server (servermove.Inflight). While
+  // true the server is offline and the control-plane operations listed in
+  // cluster.Router's refuseIfMoving are refused: every file/mod write, world
+  // reset, backup create and restore, world import, and Deprovision. SFTP is
+  // NOT covered — it reaches the node's filesystem directly, bypassing the
+  // control plane, and that window is documented rather than pretended away
+  // (docs/ops/fleet.md). The panel shows a moving state instead of the power
+  // controls and the overflow menu.
+  //
+  // Populated on GetServer only, like the two fields below.
+  bool moving = 53;
+  // A rescue move is available RIGHT NOW: this server's own node cannot admit
+  // it and another active node in its region can (api.ownerMoveTarget). Live,
+  // never stored — a node that frees up retracts the offer by itself. The
+  // panel renders the move control only if this is true; it also requires the
+  // server to be neither over its disk quota nor out of balance, because
+  // neither of those is the node's concern and a move would not fix them
+  // (web/lib/moveOffer.ts).
+  //
+  // Populated on GetServer ONLY, not on ListServers/AdminListServers:
+  // computing it costs a live cluster GetCapacity per candidate node for
+  // every hibernated server, and nothing reads it off a list. A list response
+  // therefore carries the proto3 zero (false), which is not a claim that no
+  // move is available — ask GetServer.
+  bool can_move_to_node_with_room = 54;
+  // Live-measured size of the data dir a move would copy, in MB. Populated on
+  // GetServer only, and there only when can_move_to_node_with_room or moving
+  // is true — the measurement walks the tree, and outside those two states
+  // nothing displays it. Memoised briefly per server (api.moveSizeTTL), since
+  // the page it feeds re-renders every few seconds and a hibernated world does
+  // not change size. 0 means "not measured / could not measure": the panel
+  // then omits the number entirely rather than printing a zero.
+  //
+  // Deliberately NOT disk_usage_mb: that column is written by a periodic sweep
+  // and is stale by construction — it is the exact field the 2026-07-26
+  // cluster-aware-disk-usage-fix incident caught lying (spec §11).
+  int32 move_size_mb = 55;
+  // next_rename_at: when the owner may rename again (RFC3339); "" = now.
+  // Computed from renamed_at + the rename cooldown — the panel shows this
+  // date and never a duration of its own (honesty invariant).
+  string next_rename_at = 56;
+  // previous_names: former names still held for this server (ADR-0083).
+  // GetServer only — it costs a query, and only the settings pane shows it.
+  repeated PreviousName previous_names = 57;
+  // Preview for the rename confirmation, GetServer only (RFC3339): if the
+  // owner renamed NOW, the old name would be held until rename_hold_until and
+  // the next rename would open at rename_next_if_now. The panel prints these
+  // dates and never computes one — the durations live in the API alone.
+  string rename_hold_until = 58;
+  string rename_next_if_now = 59;
+  // The server is being renamed or a rename is held (ADR-0083); it is
+  // offline until that finishes. The panel shows a renaming state instead of
+  // the power controls — like moving, but for the OTHER operation that
+  // latches this id. moving and renaming never both read true: a rename
+  // holds this id on the SAME shared latch a move does (RenameLatch ==
+  // moveInflight), so without this field a rename would render as "Moving
+  // your server to another machine…", which is not what is happening.
+  // Populated on GetServer only, like moving and the two rename-preview
+  // fields above.
+  bool renaming = 60;
+  // True when this caller may rename this server right now as far as ROLE
+  // and the serverRenameOwnerEnabled FLAG go — platform admin, or an
+  // owner-ranked member of the account with the owner flag on (ADR-0083,
+  // spec §8, fix round 1 item 2). The panel shows the rename control only
+  // when this is true; cooldown, state (hibernated) and network-member
+  // reasons are NOT this field's concern — the panel shows those separately
+  // from next_rename_at/state/network_id. Computed by the exact same gate
+  // RenameServer itself enforces (api.Service.canOwnerRename), so the two
+  // can never disagree. GetServer only, like previous_names.
+  bool rename_available = 61;
+}
+
+message TemplateModpack { string platform = 1; string ref = 2; string version = 3; }
+message Template {
+  string id = 1; string name = 2; string description = 3;
+  string server_type = 4; string version = 5; TemplateModpack modpack = 6;
+  int32 ram_mb = 7; string plan = 8; map<string, string> properties = 9; string motd = 10;
+}
+message ListTemplatesRequest {}
+message ListTemplatesResponse { repeated Template templates = 1; }
+message TemplateOverrides { int32 ram_mb = 1; string region = 2; string version = 3; string plan = 4; }
+message CreateServerFromTemplateRequest { string template_id = 1; string name = 2; TemplateOverrides overrides = 3; }
+
+message CreateServerRequest {
+  string id = 1;
+  string hostname = 2;
+  string container = 3;
+  string addr = 4;
+  string account_id = 5;
+  int32 ram_mb = 6;
+  string type = 7;
+  string version = 8;
+  string modpack_platform = 9;
+  string modpack_ref = 10;
+  string modpack_version = 11;
+  string plan = 12; // "metered" (default) | "flat"
+  string motd = 13;
+  map<string, string> properties = 14; // server.properties subset (e.g. level-type, generator-settings)
+  string name = 15;   // human-readable label; slug becomes the hostname localpart when a node public_host is assigned
+  string region = 16; // target region (default "na"); must map to an active node
+}
+message GetServerRequest { string id = 1; }
+message SetServerPlanRequest { string id = 1; string plan = 2; } // "metered" | "flat"
+message SetServerAlertWebhookRequest { string id = 1; string url = 2; } // "" clears
+message SetServerMotdRequest { string id = 1; string motd = 2; } // "" clears
+
+// Player-management messages
+message WhitelistEntry { string uuid = 1; string name = 2; }
+message OpEntry { string uuid = 1; string name = 2; int32 level = 3; bool bypasses_player_limit = 4; }
+message BanEntry { string uuid = 1; string name = 2; string created = 3; string source = 4; string expires = 5; string reason = 6; }
+message IpBanEntry { string ip = 1; string created = 2; string source = 3; string expires = 4; string reason = 5; }
+message PlayerLists {
+  repeated WhitelistEntry whitelist = 1;
+  repeated OpEntry ops = 2;
+  repeated BanEntry banned = 3;
+  repeated IpBanEntry banned_ips = 4;
+  // Players the server actually named in its `list` response. May be SHORTER than
+  // online_count: a server can truncate its own name list (ADR-0048). Only
+  // plausible usernames survive, so a truncation marker never lands here as a player.
+  repeated string online = 5;
+  bool whitelist_enforced = 6;
+  bool running = 7;
+  // The count the server claims in `list` ("There are N of a max of M ..."). It is
+  // the server's own claim about itself, and it — not len(online) — is the honest
+  // thing to show as "N online"; len(online) is merely what it chose to name.
+  // online_count_known is false when the response carried no count at all: then
+  // there is nothing honest to show, and a zero would be a fabrication.
+  int32 online_count = 8;
+  bool online_count_known = 9;
+}
+message GetServerPlayersRequest      { string id = 1; }
+message SetWhitelistEntryRequest     { string id = 1; string name = 2; bool allowed = 3; }
+message SetOpEntryRequest            { string id = 1; string name = 2; bool op = 3; }
+message SetBanEntryRequest           { string id = 1; string name = 2; bool banned = 3; string reason = 4; }
+message SetIpBanEntryRequest         { string id = 1; string ip = 2; bool banned = 3; string reason = 4; }
+message SetWhitelistEnforcedRequest  { string id = 1; bool enforced = 2; }
+message KickPlayerRequest            { string id = 1; string name = 2; string reason = 3; }
+message SftpRequest    { string id = 1; }
+message SftpCredential { string password = 1; string host = 2; int32 port = 3; string username = 4; }
+
+// World management messages (Ф6)
+message ServerWorld {
+  string name     = 1;
+  bool   active   = 2;
+  bool   hardcore = 3;
+  // path is where the world lives relative to the data root. Equals name for a
+  // world at the root; for one a modpack shipped it is "saves/<name>", which
+  // the server does NOT boot from — SetActiveWorld moves it to the root first.
+  string path     = 4;
+}
+message ServerWorldList {
+  repeated ServerWorld worlds = 1;
+  // active_name is the level-name the server will boot on its next start.
+  string active_name = 2;
+  // active_missing reports that no directory of that name exists at the data
+  // root, so starting the server generates a brand new empty world instead of
+  // loading anything. Set ONLY when the directory is absent — a directory that
+  // exists without a level.dat is a server that has not flushed one yet, not a
+  // problem to warn about.
+  bool active_missing = 3;
+}
+message ListServerWorldsRequest  { string id = 1; }
+message SetActiveWorldRequest    { string id = 1; string name = 2; }
+message DeleteServerWorldRequest { string id = 1; string name = 2; }
+
+// Audit log messages (Ф7)
+message AuditEntry {
+  string account_id = 1;
+  string user_id    = 2;
+  string action     = 3;
+  string detail     = 4;
+  string created_at = 5;
+  // "assistant" — the AI assistant did it for user_id (ADR-0099/0100); "user"
+  // — anything else: the panel, an API key, an app token, the Discord bot.
+  // Rows written before this field read "user".
+  string actor_kind = 6;
+}
+message ServerAuditList { repeated AuditEntry entries = 1; }
+message ListServerAuditRequest { string id = 1; int32 limit = 2; }
+
+// MySQL database messages (Ф4)
+message ServerDatabase {
+  string server_id = 1;
+  string db_name   = 2;
+  string db_user   = 3;
+  string db_password = 4;
+  string host      = 5;
+  int32  port      = 6;
+  bool   present   = 7;
+}
+message ServerDatabaseRequest { string id = 1; }
+
+// Scheduled-task messages (Ф3)
+message Schedule {
+  string id = 1;
+  string server_id = 2;
+  string kind = 3;
+  string cron_expr = 4;
+  string command = 5;
+  bool enabled = 6;
+  string next_run_at = 7;
+  string last_run_at = 8;
+  string last_status = 9;
+  string last_error = 10;
+  string created_at = 11;
+}
+message ScheduleList { repeated Schedule schedules = 1; }
+message ListServerSchedulesRequest  { string id = 1; }
+message CreateScheduleRequest       { string id = 1; string kind = 2; string cron_expr = 3; string command = 4; }
+message DeleteScheduleRequest       { string id = 1; string schedule_id = 2; }
+message SetScheduleEnabledRequest   { string id = 1; string schedule_id = 2; bool enabled = 3; }
+message RunScheduleNowRequest       { string id = 1; string schedule_id = 2; }
+
+message PortMapping {
+  int32 slot = 1;
+  string proto = 2;          // "tcp" | "udp"
+  int32 container_port = 3;  // port inside the container (e.g. 19132)
+  int32 host_port = 4;       // derived host port (display only)
+  string label = 5;
+}
+message AddServerPortRequest {
+  string id = 1;
+  string proto = 2;          // "tcp" | "udp"
+  int32 container_port = 3;
+  string label = 4;
+}
+message RemoveServerPortRequest { string id = 1; int32 slot = 2; }
+
+// ---- Custom domains (spec 2026-09-08-custom-domains-design.md) ----
+message ServerDomain {
+  string domain = 1;
+  string state = 2;            // "pending" | "verified" | "failed"
+  string last_error = 3;       // machine code; the panel maps it to words
+  string last_checked_at = 4;  // RFC3339; "" = never checked
+}
+// ServerDomainSetup is the exact DNS record the panel should tell the
+// customer to create, computed server-side from the SAME source Verify
+// checks (PrimaryHostname + the owning node's public IP) — the instruction
+// shown to the customer can never drift from what verification actually
+// accepts, because both come from one place.
+message ServerDomainSetup {
+  string cname_target = 1;  // this server's own <id>.<domain>
+  string a_record_ip = 2;   // its node's public IP; "" when unknown
+}
+message ServerDomainList {
+  repeated ServerDomain domains = 1;
+  ServerDomainSetup setup = 2;
+}
+message AddServerDomainRequest { string id = 1; string domain = 2; }
+message RemoveServerDomainRequest { string id = 1; string domain = 2; }
+message ListServerDomainsRequest { string id = 1; }
+
+// ---- Server Networks (ADR-0050: one always-on VELOCITY proxy + private,
+// sleeping backends). A network is a LINK between existing servers — it has
+// no fields of its own beyond the proxy it's anchored on and the shared
+// region (spec §2 "сеть в одном регионе"); there is no separate display name.
+//
+// A network spans one proxy PER NODE (spec 2026-08-15): proxy_server_ids is
+// the network's current membership list, one entry per node it has a proxy
+// on. proxy_server_id/region are the single-anchor leftovers of ADR-0050 and
+// are dropped in the contract release. (This release wires the per-node
+// membership itself; the client-facing cross-region hop — a transfer packet
+// to another proxy's public address — has no plugin/panel path yet.)
+message Network {
+  string id = 1;
+  string account_id = 2;
+  string proxy_server_id = 3 [deprecated = true];
+  string region = 4 [deprecated = true];
+  google.protobuf.Timestamp created_at = 5;
+  repeated string proxy_server_ids = 6;
+  // auth_mode is the network's Velocity forwarding-auth mode
+  // ("premium"|"offline", network-config-ownership task 6/migration 0067).
+  // Exposed here (task 7) so the panel can read the network's CURRENT mode at
+  // all — SetNetworkAuthMode's own response already carried it, but nothing
+  // let the panel INITIALIZE a toggle without first calling that RPC.
+  string auth_mode = 7;
+  // config_changed_at is when this network's desired config (auth_mode,
+  // per-node member composition, a member's port/name) last changed
+  // (migration 0068). Design spec §4.2a: "unapplied changes" for a given
+  // proxy = config_changed_at is later than THAT proxy's own
+  // Server.last_active_at — computed per-proxy by the panel (task 8), not
+  // here, since regions restart independently and one network-wide flag
+  // would misreport half of them.
+  google.protobuf.Timestamp config_changed_at = 8;
+}
+// CreateNetworkRequest carries only proxy_server_id: the account and region
+// are both derived from the proxy server the caller must already own (mirrors
+// DeleteServer's ownership pattern — the resource being acted on carries the
+// account, not a separately-asserted field). The proxy also becomes the
+// network's first per-node member, atomically with creation (2026-08-15 spec
+// correction) — see AttachProxy below for every later proxy.
+message CreateNetworkRequest { string proxy_server_id = 1; }
+// AttachProxyRequest adds an owned VELOCITY server to a network as the proxy
+// of its node. The server must be on a flat plan: a sleeping proxy makes its
+// whole region unreachable.
+message AttachProxyRequest {
+  string network_id = 1;
+  string server_id = 2;
+}
+message DeleteNetworkRequest { string id = 1; }
+message DeleteNetworkResponse {}
+message ListNetworksRequest {}
+message ListNetworksResponse { repeated Network networks = 1; }
+// ListAttachableProxiesRequest/Response (final review #1, 2026-08-16): the
+// caller's own VELOCITY servers eligible to join network_id as a NEW
+// per-node proxy — exactly the servers AttachProxy itself would accept.
+// Replaces the panel's own client-side candidate computation, which grouped
+// by node_label (a display string, not a key) and could offer a candidate
+// on a node this network already has a proxy on, or hide a legitimately
+// free one. Deliberately NOT a repeated Server: this never exposes node_id
+// or any topology beyond the same human-readable node_label already on
+// Server (owner-audit's topology redaction, audit.go, is unaffected — this
+// is a live read, not an audit projection).
+message ListAttachableProxiesRequest { string network_id = 1; }
+message AttachableProxy {
+  string id = 1;
+  string hostname = 2;
+  string node_label = 3;
+}
+message ListAttachableProxiesResponse { repeated AttachableProxy proxies = 1; }
+// AttachServerRequest.private: true = the backend's own public hostname
+// stops resolving, join only through the network's proxy (spec §5); false =
+// keep the public hostname reachable too. Enforced: both resolvers answer
+// not-found on the public hostname (identical to a missing server); the
+// backend is reachable only through its network port on its own node's
+// edge (loopback+docker0 bind, same-node only — see Server.network_port).
+message AttachServerRequest {
+  string network_id = 1;
+  string server_id = 2;
+  bool private = 3;
+}
+message DetachServerRequest { string network_id = 1; string server_id = 2; }
+
+// SetNetworkAuthModeRequest sets a network's Velocity forwarding-auth mode
+// (network-config-ownership Task 6, design spec §3.1): "premium" (default,
+// Mojang-authenticated) or "offline". A property of the NETWORK, not of any
+// one server — a half-premium network is exactly the state PaperMC's
+// must-match online-mode rule forbids, so one call moves every member
+// (proxies and backends, on every node) together. mode is validated
+// server-side; any value other than "premium"/"offline" is rejected with
+// InvalidArgument.
+message SetNetworkAuthModeRequest {
+  string network_id = 1;
+  string mode = 2;
+}
+
+// SetBedrockCrossplayRequest toggles the one-click Bedrock crossplay bundle
+// (the servers.bedrock_crossplay flag, which provision.BuildEnv turns into an
+// itzg PLUGINS install of Geyser+Floodgate, + the 19132/udp extra port) on a
+// flat-plan, plain Paper/Purpur server. account_id is asserted explicitly
+// (trusted-gateway) so a caller/account mismatch is rejected before the
+// server is even loaded.
+message SetBedrockCrossplayRequest { string server_id = 1; string account_id = 2; bool enabled = 3; }
+// SetExternalBackendRequest toggles the external-backend public port (2026-07-21
+// design). account_id is asserted explicitly (trusted-gateway) so a
+// caller/account mismatch is rejected before the server is even loaded, same
+// pattern as SetBedrockCrossplayRequest above.
+message SetExternalBackendRequest { string server_id = 1; string account_id = 2; bool enabled = 3; }
+message SetPublicStatusRequest { string id = 1; bool enabled = 2; bool show_address = 3; }
+message SetWakeOnJoinRequest { string id = 1; bool enabled = 2; }
+// ResizeServerRamRequest.expected_proration_micros (optional): the panel
+// sends back the proration it just showed the owner in a quote. If the
+// server-computed proration at apply time is HIGHER than this (the day's
+// first flat-day tick landed between quote and apply), the request is
+// refused before any write — "число на экране = число в чардже" (honesty
+// invariant). Omitted (API/CLI callers without a quote) accepts the
+// computed price unconditionally, same as before this field existed.
+message ResizeServerRamRequest {
+  string id = 1;
+  int32 ram_mb = 2;
+  optional int64 expected_proration_micros = 3;
+}
+message GetResizeQuoteRequest { string id = 1; int32 ram_mb = 2; }
+// ResizeQuote prices a prospective RAM resize for the owner UI. Every number
+// traces to config-backed code: hourly/daily from the billing rates, the
+// proration from ADR-0045. allowed=false carries the honest refusal text;
+// fits=false means the server's node cannot admit the new size right now.
+message ResizeQuote {
+  int32 ram_mb = 1;
+  double cpu_cores = 2;        // guaranteed cores at this tier (cpuTiers)
+  int64 hourly_micros = 3;     // metered price at this size, µ$ per active hour
+  int64 daily_micros = 4;      // flat price at this size, µ$ per day
+  int64 proration_micros = 5;  // flat upsize: charged now for the rest of today (µ$); 0 otherwise
+  bool fits = 6;
+  bool allowed = 7;
+  string reason = 8;
+  // ADR-0076: hourly/daily/proration above are AFTER the account's partner
+  // discount (what will be charged); these are the same numbers at list price
+  // and the bps applied, so the panel can caption the discount honestly.
+  int64 list_hourly_micros = 9;
+  int64 list_daily_micros = 10;
+  int64 list_proration_micros = 11;
+  int32 discount_bps = 12;
+}
+
+message GetPublicServerStatusRequest { string slug = 1; }
+message GetTickWaitReportRequest { string id = 1; }
+// One uploaded TickWait report. payload_json is the validated upload (schema 1:
+// summed counters per hour, per hour of day and in total, plus the environment);
+// the page derives every number it shows from those sums.
+message TickWaitReport {
+  string id = 1;
+  int64 created_at_unix = 2;
+  string plugin_version = 3;
+  string host_label = 4;       // as entered by the uploader; "" when not given
+  string plan_label = 5;       // as entered by the uploader; "" when not given
+  string server_software = 6;
+  string mc_version = 7;
+  string cpu_model = 8;
+  // Set by the API when the upload came from one of our nodes' addresses —
+  // never by the uploader. Customers' servers share those addresses, so it says
+  // where the upload came from, not who measured. "" for every other host.
+  string fleet_region = 9;
+  int64 window_start_unix = 10;
+  int64 window_end_unix = 11;
+  int32 minutes = 12;
+  string payload_json = 13;
+}
+// Reports an operator marked as our own measurements (featured_at), newest
+// first; payload_json is cut to schema/tool/env/window/fields/totals.
+message ListTickWaitFleetReportsRequest { int32 limit = 1; } // default 20, max 50
+message ListTickWaitFleetReportsResponse { repeated TickWaitReport reports = 1; }
+message GetPublicServerStatusResponse {
+  string display_label = 1;   // motd if set, else "" (page falls back to slug)
+  string state = 2;           // "running" | "sleeping"
+  bool live = 3;
+  double tps = 4;
+  double mspt = 5;
+  int32 players = 6;
+  repeated MetricSample series = 7; // existing MetricSample {tps,mspt,players,ts}
+  string version = 8;
+  string flavor = 9;          // server core/type
+  int64 uptime_seconds = 10;
+  string region = 11;
+  string node_label = 12;
+  string addr = 13;           // ONLY when public_show_address; else ""
+  double uptime_pct_24h = 14;    // best-effort; 0 when store data unavailable
+  double uptime_pct_7d  = 15;    // best-effort; 0 when store data unavailable
+  int32  peak_players_24h = 16;  // best-effort; 0 when no samples
+  int32  peak_players_7d  = 17;  // best-effort; 0 when no samples
+  // How tps was obtained; see ServerMetrics.tps_source. Never set unless live —
+  // this is the most public surface (the /s/<slug> status page and its badge),
+  // so a consumer reading tps without tps_source has no excuse: 0.0 with
+  // TPS_SOURCE_UNSPECIFIED is an absence, not a measurement.
+  TPSSource tps_source = 18;
+  // Mirror ServerMetrics.{target_tps,mspt_p95,tick_status} — same
+  // self-describing zero values, same "only ever set alongside live" rule.
+  double target_tps  = 19; // configured ceiling (`tick rate`); 0 = not reported
+  double mspt_p95     = 20; // tail; 0 = core printed none
+  string tick_status  = 21; // "running" | "lagging" | "" (core has no state word)
+  // true iff the server is not running and its owner left wake-on-join on, so
+  // a player joining starts it (the proxy may still refuse: capacity, wallet).
+  // The public page may say "starts when a player joins" only on this — state
+  // above collapses stopped/error/hibernated into "sleeping".
+  bool wakes_on_join = 22;
+}
+// SetServerPropertiesRequest is a patch: only what it names changes.
+message SetServerPropertiesRequest {
+  string id = 1;
+  // A key with a value sets it. A key with "" stops the platform setting it
+  // (server.properties keeps the last value written); level-name cannot be
+  // cleared. A key left out keeps its stored value. Values apply on the
+  // server's next start.
+  map<string, string> properties = 2;
+  // Per-server idle timeout in minutes, 0-1440; 0 = use the node's global
+  // default. Left out, the stored timeout is kept.
+  optional int32 idle_timeout_minutes = 3;
+}
+message ResetServerWorldRequest { string id = 1; }
+// Core/version change for a stopped server; applied by provision.EnsureCurrent on next start.
+message UpdateServerVersionRequest { string id = 1; string type = 2; string version = 3; }
+message ListServersRequest { string account_id = 1; }
+message ListServersResponse { repeated Server servers = 1; }
+message DeleteServerRequest { string id = 1; }
+message DeleteServerResponse {}
+message StartServerRequest { string id = 1; }
+message StopServerRequest { string id = 1; }
+message RestartServerRequest { string id = 1; }
+message MoveServerToNodeWithRoomRequest { string id = 1; }
+
+// ChangeServerRegionRequest moves a HIBERNATED server to another region
+// (ADR-0079). The caller names the REGION; the platform picks the machine
+// inside it, so this can never become a node picker — the same invariant
+// MoveServerToNodeWithRoom holds.
+message ChangeServerRegionRequest {
+  string id = 1;
+  string region = 2;
+}
+
+// RenameServerRequest renames a sleeping server (ADR-0083): its id, address,
+// panel URL and SFTP login become new_name; ports, worlds, backups, billing
+// and history stay. The old name is held for this server for 30 days.
+message RenameServerRequest {
+  string id = 1;
+  string new_name = 2;
+}
+message LookupServerNameRequest { string name = 1; }
+message LookupServerNameResponse {
+  bool available = 1;
+  // Why not, when !available: "invalid" | "reserved" | "taken" | "held".
+  string reason = 2;
+  // Set ONLY when name is a live hold of a server the caller can see — the
+  // panel sends an old bookmark there. Empty for everyone else, so nobody
+  // learns where somebody else's name went.
+  string redirect_id = 3;
+}
+// PreviousName is a former name still held for this server.
+message PreviousName {
+  string name = 1;
+  string expires_at = 2; // RFC3339
+}
+
+// ServerMoveRegion is one region's live verdict for ONE server: whether this
+// server could move there right now, and if not, the reason in the owner's own
+// words. Computed per request, never stored.
+message ServerMoveRegion {
+  string region = 1;
+  string label = 2;
+  bool eligible = 3;
+  string reason = 4; // "" when eligible
+}
+message ListServerMoveRegionsRequest { string id = 1; }
+message ListServerMoveRegionsResponse {
+  repeated ServerMoveRegion regions = 1;
+  // move_size_mb is the server's measured data-dir size — the one number the
+  // confirmation dialog may print, because it is measured (s.moveSizeMB,
+  // memoised for a minute). Deliberately answered HERE and not read off
+  // Server.move_size_mb: enrichMoveOffer fills that field only while the
+  // server is moving or is being offered a rescue move, so an ordinary
+  // hibernated server would report 0 — a measured-looking zero that is not a
+  // measurement. 0 here means "not measured" and the dialog then says nothing
+  // numeric.
+  int32 move_size_mb = 2;
+}
+
+// Capacity messages
+message GetCapacityRequest {}
+// GetServerCapacityRequest asks for the capacity of the node a SPECIFIC server
+// lives on. GetCapacity above is always the LOCAL node's snapshot, which is the
+// wrong number to gate a server that lives on any other node — see
+// GetServerCapacity's comment on the service for the incident this fixes.
+message GetServerCapacityRequest { string id = 1; }
+message CpuTier {
+  int64 ram_mb = 1;
+  double cpus = 2;
+}
+message CapacityResponse {
+  double cores_usable = 1;
+  double cores_used = 2;
+  int64 ram_usable_mb = 3;
+  int64 ram_used_mb = 4;
+  int32 active_servers = 5;
+  double cpus_per_server = 6;
+  int32 max_servers_per_account = 7; // per-account server cap (ADR-0020); <=0 = unlimited
+  int64 disk_free_mb = 8;            // free disk (MB) on dataRoot; 0 if probe failed
+  int64 disk_total_mb = 9;           // total disk (MB) on dataRoot; 0 if probe failed
+  repeated CpuTier cpu_tiers = 10;  // RAM→cpus table for per-tier create/start gating
+  // free_wake_attempts/free_wake_busy are the collision-rate counters
+  // (scale-up spec §3.4): cumulative since process start, node-local, reset
+  // on restart. free_wake_attempts counts every free-plan admission that
+  // reached the capacity gate; free_wake_busy counts only the subset refused
+  // because the free pool's cores were full (not RAM-path refusals).
+  // Authed reading (any servers:read key via GetCapacity / ListRegions);
+  // never surfaced on public status surfaces (FleetStatsResponse).
+  uint64 free_wake_attempts = 11;
+  uint64 free_wake_busy = 12;
+  // paid_wake_attempts/paid_wake_busy are the peak-pressure counters (spec
+  // §2.6): cumulative since process start, node-local, reset on restart.
+  // paid_wake_attempts counts every paid-plan admission that reached the
+  // capacity gate; paid_wake_busy counts refusals on EITHER path — cores OR
+  // RAM (for paid, both mean "node full"; contrast free_wake_busy above,
+  // which deliberately excludes RAM-path refusals). Same authed-only surface
+  // as the free pair — never on FleetStatsResponse.
+  uint64 paid_wake_attempts = 13;
+  uint64 paid_wake_busy = 14;
+}
+
+// Fleet stats messages (anonymous aggregates for the public status page)
+message GetFleetStatsRequest {}
+message FleetStatsResponse {
+  int32 active_servers = 1;
+  int32 live_samples = 2;
+  double avg_tps = 3;
+  double min_tps = 4;
+  double cores_usable = 5;
+  double cores_used = 6;
+  double cpus_per_server = 7;
+}
+
+// Billing messages
+message Wallet {
+  string account_id = 1;
+  int64 balance_micros = 2;
+}
+message GetWalletRequest { string account_id = 1; }
+// max_servers mirrors max_ram_mb (final review #3, 2026-08-16): the
+// per-account server-count override (accounts.max_servers, migration 0065)
+// had a reader (Billing.AccountMaxServers, capacity.go/service.go) but no
+// writer anywhere — ops could only raise it with a raw prod UPDATE, which
+// hard rule 6 forbids. AdminSetAccountMaxServers is a straight mirror of
+// AdminSetAccountMaxRam below: same admin-only gate, same response shape.
+message AccountLimits {
+  int32 max_ram_mb = 1;
+  int32 max_servers = 2;
+  // Partner discount (ADR-0076) as it applies RIGHT NOW: basis points off
+  // every price-formula charge (5000 = 50 %). 0 = none — including a stored
+  // discount whose expiry has passed. discount_until / discount_note are set
+  // only when discount_bps > 0.
+  int32 discount_bps = 3;
+  google.protobuf.Timestamp discount_until = 4;
+  string discount_note = 5;
+}
+message GetAccountLimitsRequest { string account_id = 1; }
+message AdminSetAccountMaxRamRequest {
+  string account_id = 1;
+  int32 max_ram_mb = 2; // 2048..57344 (a whole node), multiple of 2048
+}
+// AdminSetAccountMaxServersRequest.max_servers: >= 0; 0 clears the override
+// (falls back to the config default) — the same "0 = default" shape as the
+// disk-quota override (AdminSetServerDiskQuotaRequest.quota_mb) rather than
+// max_ram_mb's fixed 2048..32768 tiers, because there is no hardware-driven
+// tier ladder for a server count the way there is for RAM.
+message AdminSetAccountMaxServersRequest {
+  string account_id = 1;
+  int32 max_servers = 2;
+}
+// AdminSetAccountDiscountRequest (ADR-0076): discount_bps 0..maxDiscountBps
+// (config, default 5000); 0 clears the discount and its expiry/note.
+// discount_until is REQUIRED when discount_bps > 0 and must be in the future —
+// there are no open-ended discounts (policy: 3 months, renewed at check-in).
+// note is free text (CR/LF stripped); the server prefixes it with the acting
+// admin's email and the date so the panel can show who set it and when.
+message AdminSetAccountDiscountRequest {
+  string account_id = 1;
+  int32 discount_bps = 2;
+  google.protobuf.Timestamp discount_until = 3;
+  string note = 4;
+}
+message TopUpRequest {
+  string account_id = 1;
+  int64 amount_micros = 2;
+}
+message LedgerEntry {
+  int64 id = 1;
+  string account_id = 2;
+  google.protobuf.Timestamp ts = 3;
+  int64 amount_micros = 4;
+  string kind = 5;
+  string server_id = 6;
+  string note = 7;
+  optional int64 list_amount_micros = 8; // ADR-0076: same sign as amount_micros; absent on pre-0073 rows and non-price kinds
+}
+message ListLedgerRequest {
+  string account_id = 1;
+  int32 limit = 2;
+}
+message ListLedgerResponse { repeated LedgerEntry entries = 1; }
+message RedeemPromoRequest { string account_id = 1; string code = 2; }
+message RedeemPromoResponse { int64 credited_micros = 1; }
+
+// CreateCheckoutLink (ADR-0034): funds the CALLER's own wallet via Paddle hosted-checkout.
+message CreateCheckoutLinkRequest {
+  string account_id = 1; // used in URL path only; RPC enforces caller must match
+  int32  amount_usd = 2;
+}
+message CreateCheckoutLinkResponse {
+  string checkout_url = 1;
+  string transaction_id = 2; // Paddle txn id — the panel opens the overlay with it
+}
+
+// ---- Admin (panel-gated by role; same trusted-gateway x-api-key) ----
+message AdminGetStatsRequest { int32 days = 1; } // window for "new"/money sums; 0 -> 30
+message AdminStatsResponse {
+  int64 users_total = 1;
+  int64 users_new = 2;                  // registered within window
+  int64 servers_total = 3;
+  map<string, int64> servers_by_state = 4;
+  int64 topup_micros = 5;               // net real Paddle money (excl. promo/admin credits) within window (µ$)
+  int64 charge_micros = 6;              // -sum of ledger kind=accrual within window, returned positive (µ$)
+  int32 days = 7;                       // effective window
+}
+// AdminAnalytics (slice 4): time-series + roster analytics for the admin
+// growth dashboard. days = 0 -> 30, clamped to [7, 365].
+message AdminAnalyticsRequest { int32 days = 1; }
+// DayPoint is one calendar day's bucket (UTC), used for both money series
+// (micros set, count 0) and count series (count set, micros 0).
+message DayPoint { string day = 1; int64 micros = 2; int64 count = 3; } // day = "YYYY-MM-DD" (UTC)
+message PayingAccount { string account_id = 1; string email = 2; int64 topup_micros = 3; int64 spend_micros = 4; }
+message SourceCount { string source = 1; int64 count = 2; }
+message AdminAnalyticsResponse {
+  repeated DayPoint revenue_by_day = 1;   // paddle topups net of refunds — REAL money only
+  repeated DayPoint charges_by_day = 2;   // accrual+flat, positive
+  repeated DayPoint signups_by_day = 3;
+  repeated SourceCount signup_sources = 4;
+  repeated PayingAccount paying = 5;      // >= $5 paddle + real usage, in-window
+  repeated PayingAccount top_spenders = 6;
+  int64 free_active = 7;
+  int64 free_waitlist = 8;
+  int64 free_used_now_paying = 9;         // PROXY: free_awake_usage ∩ paddle topups
+  int32 days = 10;
+}
+
+// ---- Admin analytics v2 (overview / activity / cohorts) ----
+// Every v2 request takes an explicit UTC date range: from/to are inclusive
+// calendar days "YYYY-MM-DD" (UTC). Empty from/to → the last 30 UTC days
+// ending today; the range is capped at 731 days. The resolved range is echoed
+// back so the panel draws exactly what the server summed.
+//
+// Ledger categories (one classification, shared by the overview and the
+// activity feed): payment (Paddle top-up, real money) · refund (negative real
+// money) · charge_flat · charge_metered (stored negative) · credit_signup ·
+// credit_admin (admin grant >= 0) · credit_clawback (admin_adjust < 0) ·
+// credit_promo · credit_referral · credit_contribution · other (any ledger
+// kind not listed above).
+// Count metrics: signup · server_create · server_delete · server_reap (removed
+// by the free/idle reaper) (server_audit) · wake · start_error · wake_timeout
+// (server_events; pruned after 90 days).
+message AdminAnalyticsOverviewRequest {
+  string from = 1;
+  string to = 2;
+  string bucket = 3; // "day" | "week" | "" (auto: day for <= 92 days, else week)
+}
+message AnalyticsAmount { string category = 1; int64 micros = 2; int64 count = 3; }
+message AnalyticsCount { string metric = 1; int64 count = 2; }
+message AnalyticsTotals {
+  repeated AnalyticsAmount ledger = 1; // micros = raw ledger sum (charges/clawbacks/refunds negative)
+  repeated AnalyticsCount counts = 2;
+  int64 payers = 3;          // distinct accounts with a Paddle top-up in range
+  int64 first_payers = 4;    // accounts whose FIRST-ever Paddle top-up is in range
+  int64 billed_accounts = 5; // distinct accounts with flat/metered charges in range
+  int64 billed_servers = 6;  // distinct servers with flat/metered charges in range
+}
+// One bucket of one series. bucket = "YYYY-MM-DD" (UTC; for week buckets the
+// Monday that starts the ISO week). Ledger series: value = raw micros sum,
+// count = ledger rows. Count series: value = count = event count.
+message AnalyticsSeriesPoint { string bucket = 1; string metric = 2; int64 value = 3; int64 count = 4; }
+message AnalyticsRosterRow {
+  string account_id = 1;
+  string email = 2;
+  google.protobuf.Timestamp created_at = 3;
+  int64 paid_micros = 4;   // Paddle net of refunds, in range
+  int64 credit_micros = 5; // all non-money credits net of admin clawbacks, in range
+  int64 spend_micros = 6;  // flat + metered charges, in range, positive
+  google.protobuf.Timestamp first_paid_at = 7; // first-ever Paddle top-up; unset = never paid
+}
+// The earliest row each source holds — data before these dates was never
+// recorded (or was pruned), so a range that starts earlier undercounts.
+message AnalyticsCoverage {
+  google.protobuf.Timestamp ledger_since = 1;
+  google.protobuf.Timestamp accounts_since = 2;
+  google.protobuf.Timestamp server_create_since = 3;
+  google.protobuf.Timestamp server_events_since = 4;
+}
+message AdminAnalyticsOverviewResponse {
+  string from = 1;
+  string to = 2;
+  string bucket = 3;
+  string prev_from = 4; // the equal-length range right before [from, to]
+  string prev_to = 5;
+  AnalyticsTotals current = 6;
+  AnalyticsTotals previous = 7;
+  repeated AnalyticsSeriesPoint ledger_series = 8;
+  repeated AnalyticsSeriesPoint count_series = 9;
+  repeated AnalyticsRosterRow top_paid = 10;  // by paid_micros desc, paid != 0
+  repeated AnalyticsRosterRow top_spend = 11; // by spend_micros desc, spend > 0
+  AnalyticsCoverage coverage = 12;
+}
+
+// Activity feed: one chronological stream (newest first) of ledger rows
+// (type = ledger category), signups ("signup"), server lifecycle
+// (server_create, server_delete, server_reap, server_resize, server_migrate,
+// server_auto_migrate, server_owner_move — server_audit) and runtime events
+// (wake, start_error, wake_timeout, quota_stop = disk-quota stop —
+// server_events, pruned after 90 days).
+message AdminAnalyticsActivityRequest {
+  string from = 1;
+  string to = 2;
+  repeated string types = 3; // empty = every type
+  string query = 4;          // account id, server id, or an email substring
+  int32 limit = 5;           // 0 → 100, capped at 500
+  int32 offset = 6;
+}
+message AnalyticsActivityEvent {
+  google.protobuf.Timestamp ts = 1;
+  string type = 2;
+  string account_id = 3;
+  string email = 4;
+  string server_id = 5;
+  string hostname = 6;     // empty when the server no longer exists
+  int64 amount_micros = 7; // raw ledger amount; 0 for non-ledger events
+  string detail = 8;
+  string ref = 9;          // stable row id (source prefix + id)
+}
+message AdminAnalyticsActivityResponse {
+  string from = 1;
+  string to = 2;
+  repeated AnalyticsActivityEvent events = 3;
+  repeated AnalyticsCount type_counts = 4; // per type in range, query applied, types filter NOT applied
+  bool has_more = 5;
+  int32 limit = 6;
+  int32 offset = 7;
+}
+
+// Signup cohorts: accounts created in range, grouped by signup week (UTC
+// Monday), by self-reported referral source (lower-cased, trimmed) and by
+// first-touch utm_source. Conversion flags are "ever, up to now".
+message AdminAnalyticsCohortsRequest { string from = 1; string to = 2; }
+message AnalyticsCohortRow {
+  string key = 1;
+  int64 signups = 2;
+  int64 created_server = 3; // created at least one server
+  int64 billed_usage = 4;   // had at least one flat/metered charge
+  int64 paid = 5;           // made at least one Paddle top-up
+  int64 paid_micros = 6;    // Paddle net of refunds, all time
+  optional double median_days_to_pay = 7; // signup → first Paddle top-up, payers only
+}
+message AdminAnalyticsCohortsResponse {
+  string from = 1;
+  string to = 2;
+  repeated AnalyticsCohortRow by_week = 3;
+  repeated AnalyticsCohortRow by_source = 4;
+  repeated AnalyticsCohortRow by_utm = 5;
+}
+message AdminListAccountsRequest {}
+message AdminAccount {
+  string account_id = 1;
+  string email = 2;                     // empty for the legacy 'default' account
+  int64 balance_micros = 3;
+  int64 servers_count = 4;
+  google.protobuf.Timestamp created_at = 5;
+  bool email_verified = 6;
+  bool frozen = 7;
+  string frozen_reason = 8;
+}
+message AdminListAccountsResponse { repeated AdminAccount accounts = 1; }
+message AdminListServersRequest {}
+// How a TPS number was obtained. UNSPECIFIED is load-bearing: an agent node on
+// an older build sends proto3 zeros, and the receiver must be able to tell that
+// apart from a measured zero. Mirrors cluster.v1.TPSSource — kept as a separate
+// type (this proto has no dependency on cluster.v1) rather than imported.
+enum TPSSource {
+  TPS_SOURCE_UNSPECIFIED = 0;
+  TPS_SOURCE_CORE        = 1;
+  TPS_SOURCE_MEASURED    = 2;
+}
+
+message AdminServer {
+  Server server = 1;
+  string owner_email = 2;
+  // Latest live tick sample (mirrors GetServerMetrics). live == false → tps/mspt/
+  // players are 0 and stats_ts is unset; a sleeping/stale server never reports fake TPS.
+  double tps = 3;
+  double mspt = 4;
+  int32 players = 5;
+  bool live = 6;
+  google.protobuf.Timestamp stats_ts = 7;
+  reserved 8;
+  reserved "tps_derived";
+  // How tps was obtained; see ServerMetrics.tps_source.
+  TPSSource tps_source = 9;
+  // Mirror ServerMetrics.{target_tps,mspt_p95,tick_status} below — same
+  // self-describing zero values, no separate presence flag needed.
+  double target_tps = 10;  // configured ceiling (`tick rate`); 0 = not reported
+  double mspt_p95    = 11; // tail; 0 = core printed none
+  string tick_status = 12; // "running" | "lagging" | "" (core has no state word)
+}
+message AdminListServersResponse { repeated AdminServer servers = 1; }
+message AdminGetServerRequest { string id = 1; }
+message AdminServerTimelineRequest {
+  string id = 1;
+  int32 limit = 2; // 0 -> 100
+}
+// One merged forensic timeline row: system events (server_events) and user
+// actions (server_audit) in a single reverse-chronological feed.
+message TimelineEntry {
+  google.protobuf.Timestamp ts = 1;
+  string source = 2; // "system" | "user"
+  string kind = 3;   // event kind (state.running, wake.join, ...) or audit action (power.stop, ...)
+  string detail = 4;
+  string actor = 5;  // audit user id; "" for system events
+}
+message AdminServerTimelineResponse { repeated TimelineEntry entries = 1; }
+message AdminServerMetricsRequest { string id = 1; }
+message AdminGetServerLogsRequest { string id = 1; string cursor = 2; int32 tail = 3; }
+message AdminAdjustWalletRequest {
+  string account_id = 1;
+  int64 amount_micros = 2;              // signed: >0 credit, <0 debit
+  string reason = 3;                    // required, goes to ledger note
+  string admin_email = 4;               // audit: panel fills from session
+}
+message AdminSetServerDiskQuotaRequest {
+  string server_id = 1;
+  int64 quota_mb = 2; // >=0; 0 resets to the per-tier/global default
+}
+message AdminCreatePromoRequest {
+  string code = 1;
+  int64 amount_micros = 2;
+  string source = 3;
+  int32 max_uses = 4;
+  int64 expires_at_unix = 5; // 0 = no expiry
+}
+message AdminPromo {
+  string code = 1;
+  int64 amount_micros = 2;
+  string source = 3;
+  int32 max_uses = 4;
+  int64 used = 5;
+  int64 expires_at_unix = 6; // 0 = no expiry
+  int64 created_at_unix = 7;
+  bool disabled = 8; // true once disabled: no longer redeemable, kept for audit
+}
+message AdminCreatePromoResponse { AdminPromo promo = 1; }
+message AdminListPromosRequest {}
+message AdminListPromosResponse { repeated AdminPromo promos = 1; }
+// Disable stops future redemptions but keeps the code + its redemption history.
+message AdminDisablePromoRequest { string code = 1; }
+message AdminDisablePromoResponse { AdminPromo promo = 1; }
+// Delete hard-removes a code that has never been redeemed (used codes are kept).
+message AdminDeletePromoRequest { string code = 1; }
+message AdminDeletePromoResponse {}
+
+// Admin ops (slice 3): server power/resize/plan/version overrides + account freeze.
+message AdminResizeServerRamRequest { string server_id = 1; int32 ram_mb = 2; }
+message AdminServerPowerRequest {
+  string server_id = 1;
+  string action = 2; // "start" | "stop" | "restart"
+}
+message AdminSetServerPlanRequest { string server_id = 1; string plan = 2; }
+message AdminSetServerVersionRequest { string server_id = 1; string type = 2; string version = 3; }
+message AdminSetAccountFrozenRequest {
+  string account_id = 1;
+  bool frozen = 2;
+  string reason = 3; // required when freezing; sanitized into the audit note
+}
+message AdminSetAccountFrozenResponse { bool frozen = 1; int32 servers_stopped = 2; }
+
+// MigrateServer relocates a hibernated server onto a different node, in this
+// region or another (node-rebalance primitive, task 7; the same-region
+// restriction was removed by ADR-0079). server_id must currently be
+// hibernated; target_node must be an active node other than the server's
+// current one, and it must be able to build this server's spec — the
+// pre-flight that replaced the region check, since Provision runs after the
+// node flip and a refusal there would be too late. The owner-facing
+// equivalent is ChangeServerRegion, which names a region and lets the
+// platform pick the machine.
+message MigrateServerRequest {
+  string server_id = 1;
+  string target_node = 2;
+}
+
+message AdminProvisionNodeRequest {
+  string region = 1;
+  int32 ram_mb = 2;      // demand hint for provider/size selection
+  bool modded = 3;       // heavy demand → bare-metal escalation
+}
+message AdminProvisionNodeResponse {
+  string message = 1;
+}
+
+message AdminListNodesRequest {}
+message AdminNode {
+  string id = 1;
+  string region = 2;
+  string state = 3;
+  string role = 4;
+  string provider = 5;
+  int64 cost_per_hour_micros = 6;
+  int64 provisioned_at_unix = 7;
+  string public_ip = 8;
+  int32 servers_total = 9;
+  int32 running_servers = 10;
+}
+message AdminListNodesResponse { repeated AdminNode nodes = 1; }
+
+message AdminFleetSpendRequest {}
+message AdminFleetSpendResponse {
+  bool enabled = 1;                       // false when fleet is disabled (no Manager)
+  int64 run_rate_micros_per_hour = 2;     // Σ active burst nodes' hourly cost
+  int64 projected_month_micros = 3;       // run_rate × 730
+  int64 budget_cap_micros_month = 4;      // configured cap (0 = uncapped)
+  int32 active_burst_nodes = 5;
+  int32 total_nodes = 6;
+}
+
+// Metrics messages
+message MetricSample {
+  double tps = 1;
+  double mspt = 2;
+  int32 players = 3;
+  google.protobuf.Timestamp ts = 4;
+  double cpu_percent = 5;   // -1 = unknown
+  double mem_used_mb = 6;
+  double mem_limit_mb = 7;  // 0 = no container reading
+  double heap_used_mb = 8;
+  double heap_max_mb = 9;   // 0 = no heap reading → panel hides the RAM tile
+  // How tps was obtained; see ServerMetrics.tps_source. Never set unless the
+  // sample carries a live tick reading.
+  TPSSource tps_source = 10;
+  // Mirror ServerMetrics.{target_tps,mspt_p95,tick_status} below — same
+  // self-describing zero values, no separate presence flag needed. Carried
+  // per-point so a history chart can show the tail/state at any sample, not
+  // just the latest one.
+  double target_tps = 11;  // configured ceiling (`tick rate`); 0 = not reported
+  double mspt_p95    = 12; // tail; 0 = core printed none
+  string tick_status = 13; // "running" | "lagging" | "" (core has no state word)
+}
+message ServerMetrics {
+  double tps = 1;
+  double mspt = 2;
+  int32 players = 3;
+  bool live = 4;            // RCON tick stats fresh
+  repeated MetricSample series = 5;
+  double cpu_percent = 6;   // -1 = unknown
+  double mem_used_mb = 7;
+  double mem_limit_mb = 8;  // 0 = no container reading → hide resource tiles
+  double heap_used_mb = 9;
+  double heap_max_mb = 10;  // 0 = no heap reading → panel hides the RAM tile
+  reserved 11;
+  reserved "tps_derived";
+  // tps_source: how tps was obtained. TPS_SOURCE_UNSPECIFIED (the proto3 zero)
+  // means no TPS reading exists yet even though `live` may be true (live gates
+  // tick data — players/mspt — not specifically a TPS reading; see
+  // internal/api/metrics.go). A consumer MUST read tps alongside tps_source:
+  // 0.0 with UNSPECIFIED is an absence, not a measurement. Never CORE/MEASURED
+  // unless `live`.
+  TPSSource tps_source = 12;
+  // Mirror serverstats.Sample.{TargetTPS,MSPTp95,TickStatus} (ADR-0057,
+  // honest-tick-metrics Task 3): self-describing zero values (a real target
+  // rate/tail is never exactly 0, a real status word is never ""), so unlike
+  // tps_source above they need no separate presence flag. Only ever set
+  // alongside `live` (both land together in scrapeRCON); every core except
+  // the `tick` flavor leaves target_tps/mspt_p95/tick_status at their zero
+  // value even while live, because it has no such output to report.
+  double target_tps  = 13; // configured ceiling (`tick rate`); 0 = not reported
+  double mspt_p95     = 14; // tail; 0 = core printed none
+  string tick_status  = 15; // "running" | "lagging" | "" (core has no state word)
+  // headline_tps/headline_window_seconds (honest-tick-metrics Task 7) are the
+  // panel's 60s headline tile: the world tick counter's delta across the
+  // trailing 60s, not the single latest poll's ratio (serverstats.HeadlineTPS).
+  // headline_window_seconds is how much MEASURED TICKING the number rests on,
+  // which can be less than 60 right after a start/wake and — on the counter
+  // path — is a SUM of the steps the world provably ticked through
+  // (serverstats.activeTicking), not necessarily a contiguous stretch ending
+  // now. The tile labels itself with it ("across 45s of ticking"): printing a
+  // hardcoded 60 over less data would make a lagging, just-restarted server
+  // look briefly fine, and printing "last 45s" would claim a continuity and a
+  // recency this number does not carry (a pause in the middle of the window,
+  // or a world that stopped ticking half a minute ago, both produce it). The
+  // exception is headline_tps == 0 over a nonzero window, which only
+  // counterRate's honestZeroDelta branch emits (no tick at all, players
+  // confirmed online): that span IS contiguous and ending now, and the tile
+  // says "no ticks in the last 45s" for it.
+  // headline_window_seconds == 0 is the self-describing "no
+  // headline yet" case (fewer than two readings in the window; see
+  // HeadlineTPS's ok=false) — a real window is never exactly zero seconds, so
+  // this needs no separate presence flag, same convention as target_tps/
+  // mspt_p95 above.
+  double headline_tps            = 16;
+  int32  headline_window_seconds = 17;
+}
+message GetServerMetricsRequest { string id = 1; }
+
+message GetServerTickHistoryRequest {
+  string id = 1;
+  int32  hours = 2; // clamped to [1, 720] server-side; 0 (unset) → 24
+}
+message TickMinute {
+  google.protobuf.Timestamp minute = 1;
+  double tps = 2;
+  double mspt_mean = 3;
+  // Absent tail is absent, not zero: a fabricated 0.0 would read as a
+  // perfectly smooth minute instead of "we don't know."
+  //
+  // The cores that print no percentile are Forge, NeoForge and Pumpkin at any
+  // version, plus Paper and Purpur below Minecraft 1.20.3 — their own
+  // tps-equivalent command carries no percentile line. Vanilla and Fabric
+  // below 1.20.3 are NOT in that set: they report no tick stats whatsoever, so
+  // they produce no row here at all rather than a row with an absent tail.
+  optional double mspt_p95 = 4;
+  int32  players = 5;
+  bool   lagging = 6;
+  int32  samples = 7; // how many polls fed this bucket — a weaker or stronger claim
+}
+message GetServerTickHistoryResponse {
+  repeated TickMinute minutes = 1;
+  int32 hours = 2; // the window ACTUALLY applied (post-clamp), not the raw request value
+}
+
+// Diagnostic is one lag diagnosis of one server at one moment: what the
+// platform was doing (CPU throttling, JVM GC and heap) and what the world
+// was ticking, measured on the node that actually runs the server.
+//
+// Every measured field below is optional. Absent means: no measurement, and
+// platform_absent/content_absent says why. Never encode "we did not
+// measure" as a zero — the two are opposite claims about our own innocence,
+// the same distinction TickMinute.mspt_p95 above draws for its own absent
+// tail: an unmeasured throttling reading and a measured-and-genuinely-zero
+// one look identical on a dashboard that does not carry this distinction,
+// and only the second one actually clears the platform of blame.
+message Diagnostic {
+  string id = 1;
+  google.protobuf.Timestamp created_at = 2;
+  string kind = 3;   // "auto" | "manual"
+  string depth = 4;  // "counters" | "profile" (this slice only ever writes "counters")
+
+  string node_id = 5;    // where this was physically measured
+  string core_type = 6;  // core AS IT WAS at snapshot time
+  string mc_version = 7; // version AS IT WAS at snapshot time
+
+  // platform_absent == "" means the platform block (CPU throttling, JVM
+  // GC/heap) was measured; otherwise it names why the probe could not reach
+  // it, and every optional field below MUST be unset.
+  string platform_absent = 10;
+  optional double throttled_pct = 11;
+  optional double gc_wall_pct = 12;
+  optional uint64 heap_used_bytes = 13;
+  optional uint64 heap_max_bytes = 14;
+  // window_seconds is how long throttled_pct/gc_wall_pct above were actually
+  // measured over — the probe's own elapsed time between its two counter
+  // readings, not a nominal setting. Unset has the same meaning as this
+  // field's optional siblings above: absence is not a zero-second window — a
+  // real window is never exactly zero — it means no platform block was
+  // measured at all, and this field is always unset whenever
+  // platform_absent != "". Do not fall back to a hardcoded window when this
+  // is unset; the honest move is to not show a window at all.
+  optional double window_seconds = 15;
+
+  // content_absent == "" means the content census (Paper/Purpur only) ran at
+  // all; it does not by itself guarantee every field below is populated —
+  // ticking_entities and top_entities travel together as their own pair
+  // (see the next comment), independently of mob_caps.
+  string content_absent = 20;
+  // ticking_entities is meaningful ONLY together with a non-empty
+  // top_entities. The two travel as one pair with no separate "was this
+  // measured" bit between them: both are unset/empty together whenever the
+  // entity census did not answer, so an empty top_entities means this count
+  // was not measured either — never that the world has nothing ticking.
+  optional int32 ticking_entities = 21;
+  repeated MobCap mob_caps = 23;
+  repeated EntityCount top_entities = 24;
+
+  // Tag 22 was loaded_chunks, removed before this message was ever
+  // published: no RCON command we run sources a chunk count, so the field
+  // had no measured value to carry and would have been a zero pretending to
+  // be a reading. A field on a PUBLIC wire is a stronger promise than an
+  // internal one — clients come to depend on it existing — so it is re-added
+  // only alongside a real measured source, never "kept for later". Same
+  // reasoning as cluster.v1.DiagnosticSnapshot's own reserved 22. The
+  // nullable store column keeps existing: a NULL with no writer is honest by
+  // construction, unlike a promised wire field.
+  //
+  // Placed at the END of the message on purpose. protoc-gen-openapiv2 has no
+  // slot for a comment on a `reserved` statement, so a comment written above
+  // or beside one reattaches to whatever field comes NEXT — which is how
+  // this note spent its first release as the entire public description of
+  // `mobCaps` on docs.truetick.gg, internal task numbers and all. With
+  // nothing following it, there is nothing for it to reattach to.
+  reserved 22;
+}
+
+message MobCap { string category = 1; int32 current = 2; int32 cap = 3; }
+message EntityCount { string type = 1; int32 count = 2; }
+
+message ListServerDiagnosticsRequest { string id = 1; }
+message ListServerDiagnosticsResponse {
+  repeated Diagnostic diagnostics = 1; // newest first
+}
+
+message RunServerDiagnosticRequest { string id = 1; }
+
+message GetServerBuildRequest { string id = 1; }
+
+// GetServerBuildResponse reports the server jar. installed_build is read from
+// the owning node's disk. latest_build is "" when the vendor did not answer — in
+// that case update_available is false and the UI must not claim freshness in
+// either direction.
+message GetServerBuildResponse {
+  string installed_build = 1;
+  string latest_build = 2;
+  bool   update_available = 3;
+}
+
+// Auth messages
+// utm_*: first-touch campaign tags the panel carried from the landing URL
+// (sessionStorage, see web/components/UtmCapture.tsx). Best-effort attribution
+// only — an invalid value is dropped, never an error.
+message SignupRequest { string email = 1; string password = 2; string referral_source = 3; string referral_code = 4; string utm_source = 5; string utm_medium = 6; string utm_campaign = 7; }
+message LoginRequest  { string email = 1; string password = 2; }
+message AuthResponse  { string account_id = 1; string email = 2; string role = 3; bool email_verified = 4; string user_id = 5; }
+
+// Referral info (activation): the account's own inbound-share code + aggregate
+// stats. Account-scoped like ListServers — account_id is a query param, not a
+// path segment (GET /v1/referral?account_id=...).
+message GetReferralInfoRequest { string account_id = 1; }
+message GetReferralInfoResponse { string code = 1; int32 invited_count = 2; int64 earned_micros = 3; }
+
+// Contribution rewards: a user submits a link, a human reviews it, approve
+// credits the wallet. Reviews (Trustpilot) are deliberately NOT a kind.
+message Contribution {
+  string id = 1;
+  string kind = 2;             // post | video | modpack
+  string url = 3;
+  string note = 4;
+  string status = 5;           // pending | approved | rejected
+  int64 reward_micros = 6;
+  string reject_reason = 7;
+  int64 created_at_unix = 8;
+  int64 reviewed_at_unix = 9;
+  string account_id = 10;      // populated on the admin listing only
+}
+message SubmitContributionRequest {
+  string account_id = 1;
+  string kind = 2;
+  string url = 3;
+  string note = 4;
+  bool disclosure_confirmed = 5;
+}
+message ListContributionsRequest { string account_id = 1; }
+message ListContributionsResponse { repeated Contribution contributions = 1; }
+message GetEarnStatusRequest { string account_id = 1; }
+message GetEarnStatusResponse {
+  int64 post_micros = 1;
+  int64 video_micros = 2;
+  int64 modpack_micros = 3;
+  int64 account_cap_micros = 4;
+  int64 account_used_micros = 5;
+  bool program_paused = 6;
+  // 7 was daily_submissions_left; the limit is per UTC month now.
+  reserved 7;
+  reserved "daily_submissions_left";
+  // -1 = no monthly limit configured. Counts every submission this UTC
+  // month, rejected ones included.
+  int32 monthly_submissions_left = 8;
+}
+message AdminListContributionsRequest { int32 limit = 1; }
+message AdminListContributionsResponse {
+  repeated Contribution contributions = 1;
+  int64 program_cap_micros = 2;
+  int64 program_used_micros = 3;
+  // Every submission belonging to the accounts that appear in `contributions`,
+  // newest first, each carrying its account_id so the panel can group them.
+  // The duplicate index is defeated by any unrecognized query parameter
+  // (?v=abc&foo=1 is a different url_norm for the same video), so the human
+  // reviewer is the named compensating control — and a reviewer shown a bare
+  // account id is shown nothing. Queued rows appear here too; the panel drops
+  // the row it is rendering.
+  repeated Contribution account_history = 4;
+}
+message AdminReviewContributionRequest {
+  string id = 1;
+  bool approve = 2;
+  int64 reward_micros = 3;  // <= the amount the row reserved at accept time; 0 = use that reserved amount
+  string reason = 4;        // required when approve = false
+  string admin_email = 5;   // shape only; the audited identity comes from the authenticated caller
+}
+
+// Auto top-up (rail 1: email-link). Owner-only settings; the panel prefills
+// defaults ($1/$5/$20) when no row exists yet.
+message AutoTopUpSettings {
+  bool enabled = 1;
+  int64 threshold_micros = 2;
+  int64 amount_micros = 3;      // must be one of the panel's Paddle packages
+  int64 monthly_cap_micros = 4; // >= amount_micros
+}
+message GetAutoTopUpSettingsRequest { string account_id = 1; }
+message SetAutoTopUpSettingsRequest {
+  string account_id = 1;
+  AutoTopUpSettings settings = 2;
+}
+message AutoTopUpSettingsResponse { AutoTopUpSettings settings = 1; }
+
+// Spend forecast for the wallet page: real 7-day metered burn from the ledger.
+// active_days gates the honest empty-state (panel shows the tile only at >= 3).
+message GetSpendForecastRequest { string account_id = 1; }
+message GetSpendForecastResponse {
+  int64 weekly_burn_micros = 1; // sum of accruals over the last 7 days, µ$
+  int32 active_days = 2;        // distinct UTC days with accruals in that window
+}
+
+// Free-tier usage for the wallet/plan page: the account's accumulated
+// awake-seconds against the current UTC calendar-month grant (free-tier spec,
+// Task 9). grant_seconds mirrors cfg.FreeGrantHours*3600 (the operator-configured
+// monthly grant); used_seconds is the free_awake_usage counter for the current
+// month (Task 5). Meaningful regardless of the caller's current plan.
+message GetFreeUsageRequest { string account_id = 1; }
+message GetFreeUsageResponse {
+  int64 grant_seconds = 1;
+  int64 used_seconds = 2;
+}
+
+// Monthly spend cap (spend-cap spec, Task 6): an owner-set ceiling on
+// METERED spend for the current UTC calendar month (0 = disabled; flat
+// servers are unaffected — they have a fixed monthly price, never metered).
+// SpendCapResponse mirrors GetFreeUsageResponse's config+counter shape:
+// cap_micros is the configured ceiling, month_spend_micros is the live
+// month-to-date metered spend (internal/store MonthSpend), so the panel can
+// render "$X of $Y spent this month" from one round trip. Both RPCs are
+// owner-only (mirrors GetAutoTopUpSettings/SetAutoTopUpSettings) — the panel
+// is owner-gated anyway, so there is no separate member-read use case yet.
+message GetSpendCapRequest { string account_id = 1; }
+message SpendCapResponse {
+  int64 cap_micros = 1;
+  int64 month_spend_micros = 2;
+}
+message SetSpendCapRequest {
+  string account_id = 1;
+  int64 cap_micros = 2;
+}
+
+// Free waitlist (free-tier public funnel spec, Task B3): owner-scoped RPCs a
+// signed-in account uses to join/check/leave the honest-scarcity waitlist for
+// a region whose free pool is full. Mirrors GetSpendCap/SetSpendCap's
+// owner-only shape (panel is owner-gated anyway, no separate member-read use
+// case yet). Backed by internal/store/freewaitlist.go (Task B1): InsertWaitlist
+// is idempotent (ON CONFLICT DO NOTHING on the UNIQUE account_id column), so
+// Join twice is a no-op after the first insert holds the account's one slot.
+message JoinFreeWaitlistRequest {
+  string account_id = 1;
+  string region = 2;
+}
+message JoinFreeWaitlistResponse {}
+message GetWaitlistStatusRequest { string account_id = 1; }
+message GetWaitlistStatusResponse {
+  bool on_list = 1;
+  int32 position = 2; // 1-based GLOBAL FIFO position across free regions (matches notify order); 0 = not on a list
+  string region = 3;   // requested region (telemetry, not a queue partition); "" when on_list is false
+}
+message LeaveFreeWaitlistRequest { string account_id = 1; }
+message LeaveFreeWaitlistResponse {}
+
+message UserSecurityRequest { string user_id = 1; string account_id = 2; }
+message VerifyEmailRequest { string token = 1; }
+message ResendVerificationRequest { string email = 1; }
+message ResendVerificationResponse {}
+// Forgot/reset password (logged-out flow, anti-enumeration): RequestPasswordReset
+// always returns an empty OK response regardless of whether the email exists —
+// mirrors ResendVerification's no-enumeration contract. ResetPassword consumes
+// the emailed token to set a new password.
+message RequestPasswordResetRequest { string email = 1; }
+message RequestPasswordResetResponse {}
+message ResetPasswordRequest { string token = 1; string new_password = 2; }
+message ResetPasswordResponse {}
+// Password change for a logged-in user (panel passes the session's account_id;
+// the current password is re-verified server-side).
+message ChangePasswordRequest { string account_id = 1; string current_password = 2; string new_password = 3; }
+message ChangePasswordResponse {}
+// Support widget (panel-only; keyDenied — a ttk_ key must not be able to send
+// mail from our domain). account_id comes from the panel session ("" =
+// anonymous landing visitor); client_ip is the panel-forwarded real client IP
+// used as the anonymous rate-limit key. page is the path the widget was
+// opened from ("/pricing").
+message SubmitSupportRequestRequest {
+  string email = 1;      // visitor's reply-to address (validated server-side)
+  string message = 2;    // plain text, <= 5000 chars
+  string page = 3;
+  string account_id = 4;
+  string client_ip = 5;
+}
+message SubmitSupportRequestResponse {}
+// Verified email change for a logged-in user (panel passes the session's
+// account_id; the current password is re-verified server-side, same as
+// ChangePassword). RequestEmailChange stages the new address and emails a
+// confirmation link to it — the live email never changes until
+// ConfirmEmailChange consumes that token (unauth: the token IS the auth).
+message RequestEmailChangeRequest { string account_id = 1; string new_email = 2; string current_password = 3; }
+message RequestEmailChangeResponse {}
+message ConfirmEmailChangeRequest { string token = 1; }
+message ConfirmEmailChangeResponse {}
+// Lightweight re-validation for the panel: returns the account's current DB role
+// and session epoch. session_epoch is a monotonic per-user counter bumped on
+// password change; a stale cookie epoch forces re-login. The panel re-reads
+// this on sensitive ops to reject stale cookies (demoted admin / changed password).
+message GetAccountSecurityRequest { string account_id = 1; }
+// member_role uses explicit presence (proto3 `optional`): ABSENT must mean
+// "this server predates the field" (version skew), never "not a member" —
+// collapsing those two into the same "" the panel treats as reauth would log
+// out every signed-in user during a rolling deploy. PRESENT-and-"" is the
+// real "not a member" signal; UserSecurity always sets the field explicitly
+// (see authrpc.go), so within one server version presence is never accidental.
+// email_verified: the user's live verification flag. The panel's cookie carries
+// it from login time, so a user who verified on another device kept the
+// "verify your email" banner; the panel re-reads it here. Explicit presence for
+// the same version-skew reason as member_role: ABSENT = "server predates the
+// field", never "unverified".
+message AccountSecurityResponse  { string role = 1; int64 session_epoch = 2; optional string member_role = 3; optional bool email_verified = 4; }
+
+// Console messages
+// prefer_console asks for delivery through the server's own console instead of
+// RCON, so a plugin's asynchronous reply reaches the server log (which the panel
+// tails) rather than being dropped with the RCON session. The console path
+// returns an EMPTY output by design, so this is opt-in: the panel sets it, and
+// every API/SDK/CLI/MCP caller keeps the synchronous RCON reply it was promised.
+message RunCommandRequest  { string id = 1; string command = 2; bool prefer_console = 3; }
+// delivery is "console" (the server's own console, plugin replies arrive in the
+// log tail) or "rcon" (synchronous reply only). The panel tells the owner which
+// one they got, because on "rcon" a plugin's answer may never appear.
+message RunCommandResponse { string output = 1; string delivery = 2; }
+
+// Logs messages
+message GetServerLogsRequest  { string id = 1; string cursor = 2; int32 tail = 3; }
+message GetServerLogsResponse { repeated string lines = 1; string cursor = 2; bool container_missing = 3; }
+
+// File messages
+
+// mod_time is unix seconds; 0 means the owning node did not report one (an
+// agent older than this field). The panel renders 0 as "—" — never as a date.
+message FileEntry { string name = 1; bool is_dir = 2; int64 size = 3; int64 mod_time = 4; }
+message ListFilesRequest  { string id = 1; string path = 2; }
+message ListFilesResponse { repeated FileEntry entries = 1; }
+message ReadFileRequest   { string id = 1; string path = 2; }
+message ReadFileResponse  { bytes content = 1; bool truncated = 2; }
+message WriteFileRequest  { string id = 1; string path = 2; bytes content = 3; }
+message WriteFileResponse {}
+message CreateFileRequest  { string id = 1; string path = 2; bytes content = 3; }
+message CreateFileResponse {}
+message DeleteFileRequest  { string id = 1; string path = 2; }
+message DeleteFileResponse {}
+message RenamePathRequest  { string id = 1; string from = 2; string to = 3; }
+message RenamePathResponse {}
+message MkdirRequest       { string id = 1; string path = 2; }
+message MkdirResponse      {}
+message CopyPathRequest    { string id = 1; string from = 2; string to = 3; }
+message CopyPathResponse   { int64 copied = 1; }
+
+// ExtractArchive lays out an archive already uploaded under the server's data
+// dir into dest, merging with whatever is already there. dirs counts only
+// NEWLY created directories — one that already existed is not counted, so a
+// caller cannot infer the archive's own directory count from this number.
+message ExtractArchiveRequest  { string id = 1; string path = 2; string dest = 3; }
+message ExtractArchiveResponse { int64 files = 1; int64 dirs = 2; int64 bytes = 3; }
+
+// StatPath measures a subtree so a destructive action can state its scope.
+// truncated = THIS MEASUREMENT IS INCOMPLETE, for either of two reasons: the
+// walk hit its entry bound, or some subdirectory could not be read at all
+// (permissions, or a directory deleted while a live server rewrote it).
+// files/dirs/bytes are then a LOWER BOUND on what the subtree holds — they
+// describe only what was visited. The caller must render "more than N", never
+// an exact total, and must not attribute the shortfall to the cap: the flag
+// does not say which of the two reasons applied.
+message StatPathRequest  { string id = 1; string path = 2; }
+message StatPathResponse { int64 files = 1; int64 dirs = 2; int64 bytes = 3; bool truncated = 4; }
+
+// Backup messages
+message Backup {
+  string id = 1; string server_id = 2; google.protobuf.Timestamp created_at = 3; int64 size_bytes = 4;
+  // Which path took the backup: "auto" (the daily backup), "manual" (Back up
+  // now), "scheduled", "preop" (taken right before a destructive operation),
+  // "reaped", "adopted" (found on disk without a record), or "legacy" (taken
+  // before kinds were recorded). Each kind is kept on its own: the 7 newest
+  // daily backups ("auto" and "legacy") plus the newest of each of the 4 most
+  // recent ISO weeks before them that have one, the newest 3 "manual", 7
+  // "scheduled" and 3 "adopted". A "preop" snapshot is kept 72 hours outside
+  // rotation, then deleted; a "reaped" backup is never rotated.
+  string kind = 5;
+  // Qualifies kind where it has several causes; for "preop", the operation the
+  // snapshot was taken before ("version-change"). Empty otherwise.
+  string reason = 6;
+  // When the owner kept this backup (SetBackupKept); unset when it isn't
+  // kept. A kept backup is outside rotation and the 72-hour snapshot expiry,
+  // whatever its kind; deleting the server still deletes it.
+  google.protobuf.Timestamp kept_at = 7;
+}
+message CreateBackupRequest  { string id = 1; }
+message ListBackupsRequest   { string id = 1; }
+message ListBackupsResponse  { repeated Backup backups = 1; }
+message RestoreBackupRequest { string id = 1; string backup_id = 2; }
+message RestoreBackupResponse {}
+message DeleteBackupRequest  { string id = 1; string backup_id = 2; }
+message DeleteBackupResponse {}
+// kept is required — an empty body must not unkeep a backup by default.
+message SetBackupKeptRequest { string id = 1; string backup_id = 2; optional bool kept = 3; }
+
+// Catalog messages (Modrinth/CurseForge proxy)
+message SearchModpacksRequest { string query = 1; string platform = 2; }
+message ModpackHit {
+  string platform = 1; string id = 2; string slug = 3; string name = 4;
+  string icon_url = 5; string description = 6; int64 downloads = 7;
+}
+message SearchModpacksResponse { repeated ModpackHit hits = 1; }
+message GetModpackVersionsRequest { string platform = 1; string project = 2; }
+message PackVersion { string id = 1; string name = 2; string mc_version = 3; string loader = 4; }
+message GetModpackVersionsResponse { repeated PackVersion versions = 1; }
+message SearchProjectsRequest {
+  string query = 1; string platform = 2; string server_type = 3; string mc_version = 4;
+}
+message ProjectHit {
+  string platform = 1; string id = 2; string slug = 3; string name = 4;
+  string icon_url = 5; string description = 6;
+  // true when this project is installed on at least a threshold number of
+  // DISTINCT servers on this platform. A bool, never the count: the count would
+  // leak fleet size, and at our size a number reads weaker than no claim. Only
+  // BrowseProjects sets it; SearchProjects leaves it false.
+  bool used_here = 7;
+}
+message SearchProjectsResponse {
+  repeated ProjectHit hits = 1;
+  // true when the upstream search index is down and the hits come from the
+  // exact-slug fallback only — the panel must not present them as a full
+  // result set (Modrinth's Typesense index fails independently of the rest of
+  // its API; see internal/catalog/modrinth.go).
+  bool search_degraded = 2;
+}
+message BrowseProjectsRequest {
+  // Empty category = everything installable on this server.
+  string category = 1; string platform = 2; string server_type = 3; string mc_version = 4;
+}
+message BrowseProjectsResponse { repeated ProjectHit hits = 1; }
+
+// Minecraft version list (Mojang manifest proxy, release versions only).
+message ListMinecraftVersionsRequest {}
+message ListMinecraftVersionsResponse {
+  repeated string versions = 1; // newest-first
+  string latest = 2;            // latest.release
+}
+
+// Managed mods/plugins
+message ServerMod {
+  string source = 1; string project_id = 2; string name = 3; string version_spec = 4;
+  // Last compatibility verdict for this entry: "" (never checked), "ok", a
+  // refusal code, or "pin_mismatch" — advisory, not a refusal: the pinned
+  // build is not published for the server's loader and Minecraft version but
+  // is still installed as pinned. Shown to the owner as a reason, not as a
+  // boolean.
+  string install_state = 5;
+  // Unix seconds of that verdict; 0 = never checked.
+  int64 checked_at_unix = 6;
+  // False when the entry is in the list but its jar is not on the volume.
+  // Defaults to true, so a server we could not inspect claims nothing.
+  bool on_disk = 7;
+  // How a person recognises the pinned build: its version number (Modrinth)
+  // or file name (CurseForge), recorded when the pin was set. "" = none
+  // recorded (unpinned, or pinned before this field existed) — show
+  // version_spec.
+  string version_label = 8;
+}
+message ListServerModsRequest { string id = 1; }
+message ListServerModsResponse { repeated ServerMod mods = 1; }
+message AddServerModRequest { string id = 1; string source = 2; string project_id = 3; string name = 4; string version_spec = 5; }
+message AddServerModResponse {}
+message RemoveServerModRequest { string id = 1; string source = 2; string project_id = 3; }
+message RemoveServerModResponse {}
+// Builds of one catalog project that this server can pin: its loader and exact
+// Minecraft version only, pre-releases included, newest first. id is what goes
+// into AddServerModRequest.version_spec.
+message ListModVersionsRequest { string id = 1; string source = 2; string project_id = 3; }
+message ModVersion {
+  string id = 1; string number = 2;
+  string version_type = 3; // release | beta | alpha | "" (upstream states none)
+  int64 published_unix = 4;
+}
+message ListModVersionsResponse {
+  repeated ModVersion versions = 1;
+  // The upstream holds more builds for this server than were read (CurseForge
+  // pages its files); versions is then the newest part, not all of them.
+  bool partial = 2;
+}
+
+// Install retry
+message RetryInstallRequest { string id = 1; }
+
+// ---- Discord bot (management bot A) ----
+// Panel-facing: mint a one-time link code for the session's account.
+message CreateDiscordLinkCodeRequest { string account_id = 1; }
+message CreateDiscordLinkCodeResponse { string code = 1; int64 expires_in_seconds = 2; }
+// Panel-facing: link status for the session's account.
+message GetDiscordLinkStatusRequest { string account_id = 1; }
+message GetDiscordLinkStatusResponse { bool linked = 1; google.protobuf.Timestamp linked_at = 2; }
+// Panel-facing: unlink the session's account.
+message UnlinkDiscordRequest { string account_id = 1; }
+message UnlinkDiscordResponse {}
+// Bot-facing (gRPC only): redeem a code, binding the Discord user.
+message RedeemDiscordLinkCodeRequest { string discord_user_id = 1; string code = 2; }
+message RedeemDiscordLinkCodeResponse { string account_id = 1; }
+// Bot-facing: resolve a Discord user to its account.
+message ResolveDiscordAccountRequest { string discord_user_id = 1; }
+message ResolveDiscordAccountResponse { string account_id = 1; }
+// Bot-facing: pending push notifications for linked accounts.
+message ListPendingNotificationsRequest { int32 limit = 1; }
+message Notification {
+  int64 id = 1;
+  string account_id = 2;
+  string discord_user_id = 3;
+  string kind = 4;             // server_woke | server_slept | low_balance
+  string server_id = 5;
+  map<string, string> payload = 6;
+}
+message ListPendingNotificationsResponse { repeated Notification notifications = 1; }
+message MarkNotificationsDeliveredRequest { repeated int64 ids = 1; }
+message MarkNotificationsDeliveredResponse {}
+
+// ---- Discord community bot (B) ----
+message GuildBinding {
+  string server_id = 1;
+  string guild_id = 2;
+  string account_id = 3;
+  string bridge_channel_id = 4;          // empty = bridge off
+  repeated string whitelist_role_ids = 5;
+  bool broken = 6;                       // bot kicked / channel deleted
+  string hostname = 7;                   // joined for autocomplete/UX
+}
+// Bot-facing: owner path — resolve the Discord user, verify ownership, upsert.
+message BindGuildServerRequest {
+  string discord_user_id = 1;
+  string server_id = 2;
+  string guild_id = 3;
+  string bridge_channel_id = 4;          // full upsert: empty clears the bridge
+  repeated string whitelist_role_ids = 5;
+}
+message BindGuildServerResponse { GuildBinding binding = 1; }
+// Bot-facing: delegation path — the code carries server+account.
+message RedeemGuildLinkCodeRequest { string code = 1; string guild_id = 2; string discord_user_id = 3; }
+message RedeemGuildLinkCodeResponse { GuildBinding binding = 1; }
+// Panel-facing.
+message CreateGuildLinkCodeRequest { string account_id = 1; string server_id = 2; }
+message CreateGuildLinkCodeResponse { string code = 1; int64 expires_in_seconds = 2; }
+message GetServerGuildBindingRequest { string account_id = 1; string server_id = 2; }
+message GetServerGuildBindingResponse { bool bound = 1; GuildBinding binding = 2; }
+message UnbindGuildServerRequest { string account_id = 1; string server_id = 2; }
+message UnbindGuildServerResponse {}
+// Bot-facing reads + bridge plumbing.
+message GetGuildBindingsRequest { string guild_id = 1; }
+message GetGuildBindingsResponse { repeated GuildBinding bindings = 1; }
+message ListBridgeBindingsRequest {}
+message ListBridgeBindingsResponse { repeated GuildBinding bindings = 1; }
+message MarkGuildBindingBrokenRequest { string server_id = 1; }
+message MarkGuildBindingBrokenResponse {}
+message UpdateWhitelistRequest {
+  string server_id = 1;
+  string guild_id = 2;   // must match the stored binding
+  string action = 3;     // "add" | "remove"
+  string nick = 4;
+}
+message UpdateWhitelistResponse { string output = 1; }  // raw RCON reply, shown to the moderator
+message SendChatMessageRequest { string server_id = 1; string author = 2; string text = 3; }
+message SendChatMessageResponse {}
+message StreamServerLogsRequest { string server_id = 1; int32 tail = 2; }
+message LogChunk { repeated string lines = 1; bool container_missing = 2; }
+
+// ---- Subusers / account membership (ADR-0025) ----
+message CreateInviteRequest { string account_id = 1; string email = 2; string role = 3; repeated string server_ids = 4; }
+message CreateInviteResponse { string token = 1; }
+message AcceptInviteRequest { string token = 1; }
+message AcceptInviteResponse { string account_id = 1; string role = 2; }
+message ListMembersRequest { string account_id = 1; }
+// account_holder: this user's home account (users.account_id) is this account.
+// The holder cannot be removed or demoted here by anyone (ADR-0085).
+message MemberInfo { string user_id = 1; string email = 2; string role = 3; repeated string server_ids = 4; bool account_holder = 5; }
+message ListMembersResponse { repeated MemberInfo members = 1; }
+message RemoveMemberRequest { string account_id = 1; string user_id = 2; }
+message RemoveMemberResponse {}
+message SetMemberRoleRequest { string account_id = 1; string user_id = 2; string role = 3; }
+message SetMemberRoleResponse {}
+message ListInvitesRequest { string account_id = 1; }
+message InviteInfo { string token = 1; string email = 2; string role = 3; repeated string server_ids = 4; }
+message ListInvitesResponse { repeated InviteInfo invites = 1; }
+message RevokeInviteRequest { string account_id = 1; string token = 2; }
+message RevokeInviteResponse {}
+// Per-server scope (ADR-0077). Full replacement of the set, owner-only. Kept
+// separate from SetMemberRole, which carries its own last-owner guards.
+message SetMemberServersRequest { string account_id = 1; string user_id = 2; repeated string server_ids = 3; }
+message SetMemberServersResponse {}
+// Membership changes on an account, newest first (migration 0086). Owner-only.
+// Emails are resolved at read time; empty when the user no longer exists.
+message ListAccountAuditRequest { string account_id = 1; int32 limit = 2; }
+message AccountAuditEntry {
+  string actor_user_id = 1;
+  string actor_email = 2;
+  string actor_kind = 3;
+  // member.remove | member.role | member.join | member.servers
+  string action = 4;
+  string target_user_id = 5;
+  string target_email = 6;
+  string detail = 7;
+  string created_at = 8; // RFC 3339
+}
+message ListAccountAuditResponse { repeated AccountAuditEntry entries = 1; }
+message ListMyAccountsRequest {}
+message AccountMembershipInfo {
+  string account_id = 1;
+  string name = 2;
+  string role = 3;
+  // frozen mirrors accounts.frozen_at (admin-ops, slice 3, Task 6): true when
+  // an admin has suspended the account. The owner sees only this boolean —
+  // the internal freeze reason is never exposed here.
+  bool frozen = 4;
+}
+message ListMyAccountsResponse { repeated AccountMembershipInfo accounts = 1; }
+
+// Region discovery messages
+message ListRegionsRequest {}
+message RegionInfo {
+  string region = 1;
+  string label = 2;
+  bool available = 3;            // has a reachable active node
+  CapacityResponse capacity = 4; // per-region capacity (zero-value if unavailable)
+  bool free_available = 5;       // node's free pool is open (free_pool_cores > 0)
+}
+message ListRegionsResponse { repeated RegionInfo regions = 1; }
+
+// Free-tier public availability (free-tier funnel spec, Task C1): live
+// slots-open numbers for the /free landing page and the create-time
+// existence cap. Public — no account scoping, aggregate numbers only
+// (never server names or account data).
+message GetFreeAvailabilityRequest {}
+message RegionFreeSlots {
+  string region = 1;
+  int32 free_slots_total = 2; // existence cap: wake_slots × the node's operator-set free_existence_factor; 0 = free tier not opted in here
+  int32 free_slots_open = 3;  // max(0, free_slots_total - live free-plan servers in region)
+  int32 wake_slots = 4;       // how many free servers can be AWAKE at once (floor(free_pool_cores / per-server cores)) — the shared wake pool the page must state plainly
+}
+message FreeAvailability { repeated RegionFreeSlots regions = 1; }
+
+// ---- WhoAmI (any valid key) ----
+message WhoAmIRequest {}
+message WhoAmIResponse {
+  // Empty for a "Sign in with TrueTick" app token (tta_): an app sees the
+  // user's email, not an account id (ADR-0084).
+  string account_id = 1;
+  string email = 2;
+  bool email_verified = 3;
+}
+
+// ---- Third-party app sign-in (ADR-0084) ----
+message ListMyServersRequest {}
+// MyServer is the narrow, app-safe view of a server the signed-in user can see.
+message MyServer {
+  string id = 1;
+  // What a player pastes into Minecraft (Java): "<hostname>:25565".
+  // Empty for a network member that is not joinable by its own hostname
+  // (a private network backend): join through the network's proxy instead.
+  string address = 2;
+  // Lifecycle state: hibernated | starting | running | stopping | installing | install_failed | start_failed.
+  string state = 3;
+  string type = 4;
+  string version = 5;
+  string region = 6;
+  // The user's role on the owning account: owner | member | limited.
+  string role = 7;
+  // Present only when live RCON stats are fresh; absent = unknown (not zero).
+  optional int32 players_online = 8;
+  // 9 was account_name: accounts.name holds the owner's signup email, so it
+  // leaked other users' emails to third-party apps (ADR-0084). Never reuse.
+  reserved 9;
+  reserved "account_name";
+}
+message ListMyServersResponse {
+  repeated MyServer my = 1;      // accounts where the user is owner
+  repeated MyServer shared = 2;  // accounts where the user is member / limited
+}
+
+// ---- App sign-in: consent + connected apps (ADR-0084) ----
+message GetDeviceGrantRequest { string user_code = 1; }
+// client_id "" = a CLI grant (approve it via ApproveDeviceCode, owner only).
+message GetDeviceGrantResponse { string client_id = 1; string client_name = 2; string homepage_url = 3; repeated string scopes = 4; }
+message ApproveAppDeviceCodeRequest { string user_code = 1; }
+message ApproveAppDeviceCodeResponse {}
+message DenyDeviceCodeRequest { string user_code = 1; }
+message DenyDeviceCodeResponse {}
+message AppTokenInfo {
+  string id = 1; string client_id = 2; string client_name = 3; string prefix = 4;
+  repeated string scopes = 5; int64 created_at_unix = 6; int64 last_used_at_unix = 7; // 0 = never
+}
+message ListAppTokensRequest {}
+message ListAppTokensResponse { repeated AppTokenInfo tokens = 1; }
+message RevokeAppTokenRequest { string id = 1; }
+message RevokeAppTokenResponse {}
+
+// ---- Per-account API keys (ADR-0028 Stage 0) ----
+message ApiKey {
+  string id = 1;
+  string name = 2;
+  string prefix = 3;
+  repeated string scopes = 4;
+  int64 created_at_unix = 5;
+  int64 last_used_at_unix = 6; // 0 = never used
+  bool revoked = 7;
+}
+message CreateApiKeyRequest { string account_id = 1; string name = 2; repeated string scopes = 3; }
+message CreateApiKeyResponse { ApiKey key = 1; string secret = 2; } // secret returned ONCE
+message ListApiKeysRequest { string account_id = 1; }
+message ListApiKeysResponse { repeated ApiKey keys = 1; }
+message RevokeApiKeyRequest { string account_id = 1; string id = 2; }
+message RevokeApiKeyResponse {}
+
+// CLI device-grant flow (ADR-0034): approve a pending device grant (owner-session only).
+message ApproveDeviceCodeRequest { string account_id = 1; string user_code = 2; }
+message ApproveDeviceCodeResponse {}
+
+service ControlPlane {
+  rpc CreateServer(CreateServerRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers" body: "*" };
+  }
+  rpc GetServer(GetServerRequest) returns (Server) {
+    option (google.api.http) = { get: "/v1/servers/{id}" };
+  }
+  rpc ListServers(ListServersRequest) returns (ListServersResponse) {
+    option (google.api.http) = { get: "/v1/servers" };
+  }
+  rpc DeleteServer(DeleteServerRequest) returns (DeleteServerResponse) {
+    option (google.api.http) = { delete: "/v1/servers/{id}" };
+  }
+  rpc StartServer(StartServerRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:start" body: "*" };
+  }
+  rpc StopServer(StopServerRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:stop" body: "*" };
+  }
+  rpc RestartServer(RestartServerRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:restart" body: "*" };
+  }
+  // MoveServerToNodeWithRoom relocates a hibernated server onto another node of
+  // its own region when its CURRENT node cannot admit it and another one can,
+  // then starts it. Owner-facing (ADR-0073) — unlike MigrateServer the caller
+  // does not choose the target: the service picks it, so this can never become
+  // a machine picker. Returns immediately; the pipeline runs in the background
+  // and the server reports `moving` until it finishes.
+  rpc MoveServerToNodeWithRoom(MoveServerToNodeWithRoomRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:move-to-node-with-room" body: "*" };
+  }
+  // ChangeServerRegion moves a hibernated server to another region, world,
+  // backups and address included (ADR-0079). Owner-facing and owner-ranked:
+  // a region change alters latency for every player on the server and costs
+  // the downtime of a full copy. Refuses a running server, a server inside its
+  // 24h region cooldown, a server carrying a move blocker, and a region whose
+  // machines cannot host this server's spec. Returns immediately; the pipeline
+  // runs in the background and the server reports `moving` until it finishes.
+  rpc ChangeServerRegion(ChangeServerRegionRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:change-region" body: "*" };
+  }
+  rpc RenameServer(RenameServerRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:rename" body: "*" };
+  }
+  rpc LookupServerName(LookupServerNameRequest) returns (LookupServerNameResponse) {
+    option (google.api.http) = { get: "/v1/server-names/{name}" };
+  }
+  // ListServerMoveRegions answers, live, which regions THIS server could move
+  // to right now and why not. Read-only; nothing is stored.
+  rpc ListServerMoveRegions(ListServerMoveRegionsRequest) returns (ListServerMoveRegionsResponse) {
+    option (google.api.http) = { get: "/v1/servers/{id}/move-regions" };
+  }
+  rpc SetServerPlan(SetServerPlanRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:set-plan" body: "*" };
+  }
+  rpc SetServerAlertWebhook(SetServerAlertWebhookRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:set-alert-webhook" body: "*" };
+  }
+  rpc SetServerMotd(SetServerMotdRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:set-motd" body: "*" };
+  }
+  rpc GetServerPlayers(GetServerPlayersRequest) returns (PlayerLists) {
+    option (google.api.http) = { get: "/v1/servers/{id}/players" };
+  }
+  rpc SetWhitelistEntry(SetWhitelistEntryRequest) returns (PlayerLists) {
+    option (google.api.http) = { post: "/v1/servers/{id}:set-whitelist-entry" body: "*" };
+  }
+  rpc SetOpEntry(SetOpEntryRequest) returns (PlayerLists) {
+    option (google.api.http) = { post: "/v1/servers/{id}:set-op-entry" body: "*" };
+  }
+  rpc SetBanEntry(SetBanEntryRequest) returns (PlayerLists) {
+    option (google.api.http) = { post: "/v1/servers/{id}:set-ban-entry" body: "*" };
+  }
+  rpc SetIpBanEntry(SetIpBanEntryRequest) returns (PlayerLists) {
+    option (google.api.http) = { post: "/v1/servers/{id}:set-ip-ban-entry" body: "*" };
+  }
+  rpc SetWhitelistEnforced(SetWhitelistEnforcedRequest) returns (PlayerLists) {
+    option (google.api.http) = { post: "/v1/servers/{id}:set-whitelist-enforced" body: "*" };
+  }
+  rpc KickPlayer(KickPlayerRequest) returns (PlayerLists) {
+    option (google.api.http) = { post: "/v1/servers/{id}:kick-player" body: "*" };
+  }
+  // Scheduled tasks (Ф3)
+  rpc ListServerSchedules(ListServerSchedulesRequest) returns (ScheduleList) {
+    option (google.api.http) = { get: "/v1/servers/{id}/schedules" };
+  }
+  rpc CreateSchedule(CreateScheduleRequest) returns (Schedule) {
+    option (google.api.http) = { post: "/v1/servers/{id}/schedules" body: "*" };
+  }
+  rpc DeleteSchedule(DeleteScheduleRequest) returns (ScheduleList) {
+    option (google.api.http) = { post: "/v1/servers/{id}:delete-schedule" body: "*" };
+  }
+  rpc SetScheduleEnabled(SetScheduleEnabledRequest) returns (Schedule) {
+    option (google.api.http) = { post: "/v1/servers/{id}:set-schedule-enabled" body: "*" };
+  }
+  rpc RunScheduleNow(RunScheduleNowRequest) returns (Schedule) {
+    option (google.api.http) = { post: "/v1/servers/{id}:run-schedule-now" body: "*" };
+  }
+  rpc EnableSftp(SftpRequest) returns (SftpCredential) {
+    option (google.api.http) = { post: "/v1/servers/{id}:enable-sftp" body: "*" };
+  }
+  rpc RotateSftpPassword(SftpRequest) returns (SftpCredential) {
+    option (google.api.http) = { post: "/v1/servers/{id}:rotate-sftp-password" body: "*" };
+  }
+  rpc DisableSftp(SftpRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:disable-sftp" body: "*" };
+  }
+  // World management (Ф6)
+  rpc ListServerWorlds(ListServerWorldsRequest) returns (ServerWorldList) {
+    option (google.api.http) = { get: "/v1/servers/{id}/worlds" };
+  }
+  rpc SetActiveWorld(SetActiveWorldRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:set-active-world" body: "*" };
+  }
+  rpc DeleteServerWorld(DeleteServerWorldRequest) returns (ServerWorldList) {
+    option (google.api.http) = { post: "/v1/servers/{id}:delete-world" body: "*" };
+  }
+  rpc GetServerDatabase(ServerDatabaseRequest) returns (ServerDatabase) {
+    option (google.api.http) = { get: "/v1/servers/{id}/database" };
+  }
+  rpc CreateServerDatabase(ServerDatabaseRequest) returns (ServerDatabase) {
+    option (google.api.http) = { post: "/v1/servers/{id}:create-database" body: "*" };
+  }
+  rpc RotateServerDatabasePassword(ServerDatabaseRequest) returns (ServerDatabase) {
+    option (google.api.http) = { post: "/v1/servers/{id}:rotate-database-password" body: "*" };
+  }
+  rpc DropServerDatabase(ServerDatabaseRequest) returns (ServerDatabase) {
+    option (google.api.http) = { post: "/v1/servers/{id}:drop-database" body: "*" };
+  }
+  rpc SetPublicStatus(SetPublicStatusRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:set-public-status" body: "*" };
+  }
+  rpc SetWakeOnJoin(SetWakeOnJoinRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:set-wake-on-join" body: "*" };
+  }
+  rpc SetServerProperties(SetServerPropertiesRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:set-properties" body: "*" };
+  }
+  rpc ResetServerWorld(ResetServerWorldRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:reset-world" body: "*" };
+  }
+  rpc UpdateServerVersion(UpdateServerVersionRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:set-version" body: "*" };
+  }
+  rpc AddServerPort(AddServerPortRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:add-port" body: "*" };
+  }
+  rpc RemoveServerPort(RemoveServerPortRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:remove-port" body: "*" };
+  }
+  // ---- Custom domains (spec 2026-09-08-custom-domains-design.md) ----
+  rpc AddServerDomain(AddServerDomainRequest) returns (ServerDomainList) {
+    option (google.api.http) = { post: "/v1/servers/{id}:add-domain" body: "*" };
+  }
+  rpc RemoveServerDomain(RemoveServerDomainRequest) returns (ServerDomainList) {
+    option (google.api.http) = { post: "/v1/servers/{id}:remove-domain" body: "*" };
+  }
+  rpc ListServerDomains(ListServerDomainsRequest) returns (ServerDomainList) {
+    option (google.api.http) = { get: "/v1/servers/{id}/domains" };
+  }
+  // ---- Server Networks (ADR-0050) ----
+  rpc CreateNetwork(CreateNetworkRequest) returns (Network) {
+    option (google.api.http) = { post: "/v1/networks" body: "*" };
+  }
+  rpc DeleteNetwork(DeleteNetworkRequest) returns (DeleteNetworkResponse) {
+    option (google.api.http) = { delete: "/v1/networks/{id}" };
+  }
+  rpc ListNetworks(ListNetworksRequest) returns (ListNetworksResponse) {
+    option (google.api.http) = { get: "/v1/networks" };
+  }
+  rpc AttachServer(AttachServerRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/networks/{network_id}/servers" body: "*" };
+  }
+  rpc DetachServer(DetachServerRequest) returns (Server) {
+    option (google.api.http) = { delete: "/v1/networks/{network_id}/servers/{server_id}" };
+  }
+  rpc AttachProxy(AttachProxyRequest) returns (Network) {
+    option (google.api.http) = { post: "/v1/networks/{network_id}/proxies" body: "*" };
+  }
+  rpc ListAttachableProxies(ListAttachableProxiesRequest) returns (ListAttachableProxiesResponse) {
+    option (google.api.http) = { get: "/v1/networks/{network_id}/attachable-proxies" };
+  }
+  rpc SetNetworkAuthMode(SetNetworkAuthModeRequest) returns (Network) {
+    option (google.api.http) = { post: "/v1/networks/{network_id}:set-auth-mode" body: "*" };
+  }
+  rpc SetBedrockCrossplay(SetBedrockCrossplayRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{server_id}/bedrock-crossplay" body: "*" };
+  }
+  rpc SetExternalBackend(SetExternalBackendRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{server_id}/external-backend" body: "*" };
+  }
+  rpc ResizeServerRam(ResizeServerRamRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:resize-ram" body: "*" };
+  }
+  rpc GetResizeQuote(GetResizeQuoteRequest) returns (ResizeQuote) {
+    option (google.api.http) = { get: "/v1/servers/{id}/resize-quote" };
+  }
+  rpc GetCapacity(GetCapacityRequest) returns (CapacityResponse) {
+    option (google.api.http) = { get: "/v1/capacity" };
+  }
+  // Capacity of the node THIS server lives on. Owner-scoped (a server id is a
+  // tenant-visible identifier, so the response is gated by the same ownership
+  // check as every other server-scoped read).
+  rpc GetServerCapacity(GetServerCapacityRequest) returns (CapacityResponse) {
+    option (google.api.http) = { get: "/v1/servers/{id}/capacity" };
+  }
+  rpc ListRegions(ListRegionsRequest) returns (ListRegionsResponse) {
+    option (google.api.http) = { get: "/v1/regions" };
+  }
+  rpc GetFreeAvailability(GetFreeAvailabilityRequest) returns (FreeAvailability) {
+    option (google.api.http) = { get: "/v1/free-availability" };
+  }
+  rpc GetFleetStats(GetFleetStatsRequest) returns (FleetStatsResponse) {
+    option (google.api.http) = { get: "/v1/fleet-stats" };
+  }
+  rpc GetPublicServerStatus(GetPublicServerStatusRequest) returns (GetPublicServerStatusResponse) {
+    option (google.api.http) = { get: "/v1/public/servers/{slug}/status" };
+  }
+  // TickWait reports (ADR-0105). Uploads and deletes are raw unauthenticated
+  // handlers on the public API (POST/DELETE /v1/public/tickwait/reports); these
+  // two are the panel's reads through the trusted gateway. Reports are public by
+  // design — anyone with the link may view one — so there is no account scoping.
+  rpc GetTickWaitReport(GetTickWaitReportRequest) returns (TickWaitReport) {
+    option (google.api.http) = { get: "/v1/tickwait/reports/{id}" };
+  }
+  rpc ListTickWaitFleetReports(ListTickWaitFleetReportsRequest) returns (ListTickWaitFleetReportsResponse) {
+    option (google.api.http) = { get: "/v1/tickwait/fleet-reports" };
+  }
+  rpc GetWallet(GetWalletRequest) returns (Wallet) {
+    option (google.api.http) = { get: "/v1/accounts/{account_id}/wallet" };
+  }
+  rpc GetAccountLimits(GetAccountLimitsRequest) returns (AccountLimits) {
+    option (google.api.http) = { get: "/v1/accounts/{account_id}/limits" };
+  }
+  rpc TopUp(TopUpRequest) returns (Wallet) {
+    option (google.api.http) = { post: "/v1/accounts/{account_id}/wallet:topup" body: "*" };
+  }
+  rpc RedeemPromo(RedeemPromoRequest) returns (RedeemPromoResponse) {
+    option (google.api.http) = { post: "/v1/accounts/{account_id}/wallet:redeem" body: "*" };
+  }
+  rpc ListLedger(ListLedgerRequest) returns (ListLedgerResponse) {
+    option (google.api.http) = { get: "/v1/accounts/{account_id}/ledger" };
+  }
+  rpc CreateCheckoutLink(CreateCheckoutLinkRequest) returns (CreateCheckoutLinkResponse) {
+    option (google.api.http) = { post: "/v1/accounts/{account_id}/checkout-link" body: "*" };
+  }
+  rpc GetServerMetrics(GetServerMetricsRequest) returns (ServerMetrics) {
+    option (google.api.http) = { get: "/v1/servers/{id}/metrics" };
+  }
+  rpc GetServerTickHistory(GetServerTickHistoryRequest) returns (GetServerTickHistoryResponse) {
+    option (google.api.http) = { get: "/v1/servers/{id}/tick-history" };
+  }
+  // ListServerDiagnostics returns the server's recent lag diagnoses, newest
+  // first. Owner-scoped: a diagnosis describes the inside of one customer's
+  // server and is never exposed on any public surface.
+  rpc ListServerDiagnostics(ListServerDiagnosticsRequest) returns (ListServerDiagnosticsResponse) {
+    option (google.api.http) = { get: "/v1/servers/{id}/diagnostics" };
+  }
+  // RunServerDiagnostic takes one lag diagnosis right now. Rate limited per
+  // server; while the cooldown is in effect this answers RESOURCE_EXHAUSTED
+  // (HTTP 429) naming the time to retry, rather than returning a stale or
+  // partial diagnosis.
+  rpc RunServerDiagnostic(RunServerDiagnosticRequest) returns (Diagnostic) {
+    option (google.api.http) = { post: "/v1/servers/{id}/diagnostics" body: "*" };
+  }
+  rpc GetServerBuild(GetServerBuildRequest) returns (GetServerBuildResponse) {
+    option (google.api.http) = { get: "/v1/servers/{id}/build" };
+  }
+  // account_id is a query param (mirrors ListServers), not a path segment —
+  // this is a bare GET, not nested under /v1/accounts/{account_id}/....
+  rpc GetReferralInfo(GetReferralInfoRequest) returns (GetReferralInfoResponse) {
+    option (google.api.http) = { get: "/v1/referral" };
+  }
+  rpc SubmitContribution(SubmitContributionRequest) returns (Contribution) {
+    option (google.api.http) = { post: "/v1/contributions" body: "*" };
+  }
+  rpc ListContributions(ListContributionsRequest) returns (ListContributionsResponse) {
+    option (google.api.http) = { get: "/v1/contributions" };
+  }
+  rpc GetEarnStatus(GetEarnStatusRequest) returns (GetEarnStatusResponse) {
+    option (google.api.http) = { get: "/v1/earn" };
+  }
+  rpc GetAutoTopUpSettings(GetAutoTopUpSettingsRequest) returns (AutoTopUpSettingsResponse) {
+    option (google.api.http) = { get: "/v1/accounts/{account_id}/autotopup" };
+  }
+  rpc SetAutoTopUpSettings(SetAutoTopUpSettingsRequest) returns (AutoTopUpSettingsResponse) {
+    option (google.api.http) = { post: "/v1/accounts/{account_id}/autotopup" body: "*" };
+  }
+  rpc GetSpendForecast(GetSpendForecastRequest) returns (GetSpendForecastResponse) {
+    option (google.api.http) = { get: "/v1/accounts/{account_id}/spend-forecast" };
+  }
+  rpc GetFreeUsage(GetFreeUsageRequest) returns (GetFreeUsageResponse) {
+    option (google.api.http) = { get: "/v1/accounts/{account_id}/free-usage" };
+  }
+  rpc GetSpendCap(GetSpendCapRequest) returns (SpendCapResponse) {
+    option (google.api.http) = { get: "/v1/accounts/{account_id}/spend-cap" };
+  }
+  rpc SetSpendCap(SetSpendCapRequest) returns (SpendCapResponse) {
+    option (google.api.http) = { post: "/v1/accounts/{account_id}/spend-cap" body: "*" };
+  }
+  rpc JoinFreeWaitlist(JoinFreeWaitlistRequest) returns (JoinFreeWaitlistResponse) {
+    option (google.api.http) = { post: "/v1/accounts/{account_id}/waitlist:join" body: "*" };
+  }
+  rpc GetWaitlistStatus(GetWaitlistStatusRequest) returns (GetWaitlistStatusResponse) {
+    option (google.api.http) = { get: "/v1/accounts/{account_id}/waitlist" };
+  }
+  rpc LeaveFreeWaitlist(LeaveFreeWaitlistRequest) returns (LeaveFreeWaitlistResponse) {
+    option (google.api.http) = { post: "/v1/accounts/{account_id}/waitlist:leave" body: "*" };
+  }
+  rpc Signup(SignupRequest) returns (AuthResponse) {
+    option (google.api.http) = { post: "/v1/auth/signup" body: "*" };
+  }
+  rpc Login(LoginRequest) returns (AuthResponse) {
+    option (google.api.http) = { post: "/v1/auth/login" body: "*" };
+  }
+  rpc VerifyEmail(VerifyEmailRequest) returns (AuthResponse) {
+    option (google.api.http) = { post: "/v1/auth/verify" body: "*" };
+  }
+  rpc ResendVerification(ResendVerificationRequest) returns (ResendVerificationResponse) {
+    option (google.api.http) = { post: "/v1/auth/resend-verification" body: "*" };
+  }
+  rpc RequestPasswordReset(RequestPasswordResetRequest) returns (RequestPasswordResetResponse) {
+    option (google.api.http) = { post: "/v1/auth/forgot" body: "*" };
+  }
+  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse) {
+    option (google.api.http) = { post: "/v1/auth/reset" body: "*" };
+  }
+  rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse) {
+    option (google.api.http) = { post: "/v1/auth/change-password" body: "*" };
+  }
+  rpc SubmitSupportRequest(SubmitSupportRequestRequest) returns (SubmitSupportRequestResponse) {
+    option (google.api.http) = { post: "/v1/support/requests" body: "*" };
+  }
+  rpc RequestEmailChange(RequestEmailChangeRequest) returns (RequestEmailChangeResponse) {
+    option (google.api.http) = { post: "/v1/account/email-change" body: "*" };
+  }
+  rpc ConfirmEmailChange(ConfirmEmailChangeRequest) returns (ConfirmEmailChangeResponse) {
+    option (google.api.http) = { post: "/v1/account/email-change/confirm" body: "*" };
+  }
+  rpc GetAccountSecurity(GetAccountSecurityRequest) returns (AccountSecurityResponse) {
+    option (google.api.http) = { get: "/v1/accounts/{account_id}/security" };
+  }
+  rpc UserSecurity(UserSecurityRequest) returns (AccountSecurityResponse) {
+    option (google.api.http) = { get: "/v1/users/{user_id}/security" };
+  }
+  rpc RunCommand(RunCommandRequest) returns (RunCommandResponse) {
+    option (google.api.http) = { post: "/v1/servers/{id}:command" body: "*" };
+  }
+  rpc GetServerLogs(GetServerLogsRequest) returns (GetServerLogsResponse) {
+    option (google.api.http) = { get: "/v1/servers/{id}/logs" };
+  }
+  rpc ListFiles(ListFilesRequest) returns (ListFilesResponse) {
+    option (google.api.http) = { get: "/v1/servers/{id}/files" };
+  }
+  rpc ReadFile(ReadFileRequest) returns (ReadFileResponse) {
+    option (google.api.http) = { get: "/v1/servers/{id}/file" };
+  }
+  rpc WriteFile(WriteFileRequest) returns (WriteFileResponse) {
+    option (google.api.http) = { post: "/v1/servers/{id}/file" body: "*" };
+  }
+  // Create a new file at path. Fails with 409 AlreadyExists if anything
+  // already occupies it, unlike WriteFile, which overwrites.
+  rpc CreateFile(CreateFileRequest) returns (CreateFileResponse) {
+    // POST mutation (unlike StatPath's GET), so it uses the same colon-verb
+    // form the other file mutations use (file:rename, file:copy) rather than
+    // reusing WriteFile's bare "/file" path. Comment lives on the http
+    // option, not the rpc line, so it does not become the published summary.
+    option (google.api.http) = { post: "/v1/servers/{id}/file:create" body: "*" };
+  }
+  rpc DeleteFile(DeleteFileRequest) returns (DeleteFileResponse) {
+    option (google.api.http) = { post: "/v1/servers/{id}/file:delete" body: "*" };
+  }
+  rpc RenamePath(RenamePathRequest) returns (RenamePathResponse) {
+    option (google.api.http) = { post: "/v1/servers/{id}/file:rename" body: "*" };
+  }
+  rpc Mkdir(MkdirRequest) returns (MkdirResponse) {
+    option (google.api.http) = { post: "/v1/servers/{id}/file:mkdir" body: "*" };
+  }
+  rpc CopyPath(CopyPathRequest) returns (CopyPathResponse) {
+    option (google.api.http) = { post: "/v1/servers/{id}/file:copy" body: "*" };
+  }
+  // Extract an already-uploaded archive into an existing folder — the
+  // migration-friendly counterpart to Import, which replaces the whole /data.
+  rpc ExtractArchive(ExtractArchiveRequest) returns (ExtractArchiveResponse) {
+    option (google.api.http) = { post: "/v1/servers/{id}/file:extract" body: "*" };
+  }
+  rpc StatPath(StatPathRequest) returns (StatPathResponse) {
+    option (google.api.http) = { get: "/v1/servers/{id}/file/stat" };
+  }
+  rpc CreateBackup(CreateBackupRequest) returns (Backup) {
+    option (google.api.http) = { post: "/v1/servers/{id}/backups" body: "*" };
+  }
+  rpc ListBackups(ListBackupsRequest) returns (ListBackupsResponse) {
+    option (google.api.http) = { get: "/v1/servers/{id}/backups" };
+  }
+  rpc RestoreBackup(RestoreBackupRequest) returns (RestoreBackupResponse) {
+    option (google.api.http) = { post: "/v1/servers/{id}/backups/{backup_id}:restore" body: "*" };
+  }
+  rpc DeleteBackup(DeleteBackupRequest) returns (DeleteBackupResponse) {
+    option (google.api.http) = { post: "/v1/servers/{id}/backups/{backup_id}:delete" body: "*" };
+  }
+  // Keep (kept: true) takes a backup out of rotation until it is unkept (kept:
+  // false): retention doesn't delete it, nor does a snapshot's 72-hour expiry,
+  // and it can't be deleted by hand until it is unkept. Deleting the server
+  // deletes it with the server's other backups; the free plan's removal of a
+  // server asleep for 30 days takes them off this list with the server, and
+  // after that only support can recover the world. Up to 3 per server; the
+  // account's owner only. Kept backups count toward the server's backup space,
+  // and keeping a daily one must leave room for the safety snapshot a restore
+  // takes first. kept is required. Idempotent: setting the state a backup
+  // already has changes nothing.
+  rpc SetBackupKept(SetBackupKeptRequest) returns (Backup) {
+    option (google.api.http) = { post: "/v1/servers/{id}/backups/{backup_id}:set-kept" body: "*" };
+  }
+  rpc SearchModpacks(SearchModpacksRequest) returns (SearchModpacksResponse) {
+    option (google.api.http) = { get: "/v1/catalog/modpacks" };
+  }
+  rpc GetModpackVersions(GetModpackVersionsRequest) returns (GetModpackVersionsResponse) {
+    option (google.api.http) = { get: "/v1/catalog/modpacks/{platform}/{project}/versions" };
+  }
+  rpc SearchProjects(SearchProjectsRequest) returns (SearchProjectsResponse) {
+    option (google.api.http) = { get: "/v1/catalog/projects" };
+  }
+  rpc BrowseProjects(BrowseProjectsRequest) returns (BrowseProjectsResponse) {
+    option (google.api.http) = { get: "/v1/catalog/projects/browse" };
+  }
+  rpc ListMinecraftVersions(ListMinecraftVersionsRequest) returns (ListMinecraftVersionsResponse) {
+    option (google.api.http) = { get: "/v1/minecraft/versions" };
+  }
+  rpc ListServerMods(ListServerModsRequest) returns (ListServerModsResponse) {
+    option (google.api.http) = { get: "/v1/servers/{id}/mods" };
+  }
+  rpc AddServerMod(AddServerModRequest) returns (AddServerModResponse) {
+    option (google.api.http) = { post: "/v1/servers/{id}/mods" body: "*" };
+  }
+  rpc RemoveServerMod(RemoveServerModRequest) returns (RemoveServerModResponse) {
+    option (google.api.http) = { post: "/v1/servers/{id}/mods:remove" body: "*" };
+  }
+  rpc ListModVersions(ListModVersionsRequest) returns (ListModVersionsResponse) {
+    option (google.api.http) = { get: "/v1/servers/{id}/mods/versions" };
+  }
+  rpc RetryInstall(RetryInstallRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/servers/{id}:retry-install" body: "*" };
+  }
+  rpc AdminGetStats(AdminGetStatsRequest) returns (AdminStatsResponse) {
+    option (google.api.http) = { get: "/v1/admin/stats" };
+  }
+  rpc AdminListAccounts(AdminListAccountsRequest) returns (AdminListAccountsResponse) {
+    option (google.api.http) = { get: "/v1/admin/accounts" };
+  }
+  rpc AdminListServers(AdminListServersRequest) returns (AdminListServersResponse) {
+    option (google.api.http) = { get: "/v1/admin/servers" };
+  }
+  rpc AdminAdjustWallet(AdminAdjustWalletRequest) returns (Wallet) {
+    option (google.api.http) = { post: "/v1/admin/accounts/{account_id}/wallet:adjust" body: "*" };
+  }
+  rpc AdminListContributions(AdminListContributionsRequest) returns (AdminListContributionsResponse) {
+    option (google.api.http) = { get: "/v1/admin/contributions" };
+  }
+  rpc AdminReviewContribution(AdminReviewContributionRequest) returns (Contribution) {
+    option (google.api.http) = { post: "/v1/admin/contributions/{id}:review" body: "*" };
+  }
+  rpc AdminSetAccountMaxRam(AdminSetAccountMaxRamRequest) returns (AccountLimits) {
+    option (google.api.http) = { post: "/v1/admin/accounts/{account_id}/max-ram" body: "*" };
+  }
+  rpc AdminSetAccountMaxServers(AdminSetAccountMaxServersRequest) returns (AccountLimits) {
+    option (google.api.http) = { post: "/v1/admin/accounts/{account_id}/max-servers" body: "*" };
+  }
+  rpc AdminSetAccountDiscount(AdminSetAccountDiscountRequest) returns (AccountLimits) {
+    option (google.api.http) = { post: "/v1/admin/accounts/{account_id}/discount" body: "*" };
+  }
+  rpc AdminSetServerDiskQuota(AdminSetServerDiskQuotaRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/admin/servers/{server_id}/disk-quota" body: "*" };
+  }
+  rpc AdminCreatePromo(AdminCreatePromoRequest) returns (AdminCreatePromoResponse) {
+    option (google.api.http) = { post: "/v1/admin/promos" body: "*" };
+  }
+  rpc AdminListPromos(AdminListPromosRequest) returns (AdminListPromosResponse) {
+    option (google.api.http) = { get: "/v1/admin/promos" };
+  }
+  rpc AdminProvisionNode(AdminProvisionNodeRequest) returns (AdminProvisionNodeResponse) {
+    option (google.api.http) = { post: "/v1/admin/fleet/provision" body: "*" };
+  }
+  rpc AdminListNodes(AdminListNodesRequest) returns (AdminListNodesResponse) {
+    option (google.api.http) = { get: "/v1/admin/nodes" };
+  }
+  rpc AdminFleetSpend(AdminFleetSpendRequest) returns (AdminFleetSpendResponse) {
+    option (google.api.http) = { get: "/v1/admin/fleet-spend" };
+  }
+  rpc AdminDisablePromo(AdminDisablePromoRequest) returns (AdminDisablePromoResponse) {
+    option (google.api.http) = { post: "/v1/admin/promos/{code}:disable" };
+  }
+  rpc AdminDeletePromo(AdminDeletePromoRequest) returns (AdminDeletePromoResponse) {
+    option (google.api.http) = { delete: "/v1/admin/promos/{code}" };
+  }
+  rpc AdminGetServer(AdminGetServerRequest) returns (AdminServer) {
+    option (google.api.http) = { get: "/v1/admin/servers/{id}" };
+  }
+  rpc AdminServerTimeline(AdminServerTimelineRequest) returns (AdminServerTimelineResponse) {
+    option (google.api.http) = { get: "/v1/admin/servers/{id}/timeline" };
+  }
+  rpc AdminServerMetrics(AdminServerMetricsRequest) returns (ServerMetrics) {
+    option (google.api.http) = { get: "/v1/admin/servers/{id}/metrics" };
+  }
+  rpc AdminGetServerLogs(AdminGetServerLogsRequest) returns (GetServerLogsResponse) {
+    option (google.api.http) = { get: "/v1/admin/servers/{id}/logs" };
+  }
+  // Admin ops (slice 3): server power/resize/plan/version overrides + account freeze.
+  rpc AdminResizeServerRam(AdminResizeServerRamRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/admin/servers/{server_id}:resize-ram" body: "*" };
+  }
+  rpc AdminServerPower(AdminServerPowerRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/admin/servers/{server_id}:power" body: "*" };
+  }
+  rpc AdminSetServerPlan(AdminSetServerPlanRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/admin/servers/{server_id}:set-plan" body: "*" };
+  }
+  rpc AdminSetServerVersion(AdminSetServerVersionRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/admin/servers/{server_id}:set-version" body: "*" };
+  }
+  rpc AdminSetAccountFrozen(AdminSetAccountFrozenRequest) returns (AdminSetAccountFrozenResponse) {
+    option (google.api.http) = { post: "/v1/admin/accounts/{account_id}:set-frozen" body: "*" };
+  }
+  // MigrateServer moves a hibernated server onto another node of the same
+  // region (node-rebalance, task 7). Admin-only: this operates on servers
+  // regardless of account ownership, so there is no ownership check here.
+  rpc MigrateServer(MigrateServerRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = { post: "/v1/admin/servers/{server_id}:migrate" body: "*" };
+  }
+  // Admin growth-dashboard analytics (slice 4): revenue/charges/signups time
+  // series, signup sources, paying-account roster, top spenders, free-funnel.
+  rpc AdminAnalytics(AdminAnalyticsRequest) returns (AdminAnalyticsResponse) {
+    option (google.api.http) = { get: "/v1/admin/analytics" };
+  }
+  // Admin analytics v2 (staff): explicit UTC range, period-over-period totals,
+  // per-category series, a unified activity feed and signup cohorts.
+  rpc AdminAnalyticsOverview(AdminAnalyticsOverviewRequest) returns (AdminAnalyticsOverviewResponse) {
+    option (google.api.http) = { get: "/v1/admin/analytics/overview" };
+  }
+  rpc AdminAnalyticsActivity(AdminAnalyticsActivityRequest) returns (AdminAnalyticsActivityResponse) {
+    option (google.api.http) = { get: "/v1/admin/analytics/activity" };
+  }
+  rpc AdminAnalyticsCohorts(AdminAnalyticsCohortsRequest) returns (AdminAnalyticsCohortsResponse) {
+    option (google.api.http) = { get: "/v1/admin/analytics/cohorts" };
+  }
+  // Discord — panel-facing (REST-exposed)
+  rpc CreateDiscordLinkCode(CreateDiscordLinkCodeRequest) returns (CreateDiscordLinkCodeResponse) {
+    option (google.api.http) = { post: "/v1/accounts/{account_id}/discord/link-code" body: "*" };
+  }
+  rpc GetDiscordLinkStatus(GetDiscordLinkStatusRequest) returns (GetDiscordLinkStatusResponse) {
+    option (google.api.http) = { get: "/v1/accounts/{account_id}/discord" };
+  }
+  rpc UnlinkDiscord(UnlinkDiscordRequest) returns (UnlinkDiscordResponse) {
+    option (google.api.http) = { post: "/v1/accounts/{account_id}/discord:unlink" body: "*" };
+  }
+  // Discord — bot-facing (gRPC only)
+  rpc RedeemDiscordLinkCode(RedeemDiscordLinkCodeRequest) returns (RedeemDiscordLinkCodeResponse) {}
+  rpc ResolveDiscordAccount(ResolveDiscordAccountRequest) returns (ResolveDiscordAccountResponse) {}
+  rpc ListPendingNotifications(ListPendingNotificationsRequest) returns (ListPendingNotificationsResponse) {}
+  rpc MarkNotificationsDelivered(MarkNotificationsDeliveredRequest) returns (MarkNotificationsDeliveredResponse) {}
+  // Discord community bot (B) — panel-facing (REST-exposed)
+  rpc CreateGuildLinkCode(CreateGuildLinkCodeRequest) returns (CreateGuildLinkCodeResponse) {
+    option (google.api.http) = { post: "/v1/servers/{server_id}/discord-guild/link-code" body: "*" };
+  }
+  rpc GetServerGuildBinding(GetServerGuildBindingRequest) returns (GetServerGuildBindingResponse) {
+    option (google.api.http) = { get: "/v1/servers/{server_id}/discord-guild" };
+  }
+  rpc UnbindGuildServer(UnbindGuildServerRequest) returns (UnbindGuildServerResponse) {
+    option (google.api.http) = { post: "/v1/servers/{server_id}/discord-guild:unbind" body: "*" };
+  }
+  // Discord community bot (B) — bot-facing (gRPC only)
+  rpc BindGuildServer(BindGuildServerRequest) returns (BindGuildServerResponse) {}
+  rpc RedeemGuildLinkCode(RedeemGuildLinkCodeRequest) returns (RedeemGuildLinkCodeResponse) {}
+  rpc GetGuildBindings(GetGuildBindingsRequest) returns (GetGuildBindingsResponse) {}
+  rpc ListBridgeBindings(ListBridgeBindingsRequest) returns (ListBridgeBindingsResponse) {}
+  rpc MarkGuildBindingBroken(MarkGuildBindingBrokenRequest) returns (MarkGuildBindingBrokenResponse) {}
+  rpc UpdateWhitelist(UpdateWhitelistRequest) returns (UpdateWhitelistResponse) {}
+  rpc SendChatMessage(SendChatMessageRequest) returns (SendChatMessageResponse) {}
+  rpc StreamServerLogs(StreamServerLogsRequest) returns (stream LogChunk) {}
+  // Subusers / account membership (ADR-0025)
+  rpc CreateInvite(CreateInviteRequest) returns (CreateInviteResponse) {
+    option (google.api.http) = { post: "/v1/accounts/{account_id}/invites" body: "*" };
+  }
+  rpc AcceptInvite(AcceptInviteRequest) returns (AcceptInviteResponse) {
+    option (google.api.http) = { post: "/v1/invites:accept" body: "*" };
+  }
+  rpc ListMembers(ListMembersRequest) returns (ListMembersResponse) {
+    option (google.api.http) = { get: "/v1/accounts/{account_id}/members" };
+  }
+  rpc RemoveMember(RemoveMemberRequest) returns (RemoveMemberResponse) {
+    option (google.api.http) = { delete: "/v1/accounts/{account_id}/members/{user_id}" };
+  }
+  rpc SetMemberRole(SetMemberRoleRequest) returns (SetMemberRoleResponse) {
+    option (google.api.http) = { post: "/v1/accounts/{account_id}/members/{user_id}:set-role" body: "*" };
+  }
+  rpc SetMemberServers(SetMemberServersRequest) returns (SetMemberServersResponse) {
+    option (google.api.http) = { post: "/v1/accounts/{account_id}/members/{user_id}:set-servers" body: "*" };
+  }
+  rpc ListInvites(ListInvitesRequest) returns (ListInvitesResponse) {
+    option (google.api.http) = { get: "/v1/accounts/{account_id}/invites" };
+  }
+  rpc RevokeInvite(RevokeInviteRequest) returns (RevokeInviteResponse) {
+    option (google.api.http) = { delete: "/v1/accounts/{account_id}/invites/{token}" };
+  }
+  rpc ListAccountAudit(ListAccountAuditRequest) returns (ListAccountAuditResponse) {
+    option (google.api.http) = { get: "/v1/accounts/{account_id}/audit" };
+  }
+  rpc ListMyAccounts(ListMyAccountsRequest) returns (ListMyAccountsResponse) {
+    option (google.api.http) = { get: "/v1/my-accounts" };
+  }
+  // Per-account API keys (owner-only)
+  rpc CreateApiKey(CreateApiKeyRequest) returns (CreateApiKeyResponse) {
+    option (google.api.http) = { post: "/v1/accounts/{account_id}/api-keys" body: "*" };
+  }
+  rpc ListApiKeys(ListApiKeysRequest) returns (ListApiKeysResponse) {
+    option (google.api.http) = { get: "/v1/accounts/{account_id}/api-keys" };
+  }
+  rpc RevokeApiKey(RevokeApiKeyRequest) returns (RevokeApiKeyResponse) {
+    option (google.api.http) = { delete: "/v1/accounts/{account_id}/api-keys/{id}" };
+  }
+  // CLI device-grant flow: approve a pending grant (owner-session only; keyDenied).
+  rpc ApproveDeviceCode(ApproveDeviceCodeRequest) returns (ApproveDeviceCodeResponse) {
+    option (google.api.http) = { post: "/v1/accounts/{account_id}/device-grants:approve" body: "*" };
+  }
+  // WhoAmI — any valid key may call this; returns the key's bound account + email.
+  rpc WhoAmI(WhoAmIRequest) returns (WhoAmIResponse) {
+    option (google.api.http) = { get: "/v1/whoami" };
+  }
+  // Servers the signed-in USER can see, split into own and shared (ADR-0084).
+  // Callable with a tta_ app token (scope servers:list); denied to ttk_ keys.
+  rpc ListMyServers(ListMyServersRequest) returns (ListMyServersResponse) {
+    option (google.api.http) = { get: "/v1/me/servers" };
+  }
+  // Consent + connected apps (ADR-0084): panel-session only (keyDenied, not app-allowlisted).
+  rpc GetDeviceGrant(GetDeviceGrantRequest) returns (GetDeviceGrantResponse) {
+    option (google.api.http) = { get: "/v1/me/device-grants/{user_code}" };
+  }
+  rpc ApproveAppDeviceCode(ApproveAppDeviceCodeRequest) returns (ApproveAppDeviceCodeResponse) {
+    option (google.api.http) = { post: "/v1/me/device-grants/{user_code}:approve" body: "*" };
+  }
+  rpc DenyDeviceCode(DenyDeviceCodeRequest) returns (DenyDeviceCodeResponse) {
+    option (google.api.http) = { post: "/v1/me/device-grants/{user_code}:deny" body: "*" };
+  }
+  rpc ListAppTokens(ListAppTokensRequest) returns (ListAppTokensResponse) {
+    option (google.api.http) = { get: "/v1/me/app-tokens" };
+  }
+  rpc RevokeAppToken(RevokeAppTokenRequest) returns (RevokeAppTokenResponse) {
+    option (google.api.http) = { delete: "/v1/me/app-tokens/{id}" };
+  }
+  // Templates — curated server templates (dev-platform)
+  rpc ListTemplates(ListTemplatesRequest) returns (ListTemplatesResponse) {
+    option (google.api.http) = { get: "/v1/templates" };
+  }
+  rpc CreateServerFromTemplate(CreateServerFromTemplateRequest) returns (Server) {
+    option (google.api.http) = { post: "/v1/templates/{template_id}:create" body: "*" };
+  }
+  // Audit log (Ф7)
+  rpc ListServerAudit(ListServerAuditRequest) returns (ServerAuditList) {
+    option (google.api.http) = { get: "/v1/servers/{id}/audit" };
+  }
+}

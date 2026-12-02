@@ -1,0 +1,113 @@
+---
+title: Deploy a plugin
+description: Upload a plugin jar via SFTP or the CLI, restart, and confirm it loaded.
+---
+
+import { Callout, Steps, Tabs } from 'nextra/components'
+
+# Deploy a plugin
+
+Get your built `.jar` onto a server, restart, and confirm it actually loaded. The CLI does all four
+steps for you; the manual SFTP path is there when you want control.
+
+## The fast path: `truetick deploy`
+
+If you're iterating on a plugin, the CLI dev-loop is the shortest route. `init` binds a project to a
+server (or creates an ephemeral one) and writes `truetick.toml`; `deploy` builds, uploads over SFTP,
+restarts, and **confirms the jar loaded by scanning the log**.
+
+<Steps>
+
+### Initialize the project
+
+```bash
+cd my-plugin
+# Bind to an existing server:
+truetick init --server my-smp
+# …or create a fresh metered dev server:
+truetick init --create --name "Dev" --ram 4096 --type PAPER --yes
+```
+
+`init` auto-detects your build: Gradle (`build.gradle`) → `gradle build` with artifact
+`build/libs/*.jar`, Maven (`pom.xml`) → `mvn -q package` with `target/*.jar`. It writes `truetick.toml`
+with the server id, target dir (`plugins` for Bukkit cores, `mods` for loaders), build command, and
+artifact glob.
+
+### Deploy
+
+```bash
+truetick deploy
+```
+
+This runs the build, uploads the newest matching jar over per-server SFTP (binary-safe, no size cap),
+restarts the server, then tails the post-restart log looking for an "Enabling &lt;PluginName&gt;" /
+"Done" line — or a stack trace. It prints `✓ … loaded` or `✗ … failed` accordingly and exits non-zero
+on failure, so it's CI-friendly. Each upload issues a new SFTP password for the server (see
+[below](#enable-sftp-and-get-credentials)), so an SFTP login saved in another client stops working.
+
+### Iterate
+
+```bash
+truetick dev
+```
+
+`dev` deploys once, then watches the artifact glob and redeploys (debounced) on every rebuild while
+tailing logs live. Ctrl-C to stop.
+
+</Steps>
+
+<Callout type="info">
+  `truetick.toml` fields: `server` (id), `target` (`plugins`|`mods`), `build` (command, optional),
+  `artifact` (glob), `on_deploy` (`restart`), `ephemeral` (true for `--create` servers). Full reference:
+  [CLI](/libraries/cli).
+</Callout>
+
+## The manual path: SFTP + restart + confirm
+
+If you'd rather drive it yourself, the building blocks are exposed over the API.
+
+<Steps>
+
+### Enable SFTP and get credentials
+
+`POST /v1/servers/{id}:enable-sftp` returns host/port/username/password (scope `files:write`):
+
+```typescript
+const cred = await client.servers.enableSftp("my-smp");
+// { host, port, username, password } — upload your jar to plugins/<file>.jar
+```
+
+Each call issues a new password and the previous one stops working, a login saved in an SFTP client
+included; `truetick deploy` and `truetick files put` make this call on every upload.
+
+Upload the jar to `plugins/yourplugin.jar` (or `mods/` for a mod loader) with any SFTP client. For
+small text files you can also use the file API (`files.write`), but jars are binary — prefer SFTP.
+
+### Restart to load it
+
+```typescript
+await client.servers.restart("my-smp");
+```
+
+### Confirm it loaded
+
+Read the post-restart log and look for the enable line:
+
+```typescript
+const { lines } = await client.servers.recentLogs("my-smp", { tail: 200 });
+const loaded = lines.some((l) => /Enabling\s+YourPlugin\b/i.test(l));
+const errored = lines.some((l) => /Exception|Caused by:|Could not load/i.test(l));
+console.log(loaded ? "loaded ✓" : errored ? "failed ✗" : "still starting…");
+```
+
+</Steps>
+
+<Callout type="warning">
+  **Plugins vs mods.** Bukkit-family cores (`PAPER`, `PURPUR`) load `.jar` files from `plugins/`, and so
+  does a `VELOCITY` proxy, for Velocity plugins. Mod loaders (`FABRIC`, `FORGE`, `NEOFORGE`) load from
+  `mods/`, and a Bukkit plugin won't run on them (and vice-versa). For published projects on Paper,
+  Purpur or a mod loader, prefer [managed mods](/concepts/mods) (`mods.add`) so installs are reconciled
+  for you; on Velocity, uploading the jar is the only way. If you keep a saved SFTP login for the
+  proxy, upload with **Upload .jar** in the panel (up to 100 MB) instead of the SFTP path above: it
+  leaves the SFTP password alone.
+</Callout>

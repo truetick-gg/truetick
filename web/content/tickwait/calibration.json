@@ -1,0 +1,81 @@
+{
+  "capturedAt": "2026-10-11",
+  "machine": "our DEV box — an OVH VPS with 4 vCPUs (Intel Core Processor, Haswell), Ubuntu 24.04, kernel 6.8.0-134-generic, cgroup v2",
+  "kernel": {
+    "windowMs": 5000,
+    "what": "One busy loop in a container pinned to one CPU — the kernel counters TickWait reads",
+    "runs": [
+      {
+        "label": "Alone on its core",
+        "runtimeMs": 5003,
+        "waitMs": 4,
+        "throttledMs": 0
+      },
+      {
+        "label": "Sharing the core with another container",
+        "runtimeMs": 2502,
+        "waitMs": 2503,
+        "throttledMs": 0
+      },
+      {
+        "label": "Alone, limited to a quarter of a core",
+        "runtimeMs": 1249,
+        "waitMs": 3749,
+        "throttledMs": 3748
+      }
+    ]
+  },
+  "overhead": {
+    "readUs": 3.1,
+    "readsPerTick": 2,
+    "samplerMsPerSecond": 0.9,
+    "how": "one read of the main thread's schedstat, timed over 500,000 reads, three runs; the sampler thread's own schedstat read twice, 120 s apart, on Paper 1.21.11 with 256 villagers"
+  },
+  "paper": {
+    "what": "Paper 1.21.11 with 256 villagers on one CPU, running TickWait — its last 60 seconds in each setup",
+    "runs": [
+      {
+        "label": "Alone on its core",
+        "waitPerSecondMs": 14.2,
+        "waitShare": 0.04,
+        "capShare": 0,
+        "selfShare": 0.88,
+        "outsideShare": 0.12,
+        "tickMs": 18.5,
+        "tickWorkMs": 17.4,
+        "tickWaitMs": 0.7,
+        "tps": 20.0
+      },
+      {
+        "label": "Same, with another container busy on that core",
+        "waitPerSecondMs": 452,
+        "waitShare": 0.57,
+        "capShare": 0,
+        "selfShare": 0.12,
+        "outsideShare": 0.88,
+        "tickMs": 42.0,
+        "tickWorkMs": 17.6,
+        "tickWaitMs": 23.9,
+        "tps": 18.6
+      },
+      {
+        "label": "Same, no neighbour, limited to half a core",
+        "waitPerSecondMs": 60.8,
+        "waitShare": 0.15,
+        "capShare": 0.67,
+        "selfShare": 0.27,
+        "outsideShare": 0.05,
+        "tickMs": 19.4,
+        "tickWorkMs": 15.9,
+        "tickWaitMs": 2.9,
+        "tps": 20.0
+      }
+    ]
+  },
+  "testedOn": [
+    "Paper 1.21.11 on Java 25 — per-second and per-tick split",
+    "Purpur 1.21.11 on Java 25 — per-second and per-tick split",
+    "Spigot 1.21.11 on Java 25 — per-second split",
+    "Paper 1.8.8 (PaperSpigot build 445) on Java 8 — per-second split"
+  ]
+}

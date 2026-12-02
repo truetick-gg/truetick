@@ -1,0 +1,26 @@
+{
+  "id": "extra-ports",
+  "kind": "backend",
+  "golden": {
+    "merge": "db8ced9768471194ae148e31c7a04ec2d6683ffd",
+    "parent": "b4ced941c681b82313563571824406b42006eed8"
+  },
+  "specPath": "docs/superpowers/specs/2026-06-21-extra-ports-design.md",
+  "oracle": {
+    "addedTestFiles": [
+      "internal/api/extraports_test.go",
+      "internal/provision/extraports_test.go"
+    ]
+  },
+  "needsPostgres": false,
+  "honestyTask": false,
+  "oracleClean": true,
+  "blastRadius": [
+    "internal/api/extraports.go",
+    "internal/provision/provision.go",
+    "internal/provision/env.go",
+    "internal/lifecycle/engine.go",
+    "internal/registry/registry.go",
+    "internal/api/service.go"
+  ]
+}

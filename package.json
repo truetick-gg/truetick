@@ -1,0 +1,10 @@
+{
+  "name": "truetick-packages",
+  "private": true,
+  "description": "npm workspaces for the published TrueTick packages (@truetick/sdk, @truetick/cli, @truetick/mcp). Not published itself.",
+  "workspaces": [
+    "sdk",
+    "cli",
+    "mcp"
+  ]
+}

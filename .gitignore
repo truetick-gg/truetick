@@ -1,0 +1,67 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Secrets / env
+.env
+.env.*
+!.env.example
+!.env.prod.example
+.env.prod
+*.pem
+*.key
+secrets/
+
+# Build / output
+dist/
+build/
+out/
+target/
+*.log
+*.exe
+
+# Generated OpenAPI intermediate (committed artifact is docs-site/public/openapi.json)
+gen/openapi/
+
+# Local runtime config (use config.example.yaml as the tracked template)
+/config.yaml
+# Prod runtime config (use config.prod.example.yaml as the tracked template)
+/config.prod.yaml
+# EU agent runtime config (use config.agent.prod.example.yaml as the tracked template)
+/config.agent.yaml
+
+# Cross-compiled tool binaries built to repo root (no extension)
+/mcping
+/boottime
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Runtime / data
+data/
+/_data/
+/_backups/
+tmp/
+*.sqlite
+*.sqlite3
+
+# build artifacts
+*.exe~
+
+
+# wrangler / cloudflare worker local files (deploy/cf-proxy)
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+
+
+
+# Local dev data (config.local.yaml points here)
+/_localdata/
+/_localbackups/
+/_qadata/
+/_qabackups/

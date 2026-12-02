@@ -1,0 +1,28 @@
+{
+  "id": "edge-proxy-split",
+  "kind": "backend",
+  "golden": {
+    "merge": "52cc17c47d158741871b5d14657c889ed6eda619",
+    "parent": "73c6d16aeacd226788bcddb3b7fd02ac6fe85a98"
+  },
+  "specPath": "docs/superpowers/specs/2026-06-23-edge-proxy-split-zero-downtime-deploy-design.md",
+  "oracle": {
+    "addedTestFiles": [
+      "cmd/controlplane/edge_test.go",
+      "internal/edgesvc/server_test.go",
+      "internal/idle/export_test.go",
+      "internal/provision/heap_test.go"
+    ]
+  },
+  "needsPostgres": false,
+  "honestyTask": false,
+  "oracleClean": true,
+  "blastRadius": [
+    "internal/edgesvc/server.go",
+    "internal/provision/heap.go",
+    "internal/idle/monitor.go",
+    "cmd/controlplane/edge.go",
+    "cmd/controlplane/edgeadapters.go",
+    "internal/api/metrics.go"
+  ]
+}

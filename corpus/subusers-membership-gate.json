@@ -1,0 +1,24 @@
+{
+  "id": "subusers-membership-gate",
+  "kind": "backend",
+  "golden": {
+    "merge": "b70d42f04c21857f5a51415ed064b115ca9c9dfd",
+    "parent": "5971060e073f891b78ef7d5cb40a3bf13afd6155"
+  },
+  "specPath": "docs/superpowers/specs/2026-06-15-subusers-membership-design.md",
+  "oracle": {
+    "addedTestFiles": [
+      "internal/api/members_fake_test.go",
+      "internal/api/membership_gate_test.go",
+      "internal/api/owner_gate_test.go"
+    ]
+  },
+  "needsPostgres": false,
+  "honestyTask": false,
+  "oracleClean": true,
+  "blastRadius": [
+    "internal/api/caller.go",
+    "internal/api/billing.go",
+    "internal/api/service.go"
+  ]
+}

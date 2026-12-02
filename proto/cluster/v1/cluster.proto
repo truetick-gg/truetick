@@ -1,0 +1,870 @@
+syntax = "proto3";
+package cluster.v1;
+option go_package = "mchost/internal/genpb/cluster/v1;clusterv1";
+
+// ServerSpec — полный desired-spec, который control шлёт агенту (агент DB-less).
+message ServerSpec {
+  string id = 1;
+  string hostname = 2;
+  string container = 3;
+  string account_id = 4;
+  int32  ram_mb = 5;
+  string type = 6;
+  string version = 7;
+  string modpack_platform = 8;
+  string modpack_ref = 9;
+  string modpack_version = 10;
+  string plan = 11;
+  string motd = 12;
+  map<string, string> properties = 13;
+  int32  idle_timeout_minutes = 14;
+  string addr = 15;  // runtime host:port; propagated so a DB-less agent survives restart
+  string node_id = 16;  // owning node; a DB-less agent needs it so RunningAllocationForNode counts correctly
+  repeated PortSpec ports = 17;
+  repeated ModSpec mods = 18;
+  bool   sftp_enabled = 19;
+  string sftp_password_hash = 20;
+  string perf_preset = 21;  // perf-preset version ('' = none); agent needs it to seed configs + set JVM flags
+  // INVERTED on the wire: true = joins may NOT wake this server (manual start
+  // only). Inverted so an older control that predates the field (sends 0)
+  // reads as "wake allowed" — today's behavior, fail-open. DB stores the
+  // positive wake_on_join; only this wire field is inverted.
+  bool wake_on_join_disabled = 22;
+  // Unix seconds of baked_at; 0 = never baked. Without this every spec PUT
+  // reset the agent's Baked flag to false, so the bake loop re-baked every
+  // hibernated server after each agent restart AND after every spec delta
+  // (2026-07-12 EU bake-churn incident: user-visible running/hibernated
+  // flapping + meter ticks billed against system bakes). Older control
+  // (sends 0) keeps today's behavior.
+  int64 baked_at_unix = 23;
+  // Extra hostnames that must ALSO resolve to this server (region-less
+  // hostnames, ADR-0046): the legacy per-node <slug>.<node>.truetick.gg form
+  // kept as a permanent alias so players' saved addresses keep working.
+  // Without this the agent — which is DB-less and resolves players purely from
+  // this spec — only knows `hostname`, so on agent nodes (EU/na-2) every legacy
+  // address died the moment the control-plane rewrote the primary
+  // (2026-07-16 incident: dual-address worked on the control node only).
+  // Older control (sends nothing) → empty → today's single-hostname behavior.
+  repeated string hostname_aliases = 24;
+  // Unix seconds of the moment the OWNER asked for a server-jar update; 0 = no
+  // request. Time-boxed on the agent side (provision.buildUpdateWindow): only a
+  // fresh marker opens itzg's networked install path. Everything else — every
+  // player wake — boots the jar already on disk, so a vendor API outage can no
+  // longer block a wake (2026-07-16: fill.papermc.io 502). Older control (sends
+  // 0) reads as "no request" → the safe, network-free path.
+  int64 build_update_requested_at_unix = 25;
+  // Server-networks (ADR-0050): "" = not attached to any network. The agent
+  // does not resolve networks itself (phase 1b) — carried here purely so the
+  // field survives a DB-less agent's restart (WatchServers rehydrate), same
+  // reason hostname_aliases/perf_preset ride the spec.
+  string network_id = 26;
+  bool public_join_disabled = 27;
+  // Node-local Velocity edge port this backend is reachable on once attached
+  // to a network (ADR-0050 phase 1b port-routing); 0 = not attached / no
+  // port allocated yet. The agent does not resolve networks itself — carried
+  // here purely so the field survives a DB-less agent's restart (WatchServers
+  // rehydrate), same reason network_id above rides the spec.
+  int32 network_port = 28;
+  // Anchor proxy server id of the network this backend belongs to
+  // (server-networks phase 1c); "" when network_id == "" or control couldn't
+  // resolve it. The agent is DB-less and cannot look up server_networks
+  // itself (same reason network_id/network_port above ride the spec) — this
+  // is what lets it locate the proxy's local forwarding.secret file
+  // (<dataRoot>/<network_proxy_id>/forwarding.secret) to verify a forwarded
+  // session, without a wire round-trip to control at resolve time (1b
+  // same-node invariant: the proxy's secret file lives on the SAME node's
+  // disk as this backend).
+  string network_proxy_id = 29;
+  // Geyser+Floodgate bundle. The agent is DB-less and builds the container env
+  // itself, so the flag has to ride the spec — otherwise crossplay works on the
+  // control node only (same class as the 2026-07-16 hostname_aliases incident).
+  bool bedrock_crossplay = 30;
+  // Public port an EXTERNAL proxy (another host) dials to reach this backend,
+  // bound 0.0.0.0 on this node's edge (2026-07-21 external-backend design);
+  // 0 = off. Rides the spec so a DB-less agent keeps the binding across a
+  // restart, same reason network_port above rides it.
+  int32 external_backend_port = 31;
+  // Network composition (server-networks, network-config-ownership Task 3):
+  // this proxy's own-node view of the network — every backend living on the
+  // SAME node as this VELOCITY proxy, as (name, port) pairs. The agent will
+  // render these into velocity.toml's [servers] managed block (a later
+  // task); carried here now so the field survives a DB-less agent's restart,
+  // same reason network_id/network_proxy_id above ride the spec. Not a DB
+  // column — control computes it at push time
+  // (clustersvc/controlserver.go's specForWatch) from
+  // Store.BackendsOnNode(network_id, node_id), same technique
+  // network_proxy_id uses. Always empty for a non-VELOCITY server (a backend
+  // does not need its network's composition) and for an unnetworked server.
+  repeated NetworkMember network_members = 32;
+  // Velocity forwarding-auth mode for this server's network: "premium" |
+  // "offline" | "". "" is a legitimate state meaning "not networked" — it is
+  // ALSO, until network-config-ownership Task 6 adds the backing
+  // server_networks.auth_mode column, the value for every networked server
+  // too (nothing populates this field yet). Exists now purely so the wire
+  // shape and the SpecFromStore/StoreFromSpec round-trip are ready before
+  // Task 6 wires a real source.
+  string network_auth_mode = 33;
+  // network_members_complete distinguishes "no members" from "couldn't build
+  // the member list" — the same problem tps_source/tick_live/players_live
+  // solve for StatsSample below. false means network_members MUST NOT be
+  // trusted (a BackendsOnNode store error, or a GetServer miss on any one of
+  // the ids it returned — a PARTIAL list is more dangerous than an empty one,
+  // since the agent's velocity.toml renderer (a later task) reads an empty
+  // [servers] managed block as "no backends", silently stranding a live
+  // proxy's players). true only when every member resolved cleanly. The
+  // renderer must leave the managed block untouched when this is false,
+  // rather than rendering whatever partial/empty list happens to be here.
+  bool network_members_complete = 34;
+}
+
+// NetworkMember is one Velocity proxy's view of a single network backend: the
+// key the agent renders under velocity.toml's [servers] table, and the
+// node-local edge port (ServerSpec.network_port on that backend's own spec)
+// the proxy dials to reach it. The owner never types these — the agent owns
+// rendering the managed block from this list.
+message NetworkMember {
+  string name = 1;
+  int32  port = 2;
+}
+
+message PortSpec {
+  int32 slot = 1;
+  string proto = 2;           // "tcp" | "udp"
+  int32 container_port = 3;
+  string label = 4;
+}
+message ModSpec {
+  string source = 1;          // "modrinth" | "curseforge"
+  string project_id = 2;
+  string name = 3;
+  string version_spec = 4;    // "" = newest
+}
+
+// StartAsync/Restart/Provision несут полный spec.
+message StartRequest {
+  ServerSpec spec = 1;
+  // fresh: the server is being CREATED (CreateServer) — anything already at
+  // its data dir or backup dir on the node belongs to someone else and is
+  // moved aside to <root>/.orphans/ before the container is created
+  // (provision.ProvisionFresh). Only NodeService.Provision reads it, and the
+  // control plane sets it only on a create — never for a re-provision, a
+  // move's target or a restore, where the data dir IS the server's own. An
+  // agent older than the field ignores it (proto3) and provisions as before.
+  bool fresh = 2;
+}
+message IdRequest { string id = 1; }                 // Hibernate/Deprovision/ResetWorld — по id
+// CreateBackupRequest is IdRequest plus the backup's kind (backup.Kind*):
+// "preop" labels the archive as an operation's safety snapshot, which the
+// offsite mirror must never pick (ADR-0102 §6). Wire-compatible with
+// IdRequest — field 1 is the same id.
+message CreateBackupRequest { string id = 1; string kind = 2; }
+// RenameServerRequest re-keys a STOPPED server on this node (ADR-0083).
+message RenameServerRequest { string old_id = 1; string new_id = 2; }
+message Empty {}
+
+message ServerAddr { string addr = 1; }              // "127.0.0.1:port" на агенте
+message CapacitySnapshot {
+  double cores_usable = 1;
+  double cores_used = 2;
+  int32  ram_usable_mb = 3;
+  int32  ram_used_mb = 4;
+  int32  active_servers = 5;
+  double cpus_per_server = 6;
+  // free_wake_attempts/free_wake_busy are the collision-rate counters (scale-up
+  // spec §3.4): cumulative since process start, node-local, reset on restart.
+  // free_wake_attempts counts every free-plan admission that reached the
+  // capacity gate; free_wake_busy counts only the subset refused because the
+  // free pool's cores were full (not RAM-path refusals). Operators diff
+  // successive readings to compute a rate.
+  uint64 free_wake_attempts = 7;
+  uint64 free_wake_busy = 8;
+  // paid_wake_attempts/paid_wake_busy are the peak-pressure counters (spec
+  // §2.6): cumulative since process start, node-local, reset on restart.
+  // paid_wake_attempts counts every paid-plan admission that reached the
+  // capacity gate; paid_wake_busy counts refusals on EITHER path — cores OR
+  // RAM (for paid, both mean "node full"; contrast free_wake_busy above,
+  // which deliberately excludes RAM-path refusals).
+  uint64 paid_wake_attempts = 9;
+  uint64 paid_wake_busy = 10;
+  // paid_cores_used/free_cores_used are the disjoint split of cores_used;
+  // free_pool_cores mirrors the node's configured free budget (ADR-0042 —
+  // formerly control-local fields). Added 2026-07-24: the W2 capacity-buffer
+  // monitor computes a region's free PAID capacity from this split, and
+  // without it on the wire remote (agent) nodes read as zero-used, leaving
+  // the monitor blind to their pressure. Old agents send zeros (same as the
+  // pre-fix behavior); old controls ignore the fields — rolling-safe.
+  double paid_cores_used = 11;
+  double free_cores_used = 12;
+  double free_pool_cores = 13;
+  // recent_paid_refusals names the servers behind paid_wake_busy — the last
+  // few paid admissions this node actually refused, newest last. The counter
+  // alone says "a paying wake was refused somewhere on this node" and nothing
+  // more: on an agent node the refusal never crosses to the control plane at
+  // all (a player's join goes edge -> the agent's own EdgeService ->
+  // the agent's local lifecycle.admit), so without this list the operator
+  // alert can name a region and a node but never the server that failed to
+  // start. Bounded ring (paidRefusalRingSize) — a diagnostic tail, not a log.
+  // Old agents send none; the control side then falls back to the
+  // counter-only alert text — rolling-safe in both directions.
+  repeated PaidRefusal recent_paid_refusals = 14;
+  // busy_cores/max_throttle_pct/contention_at_unix are the node's CONTENTION
+  // reading (spec 2026-09-09 §3.1.3): Σ actual cores of every running game
+  // container at the newest stats scrape, the worst per-container cgroup
+  // throttle (% of CFS periods) in that set, and when it was taken. The
+  // capacity fields above are RESERVATIONS; these are measurements — the
+  // contention detector in capwatch compares the two. Old agents send zeros
+  // (= no reading, never "idle"); the control side keys on contention_at_unix.
+  double busy_cores = 15;
+  double max_throttle_pct = 16;
+  int64  contention_at_unix = 17;
+  // curseforge_enabled: может ли ЭТА нода провижить CurseForge-спеку
+  // (CF_API_KEY задан). ADR-0079. Агент на старом билде поля не шлёт, и
+  // proto3-ноль (false) читается control-плейном как «не подтверждено» →
+  // отказ, а не как разрешение.
+  bool curseforge_enabled = 18;
+}
+
+// PaidRefusal is one paid-plan admission this node refused for capacity.
+message PaidRefusal {
+  // seq is the value paid_wake_busy took when this refusal happened, so it is
+  // monotonic per node process and lets the control side consume entries
+  // exactly once (it keeps the last seq it saw per node) instead of guessing
+  // from wall-clock. Resets to 0 with the counter when the agent restarts.
+  uint64 seq = 1;
+  string server_id = 2;
+  string plan = 3;            // "metered" | "flat" (never "free" — free refusals are a separate pool)
+  int32  ram_mb = 4;          // RAM the refused server asked for
+  double cpus = 5;            // cores the refused server asked for (its RAM tier)
+  string reason = 6;          // "cores" | "ram" — which budget was full
+  int64  at_unix = 7;         // refusal instant, node clock
+}
+
+// NodeService — агент отдаёт, control зовёт (по node_id через Router).
+service NodeService {
+  rpc Provision(StartRequest) returns (ServerAddr);
+  rpc Deprovision(IdRequest) returns (Empty);
+  // DeprovisionKeepBackup removes the container + data dir like Deprovision,
+  // but preserves the server's backup directory (Task B5 free-tier reaper:
+  // backup-then-delete must not destroy the backup it just took before the
+  // nightly offsite-mirror cron can copy it to R2).
+  rpc DeprovisionKeepBackup(IdRequest) returns (Empty);
+  // RenameServer moves a stopped server's container (renamed, never
+  // recreated), data dir, backup dir and agent entry (same runtime addr) from
+  // old_id to new_id. Idempotent in both directions. Old agents answer
+  // Unimplemented — the control side refuses the rename before touching
+  // anything (ADR-0083).
+  rpc RenameServer(RenameServerRequest) returns (Empty);
+  rpc StartAsync(StartRequest) returns (Empty);
+  rpc Hibernate(IdRequest) returns (Empty);
+  rpc Restart(StartRequest) returns (Empty);
+  // Async power ops (panel-facing): submit returns immediately, the node
+  // runs the stop (or stop+start) in the background. Old agents answer
+  // Unimplemented — the control side falls back to the blocking RPCs.
+  rpc HibernateAsync(IdRequest) returns (Empty);
+  rpc RestartAsync(StartRequest) returns (Empty);
+  rpc GetCapacity(Empty) returns (CapacitySnapshot);
+
+  // Remote management (B2a)
+  rpc ListFiles(FilesListRequest) returns (FilesListResponse);
+  rpc ReadFile(FileRefRequest) returns (ReadFileResponse);
+  rpc WriteFile(WriteFileRequest) returns (Empty);
+  // CreateFile is WriteFile's exclusive-create twin (S2b-2c): refuses instead
+  // of silently truncating when path is already occupied. An agent older
+  // than this RPC answers Unimplemented — the control side maps that to
+  // "node is updating", never a silent overwrite (the reason this is a new
+  // RPC and not a field on WriteFileRequest: an old agent ignores an unknown
+  // proto3 field and overwrites anyway).
+  rpc CreateFile(CreateFileRequest) returns (Empty);
+  rpc DeleteFile(FileRefRequest) returns (Empty);
+  // StatPath measures a subtree on THIS node — routed per-server like the other
+  // file RPCs, since only the owning node can see the bytes. Agents older than
+  // this RPC answer Unimplemented, which the control side surfaces as "node is
+  // updating", never as a zero count.
+  rpc StatPath(FileRefRequest) returns (StatPathResponse);
+  // GetServerBuild reads the jar actually installed on THIS node's disk. Routed
+  // per-server like the file RPCs because only the owning node can see it.
+  // Takes the full spec (like StartAsync/Restart), not just an id: the agent's
+  // own AgentStore copy of the spec can be stale (UpdateServerVersion is a pure
+  // DB write that never pushes a spec — see api/service.go), so the manifest
+  // must be validated against the caller's current spec, not a possibly-days-old
+  // local one (Task 5 review Finding 1).
+  rpc GetServerBuild(StartRequest) returns (ServerBuildInfo);
+  rpc RunCommand(RunCommandReq) returns (RunCommandResp);
+  rpc ServerLogs(ServerLogsReq) returns (ServerLogsResp);
+  rpc ResetWorld(IdRequest) returns (Empty);
+  rpc BeginInstall(StartRequest) returns (BeginInstallResp);
+  // DirSize measures the server's data dir on THIS node — routed per-server for
+  // the same reason as the file RPCs: only the owning node can see the bytes.
+  // The disk-quota sweep (ADR-0020 §3) runs on the control node and used to
+  // measure its OWN filesystem for every server, so every server on an agent
+  // node was recorded as 0 MB — quota unenforced and a fabricated 0 shown in
+  // the panel (2026-07-26). Old agents answer Unimplemented, which the sweep
+  // treats as "unknown" (records nothing), never as zero.
+  rpc DirSize(IdRequest) returns (DirSizeResp);
+  // Diagnose collects one lag diagnosis ON THE NODE THAT RUNS THE SERVER.
+  // Routed like DirSize and the file RPCs: the instruments (container stats,
+  // the JVM exporter, RCON) only exist where the container is.
+  rpc Diagnose(DiagnoseReq) returns (DiagnosticSnapshot);
+  // CreateBackup's request carries the backup's kind (backup.Kind*) so the
+  // node can label an operation's safety snapshot for the offsite mirror
+  // (ADR-0102 §6, R-N4 B6). Field 1 is IdRequest's: an agent built before
+  // the field reads the id and ignores the kind.
+  rpc CreateBackup(CreateBackupRequest) returns (BackupMeta);
+  // CreateTransferSnapshot snapshots the server's data dir to an archive
+  // WITHOUT persisting backup metadata and WITHOUT running retention pruning
+  // — unlike CreateBackup, which (via backup.Manager.Create on this node)
+  // inserts a row into this node's own metadata store and then deletes
+  // whatever is beyond retention. Used by servermove.Move purely as a
+  // transport mechanism to copy the LIVE world onto a target node; it must
+  // never be a customer-visible restore point. Routing a server-move's
+  // transient snapshot through CreateBackup on a server already at its
+  // retention limit would delete the customer's OLDEST real backup to make
+  // room for the ephemeral one (node-rebalance task-6 review, 2026-07-30).
+  rpc CreateTransferSnapshot(IdRequest) returns (BackupMeta);
+  rpc ListBackups(IdRequest) returns (BackupList);
+  rpc RestoreBackup(BackupRefRequest) returns (Empty);
+  rpc DeleteBackup(BackupRefRequest) returns (Empty);
+
+  // Streaming binary transfer (B2b)
+  rpc DownloadBackup(BackupRefRequest) returns (stream FileChunk);
+  // DownloadFile streams a regular file under the server's data dir.
+  rpc DownloadFile(FileRefRequest) returns (stream FileChunk);
+  rpc ImportWorld(stream WorldChunk) returns (Empty);
+  // A world import in two phases (R-N4 B7b, ADR-0102): StageWorldImport
+  // extracts the uploaded archive beside the server's data dir — the
+  // extraction is its validation — and leaves the data dir alone; the control
+  // plane snapshots the data dir, then CommitWorldImport swaps the staged files
+  // in (refused while the container runs, NotFound when nothing is staged), or
+  // DiscardWorldImport drops them. An agent built before these answers
+  // Unimplemented; ImportWorld stays for a control plane built before them.
+  rpc StageWorldImport(stream WorldChunk) returns (Empty);
+  rpc CommitWorldImport(IdRequest) returns (Empty);
+  rpc DiscardWorldImport(IdRequest) returns (Empty);
+  rpc ImportServerData(stream DataDirChunk) returns (Empty);
+  // ImportBackup принимает ОДИН архив бэкапа и кладёт его в <backupRoot>/<id>/
+  // под именем, производным от backup_id. Нужен переезду сервера между нодами:
+  // архивы лежат на ноде, а строки backups переживают смену node_id.
+  rpc ImportBackup(stream BackupChunk) returns (Empty);
+  rpc UploadMod(stream UploadChunk) returns (Empty);
+
+  // File mutation helpers (B2c)
+  rpc RenameFile(RenameRequest) returns (Empty);
+  rpc Mkdir(FileRefRequest) returns (Empty);
+  rpc CopyFile(CopyRequest) returns (CopyResponse);
+  // ExtractArchive unpacks an archive that ALREADY lives under the server's
+  // /data into a folder next to it, merging with what's already there.
+  rpc ExtractArchive(ExtractArchiveReq) returns (ExtractArchiveResp);
+
+  // DB provisioning (B3)
+  rpc CreateDatabase(CreateDatabaseReq) returns (CreateDatabaseResp);
+  rpc DropDatabase(DropDatabaseReq) returns (Empty);
+  rpc RotateDatabasePassword(RotateDatabasePasswordReq) returns (Empty);
+}
+
+// B2a: Files
+message FilesListRequest {
+  string server_id = 1;
+  string path = 2;
+}
+message FileEntry {
+  string name = 1;
+  bool   is_dir = 2;
+  int64  size = 3;
+  // Unix seconds; 0 = this node did not report one.
+  int64  mod_time = 4;
+}
+message FilesListResponse {
+  repeated FileEntry entries = 1;
+}
+
+message StatPathResponse {
+  int64 files = 1;
+  int64 dirs = 2;
+  int64 bytes = 3;
+  bool  truncated = 4;
+}
+message FileRefRequest {
+  string server_id = 1;
+  string path = 2;
+}
+message ReadFileResponse {
+  bytes content = 1;
+  bool  truncated = 2;
+}
+message WriteFileRequest {
+  string server_id = 1;
+  string path = 2;
+  bytes  content = 3;
+}
+message CreateFileRequest {
+  string server_id = 1;
+  string path = 2;
+  bytes  content = 3;
+}
+
+// ServerBuildInfo is what is installed on disk right now. Empty build = nothing
+// provably installed (never baked, version just changed, custom jar) — the
+// caller must then claim nothing about the build.
+message ServerBuildInfo {
+  string build = 1;
+  string jar = 2;
+}
+
+// B2c: File mutation helpers
+message RenameRequest { string server_id = 1; string from = 2; string to = 3; }
+message CopyRequest   { string server_id = 1; string from = 2; string to = 3; int64 max_bytes = 4; }
+message CopyResponse  { int64 copied = 1; }
+
+// ExtractArchive: archive_path and dest_dir are relative to the server's
+// data dir ("" dest_dir = the root). cap_bytes/max_entries are computed by
+// the control plane and travel down as-is — the node clamps them to its own
+// ceiling but never invents a value of its own (2026-09-06 incident: an
+// agent that threw away a caller-supplied cap and re-derived its own let the
+// same file behave differently depending on which node the server lived on).
+message ExtractArchiveReq {
+  string server_id = 1;
+  string archive_path = 2;
+  string dest_dir = 3;
+  int64  cap_bytes = 4;
+  int32  max_entries = 5;
+}
+message ExtractArchiveResp {
+  int64 files = 1;
+  int64 dirs = 2;
+  int64 bytes = 3;
+}
+
+// B3: DB provisioning
+message CreateDatabaseReq {
+  string server_id = 1;
+  string db_name   = 2;
+  string db_user   = 3;
+  string password  = 4;
+}
+message CreateDatabaseResp {
+  string host = 1;
+  int32  port = 2;
+}
+message DropDatabaseReq {
+  string server_id = 1;
+  string db_name   = 2;
+  string db_user   = 3;
+}
+message RotateDatabasePasswordReq {
+  string server_id = 1;
+  string db_user   = 2;
+  string password  = 3;
+}
+
+// B2a: Console
+message RunCommandReq {
+  string server_id = 1;
+  string command = 2;
+  // prefer_console asks the node to deliver the command through the container's
+  // console-in pipe (the server's real console) instead of RCON, so a plugin's
+  // asynchronous reply lands in the server log instead of being dropped with the
+  // RCON session. The node falls back to RCON when the container has no pipe.
+  // An agent older than this field ignores it and answers over RCON.
+  bool prefer_console = 3;
+}
+message RunCommandResp {
+  string output = 1;
+  // delivery is "console" or "rcon" — how the command was actually delivered.
+  // EMPTY means an agent older than this field: read it as "rcon", never as
+  // "unknown" and never as "console".
+  string delivery = 2;
+}
+
+// L3: Logs
+message ServerLogsReq  { string server_id = 1; string cursor = 2; int32 tail = 3; }
+message ServerLogsResp { repeated string lines = 1; string cursor = 2; bool container_missing = 3; }
+
+// B2a: Install
+message BeginInstallResp {
+  bool started = 1;
+}
+
+// DirSizeResp is one node's measurement of a server's data dir.
+message DirSizeResp {
+  int64 used_mb = 1;
+  // exists=false means this node has no data dir for that server. It separates
+  // "the server is empty" (0 MB, exists=true) from "we asked the wrong node, or
+  // the dir is gone" (0 MB, exists=false). Only the first is a measurement; the
+  // second must never be recorded as usage (honesty invariant — a displayed
+  // number has to trace back to something actually measured).
+  bool exists = 2;
+}
+
+// DiagnoseReq asks the owning node for one lag diagnosis. include_content
+// gates the (more expensive, RCON-driven) content census; the platform block
+// (container stats + JVM exporter) is always collected.
+message DiagnoseReq {
+  string id = 1;
+  bool   include_content = 2; // false = platform block only
+}
+
+// DiagnosticSnapshot is one node's answer to "is this us": the platform block
+// (CPU throttling, JVM GC/heap — applies to the whole fleet) and the content
+// block (per-core-family census — Paper only, today).
+//
+// Every measured field below is optional. Absent means: no measurement, and
+// this is why. Never encode "we did not measure" as a zero — the two are
+// opposite claims about our own innocence, the same distinction
+// TickMinute.mspt_p95 (controlplane.proto) draws for its own absent tail.
+message DiagnosticSnapshot {
+  string node_id = 1;
+  string core_type = 2;
+  string mc_version = 3;
+
+  // platform_absent == "" means the platform block was measured; otherwise
+  // it names why the probe could not measure it, and every optional field
+  // below MUST be unset (never a fabricated 0).
+  string platform_absent = 10;
+  optional double throttled_pct = 11;
+  optional double gc_wall_pct = 12;
+  optional uint64 heap_used_bytes = 13;
+  optional uint64 heap_max_bytes = 14;
+  double window_seconds = 15; // the window the deltas above were measured over
+  // cpu_quota_cores is NOT gated by platform_absent the way the fields above
+  // are: it comes straight from provisioning config (diagnose.Platform.
+  // CPUQuotaCores — no ok-bit, see diagnose.NewMeasuredPlatform's doc
+  // comment), not from a reading, so it is known whenever Measure succeeded
+  // at all. Added R23 (Task 8c) — Task 8b shipped without it, so every
+  // remote-node Diagnose silently reconstructed CPUQuotaCores as 0 under a
+  // Measured()==true block; nothing in this repo consumed it yet, but Task 9
+  // and Task 12 build on Platform next.
+  optional double cpu_quota_cores = 25;
+
+  // content_absent == "" means the content block was measured; otherwise it
+  // names why (unsupported core, no level-name, RCON failure, ...), and the
+  // optional/repeated fields below MUST be unset/empty.
+  string content_absent = 20;
+  // ticking_entities is meaningful ONLY together with a non-empty
+  // top_entities — see diagnose.Content's doc comment. An absent reading
+  // leaves both unset/empty together.
+  optional int32 ticking_entities = 21;
+  reserved 22; // was loaded_chunks — removed R17 (Task 7 review): no RCON
+               // command sources a chunk count, and diagnose.Content
+               // carries no such field to serialize. Re-add only alongside
+               // a real measured source.
+  repeated MobCap mob_caps = 23;
+  repeated EntityCount top_entities = 24;
+}
+
+message MobCap { string category = 1; int32 current = 2; int32 cap = 3; }
+message EntityCount { string type = 1; int32 count = 2; }
+
+// B2a: Backups
+message BackupMeta {
+  string id = 1;
+  string server_id = 2;
+  int64  created_at_unix = 3;
+  int64  size_bytes = 4;
+  // kind is what the node knows of the backup's kind (backup.Kind*): the kind
+  // its CreateBackup carried, while the node remembers it, or "preop" for an
+  // archive a disk scan finds with the safety-snapshot label (ADR-0102 §6).
+  // Empty from a node built before it, or when the node does not know.
+  string kind = 5;
+}
+message BackupList {
+  repeated BackupMeta backups = 1;
+}
+message BackupRefRequest {
+  string server_id = 1;
+  string backup_id = 2;
+}
+
+// B2b: Streaming binary transfer
+message FileChunk {
+  bytes data = 1;
+}
+
+message WorldImportHeader {
+  string server_id = 1;
+}
+message WorldChunk {
+  oneof msg {
+    WorldImportHeader header = 1;
+    bytes data = 2;
+  }
+}
+
+message DataDirImportHeader {
+  string server_id = 1;
+}
+message DataDirChunk {
+  oneof msg {
+    DataDirImportHeader header = 1;
+    bytes data = 2;
+  }
+}
+
+// BackupImportHeader открывает поток ImportBackup: он адресует архив
+// (server_id + backup_id), дальше идут только байты.
+message BackupImportHeader {
+  string server_id = 1;
+  string backup_id = 2;
+}
+
+message BackupChunk {
+  oneof msg {
+    BackupImportHeader header = 1;
+    bytes data = 2;
+  }
+}
+
+message UploadHeader {
+  string server_id = 1;
+  string path = 2;
+  // Total bytes the client declared for this upload (from Content-Length).
+  // 0 = unknown; the receiver skips the exact-size integrity check.
+  int64 expected_size = 3;
+  // Byte cap the control plane wants enforced for THIS upload — the same
+  // number the local (control-node) path passes straight into
+  // files.WriteStream. Without it an agent node applied its own hardcoded
+  // limit, so the very same file was accepted on a control node and refused
+  // on an agent node (prod 2026-09-06: 512 MB advertised, 100 MiB enforced on
+  // eu-4). 0 = unset — an older control plane — and the receiver falls back to
+  // its legacy default; the receiver also clamps to its own hard ceiling, so
+  // this field can only ever LOWER what a node is willing to spool.
+  int64 cap_bytes = 4;
+}
+message UploadChunk {
+  oneof msg {
+    UploadHeader header = 1;
+    bytes data = 2;
+  }
+}
+
+message AuthorizeWakeRequest { string server_id = 1; }
+message AuthorizeWakeResponse { bool ok = 1; string reason = 2; } // reason: "balance"|"email"|"quota"|"grant"|"spend_cap"|""
+
+message ContainerState { string id = 1; string state = 2; } // фактическое состояние на агенте
+message HeartbeatRequest {
+  string node_id = 1;
+  CapacitySnapshot capacity = 2;
+  repeated ContainerState containers = 3;
+}
+message HeartbeatResponse {}
+
+message WatchServersRequest { string node_id = 1; }
+
+// ServerSliceEvent — desired-state delta for a node's servers (control→agent stream).
+message ServerSliceEvent {
+  enum Kind { PUT = 0; REMOVE = 1; STATE = 2; ADDR = 3; }
+  Kind kind = 1;
+  ServerSpec spec = 2;   // set on PUT (full desired spec)
+  string server_id = 3;  // set on REMOVE/STATE/ADDR
+  string state = 4;      // set on STATE
+  string addr = 5;       // set on ADDR
+}
+
+message ReportStateRequest {
+  string node_id = 1;
+  string server_id = 2;
+  string state = 3;  // lifecycle State.DBString()
+  string addr = 4;   // optional; "" = unchanged
+  // reason is OPERATOR-facing free text explaining an unexpected transition
+  // (container exit code + short log tail). "" = ordinary transition. Never
+  // shown to customers; the control node forwards it to the operator alert.
+  string reason = 5;
+}
+
+message ReportStartErrorRequest {
+  string server_id = 1;
+  string message = 2;  // raw start-failure log tail; "" clears the record
+}
+
+// ReportInstallErrorRequest — the agent's modpack-install failure, the install
+// counterpart of ReportStartErrorRequest. Without it an agent node's failure
+// text stayed in the agent log and the panel showed install_failed with no
+// reason (atm-10 on na-3, 2026-09-25).
+message ReportInstallErrorRequest {
+  string server_id = 1;
+  string message = 2;  // raw install-failure text + log tail; "" clears the record
+}
+
+// How a TPS number was obtained. UNSPECIFIED is load-bearing: an agent node on
+// an older build sends proto3 zeros, and the receiver must be able to tell that
+// apart from a measured zero.
+enum TPSSource {
+  TPS_SOURCE_UNSPECIFIED = 0;
+  TPS_SOURCE_CORE        = 1;
+  TPS_SOURCE_MEASURED    = 2;
+}
+
+message StatsSample {
+  string server_id = 1;
+  double tps = 2;
+  double mspt = 3;
+  int32  players = 4;
+  int64  at_unix = 5;  // unix seconds; avoids importing well-known Timestamp
+  double cpu_percent = 6;   // -1 = unknown
+  double mem_used_mb = 7;
+  double mem_limit_mb = 8;  // 0 = no container reading
+  bool   tick_live = 9;     // TPS/MSPT/players are real
+  double heap_used_mb = 10;  // JVM heap in use; 0 = no exporter reading
+  double heap_max_mb = 11;   // JVM heap max (-Xmx); 0 = no exporter reading
+  reserved 12;
+  reserved "tps_derived";
+  // Mirror serverstats.Sample.{TargetTPS,MSPTp95,TickStatus} (ADR-0057,
+  // honest-tick-metrics Task 3): all three are self-describing zero values —
+  // a real target rate/tail is never exactly 0, and a real status word is
+  // never "" — so no separate presence flag is needed the way tps needed
+  // tps_source below (a real TPS of exactly 0 IS possible, which is what
+  // forced that field to exist at all).
+  double target_tps  = 13; // configured ceiling (`tick rate`); 0 = not reported
+  double mspt_p95     = 14; // tail; 0 = core printed none
+  string tick_status  = 15; // "running" | "lagging" | "" (core has no state word)
+  // How tps was obtained. TPS_SOURCE_UNSPECIFIED (the proto3 zero) means no
+  // reading at all — never a measured zero.
+  TPSSource tps_source = 16;
+  // tick_count/tick_count_live mirror serverstats.Sample.{TickCount,
+  // TickCountLive} (honest-tick-metrics Task 7 review): the raw world tick
+  // counter, so control-node consumers (HeadlineTPS, aggregateMinute) can
+  // measure a remote-node server's own trailing window instead of averaging
+  // per-poll ratios — exactly as they already do for local-node servers.
+  // Before these two fields existed, every agent-node sample arrived with
+  // tick_count_live stuck at the proto3 zero (false) forever, so a
+  // counter-based reading could never be produced for any server that
+  // wasn't on the control node — most of the fleet.
+  int64 tick_count      = 17;
+  bool  tick_count_live = 18; // gates tick_count — a fresh world legitimately reads 0
+  // players_live mirrors serverstats.Sample.PlayersLive: whether `list`
+  // actually answered this pass, so players (field 4) is a real count, not
+  // its zero value. Found missing from this message while adding
+  // tick_count_live above — without it, a remote-node server's genuine
+  // "frozen tick loop with players still on it" state could never be told
+  // apart from "nobody online, the loop is legitimately paused" (the same
+  // shape of gap tick_count_live closes for the counter). Absent this field,
+  // that ambiguity resolves to "no reading" (fails closed, not fabricated),
+  // but it silently under-reports real stalls on every agent node.
+  bool players_live = 19;
+}
+message ReportStatsRequest {
+  string node_id = 1;
+  repeated StatsSample samples = 2;
+}
+
+// EdgeService is served on a loopback port by the data-plane process (control
+// on NA, agent on EU). The standalone edge proxy is its only client: it resolves
+// player hostnames, wakes sleeping servers, and reports live session counts for
+// idle. Loopback-only, no mTLS (same trust model as other on-box loopback RPCs).
+service EdgeService {
+  rpc Resolve(ResolveRequest) returns (ResolveResponse);
+  // ResolveByID is the port-routed counterpart to Resolve (hostname):
+  // server-networks phase 1b routes a network member by its dedicated
+  // node-local port, not its (possibly private) public hostname, so the edge
+  // needs a by-id lookup that does not go through hostname privacy gating.
+  rpc ResolveByID(ResolveByIDRequest) returns (ResolveResponse);
+  rpc EnsureRunning(EnsureRequest) returns (EnsureResponse);
+  rpc ReportSessions(ReportSessionsRequest) returns (Empty);
+  // NetworkPorts returns the node-local port->server_id bindings this node
+  // currently holds, so the edge can open one listener per attached network
+  // member (server-networks phase 1b, ADR-0050).
+  rpc NetworkPorts(NetworkPortsRequest) returns (NetworkPortsResponse);
+}
+
+message ResolveRequest {
+  string hostname = 1;
+}
+
+message ResolveByIDRequest {
+  string server_id = 1;
+}
+
+message ResolveResponse {
+  bool found = 1;
+  string server_id = 2;
+  string motd = 3;
+  int32 max_players = 4;
+  string addr = 5;                 // live backend addr ("" if not running)
+  bool running = 6;                // server is RUNNING (for status-ping forward)
+  bool proxy_proto_capable = 7;    // backend accepts PROXY v2 header (Paper/Purpur/vanilla)
+  // true = a join must NOT wake this server right now (wake_on_join is off AND
+  // it is not running/starting). Computed node-side; default false = fail-open.
+  bool wake_blocked = 8;
+  // true = a joining 1.20.5+ vanilla client may wait in the in-proxy limbo:
+  // paper-family/vanilla backend on MC >= 1.20.5 (accepts-transfers is
+  // enforced true on every boot by provision). Computed node-side like
+  // wake_blocked; fail-closed — old data planes send false and the edge
+  // falls back to the hold path.
+  bool limbo_capable = 9;
+  // Network's proxy's Velocity modern-forwarding secret (server-networks
+  // phase 1c), read from the proxy's local disk. Set ONLY on the port-routed
+  // ResolveByID response for a network-member backend — the limbo forwarding
+  // handshake verification needs it there. Always empty on the hostname
+  // (Resolve) response: forwarded sessions only exist through the
+  // port-routed path (a private network member never resolves by hostname
+  // at all, 1b), so there is nothing to verify on that path. Empty also
+  // means "not a network member" or "secret unavailable right now" — never
+  // treated as a resolve failure (fail-open).
+  bytes forwarding_secret = 10;
+  // The server's own server-icon.png (a 64×64 PNG, at most 20 KiB), read by
+  // the node off its local disk — the file Paper loads on its next start —
+  // for the edge's synthetic sleep ping (ADR-0080). Set ONLY when the server
+  // is not running (a running server's ping is forwarded to Paper) and its
+  // data lives on this node. Empty = no usable icon; an old node never sets
+  // it and an old edge ignores it — both fall back to "no favicon".
+  bytes favicon_png = 11;
+}
+
+message EnsureRequest {
+  string server_id = 1;
+}
+
+message EnsureResponse {
+  string addr = 2;                 // backend addr after wake/ready
+  // deny_reason is set (addr empty) when EnsureRunning refused the wake for a
+  // KNOWN reason — versioned reason strings:
+  // latched|cooldown|balance|email|quota|capacity|free_grant|free_pool|spend_cap|wake_off|moving.
+  // Empty means success (addr set) OR an unmapped/unknown error (the RPC
+  // instead fails with codes.Unavailable in that case). Old agents/controls
+  // that predate this field send "" → callers fall back to the existing
+  // generic disconnect text (backward-compatible, no behavior change).
+  string deny_reason = 3;
+}
+
+message ReportSessionsRequest {
+  map<string, int32> counts = 1;   // server_id -> live splice count (>0 only)
+}
+
+message RegionRoutesRequest {
+  string region = 1;
+  int32 node_edge_port = 2;   // port the node-edges listen on (front-proxy dials node_ip:this)
+}
+message RegionRoute {
+  string hostname = 1;
+  string node_addr = 2;       // node.public_ip:node_edge_port
+}
+message RegionRoutesResponse {
+  repeated RegionRoute routes = 1;
+}
+
+message NetworkPortsRequest {}
+
+message NetworkPortsResponse {
+  repeated NetworkPortBinding bindings = 1;
+}
+
+// NetworkPortBinding is one node-local port->server_id mapping (server-networks
+// phase 1b, ADR-0050): the edge listens on `port` and forwards to `server_id`.
+message NetworkPortBinding {
+  int32 port = 1;
+  string server_id = 2;
+  // Public = bind this port on 0.0.0.0 (external-backend), not loopback+docker0
+  // (network member). Default false keeps every existing binding node-local.
+  bool public = 3;
+}
+
+// ControlService — control отдаёт, агент зовёт.
+service ControlService {
+  rpc AuthorizeWake(AuthorizeWakeRequest) returns (AuthorizeWakeResponse);
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+  rpc ReportState(ReportStateRequest) returns (Empty);
+  rpc ReportStartError(ReportStartErrorRequest) returns (Empty);
+  rpc ReportInstallError(ReportInstallErrorRequest) returns (Empty);
+  rpc WatchServers(WatchServersRequest) returns (stream ServerSliceEvent);
+  rpc ReportStats(ReportStatsRequest) returns (Empty);
+  rpc GetRegionRoutes(RegionRoutesRequest) returns (RegionRoutesResponse);
+}

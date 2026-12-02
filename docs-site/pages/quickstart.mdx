@@ -1,0 +1,284 @@
+---
+title: Quickstart
+description: Provision a real Minecraft server, wake it, run a command, and read its logs — in about five minutes, from curl, the SDK, or the CLI.
+---
+
+import { Callout, Tabs, Steps } from 'nextra/components'
+
+# Quickstart
+
+Five minutes from zero to a running Minecraft server you control over the API. Pick the path that fits you:
+raw **curl**, the **TypeScript SDK**, or the **CLI** dev-loop.
+
+<Callout type="info">
+  Servers are **metered + scale-to-zero**: you're billed per GB-hour, on a 60-second meter tick, only while a server is awake.
+  A server you create but never start costs nothing. See [Billing](/concepts/billing).
+</Callout>
+
+## 1. Get an API key
+
+<Steps>
+
+### Sign up
+
+Create an account at [truetick.gg/signup](https://truetick.gg/signup). New accounts get a small
+starting credit, so you can try the steps below before topping up.
+
+### Create a key
+
+Go to **[Dashboard → API keys](https://truetick.gg/dashboard/api-keys)**, click **Create key**, and
+select the scopes you need. For this quickstart, grant `servers:read`, `servers:write`, and `console`.
+
+Keys look like `ttk_…` and are shown **once** — copy it now. See [Authentication](/authentication)
+for the full scope catalog.
+
+</Steps>
+
+```bash
+export TRUETICK_API_KEY="ttk_your_key_here"
+```
+
+Every request carries this key in the **`x-api-key`** header. The base URL is `https://api.truetick.gg`.
+
+## 2. Create a server
+
+A server needs a name, RAM, a core (e.g. `PAPER`), and a Minecraft version. The server `id` and
+hostname are derived from the name (`My SMP` → `my-smp` → `my-smp.truetick.gg`).
+
+<Tabs items={['curl', 'SDK', 'CLI']}>
+<Tabs.Tab>
+
+With curl you supply the derived fields explicitly. Grab your `accountId` from `/v1/whoami` first:
+
+```bash
+ACCOUNT_ID=$(curl -s -H "x-api-key: $TRUETICK_API_KEY" \
+  https://api.truetick.gg/v1/whoami | jq -r .accountId)
+
+curl -X POST https://api.truetick.gg/v1/servers \
+  -H "x-api-key: $TRUETICK_API_KEY" \
+  -H "content-type: application/json" \
+  -d "{
+    \"id\": \"my-smp\",
+    \"name\": \"my-smp\",
+    \"hostname\": \"my-smp.truetick.gg\",
+    \"container\": \"mc_my-smp\",
+    \"addr\": \"\",
+    \"accountId\": \"$ACCOUNT_ID\",
+    \"ramMb\": 4096,
+    \"type\": \"PAPER\",
+    \"version\": \"1.21.1\",
+    \"plan\": \"metered\",
+    \"region\": \"na\"
+  }"
+```
+
+</Tabs.Tab>
+<Tabs.Tab>
+
+```bash
+npm install @truetick/sdk
+```
+
+```typescript
+import { TrueTickClient } from "@truetick/sdk";
+
+const client = new TrueTickClient(); // reads TRUETICK_API_KEY
+
+const server = await client.servers.create({
+  name: "My SMP",
+  ramMb: 4096,
+  type: "PAPER",
+  version: "1.21.1",
+});
+
+console.log(server.id, server.hostname, server.state);
+```
+
+The SDK derives `id`, `hostname`, and `container` from `name` for you.
+
+</Tabs.Tab>
+<Tabs.Tab>
+
+```bash
+npm install -g @truetick/cli
+truetick login --key "$TRUETICK_API_KEY"
+
+truetick servers create --name "My SMP" --ram 4096 --type PAPER --version 1.21.1
+```
+
+</Tabs.Tab>
+</Tabs>
+
+Creating a server does **not** start it — it lands in a stopped, scale-to-zero state. No charge yet.
+
+## 3. Wake it
+
+Bring the server online. (A player joining `my-smp.truetick.gg:25565` would also wake it automatically —
+that's [wake-on-join](/concepts/lifecycle). Programmatically, you call start.)
+
+<Tabs items={['curl', 'SDK', 'CLI']}>
+<Tabs.Tab>
+
+```bash
+curl -X POST https://api.truetick.gg/v1/servers/my-smp:start \
+  -H "x-api-key: $TRUETICK_API_KEY"
+```
+
+</Tabs.Tab>
+<Tabs.Tab>
+
+```typescript
+await client.servers.start("my-smp");
+```
+
+</Tabs.Tab>
+<Tabs.Tab>
+
+```bash
+truetick servers start my-smp
+```
+
+</Tabs.Tab>
+</Tabs>
+
+Cold start time isn't fixed — world size and content both move it, and modded servers take longer (see
+[Lifecycle](/concepts/lifecycle#cold-start)). Poll the server until `state` is `running` rather than
+waiting a fixed duration.
+
+## 4. Run a console command
+
+Once running, send any RCON command:
+
+<Tabs items={['curl', 'SDK', 'CLI']}>
+<Tabs.Tab>
+
+```bash
+curl -X POST https://api.truetick.gg/v1/servers/my-smp:command \
+  -H "x-api-key: $TRUETICK_API_KEY" \
+  -H "content-type: application/json" \
+  -d '{"command": "say Hello from the API!"}'
+```
+
+Requires the `console` scope. Returns `{ "output": "<rcon reply>" }`.
+
+</Tabs.Tab>
+<Tabs.Tab>
+
+```typescript
+const { output } = await client.console.run("my-smp", "say Hello from the API!");
+console.log(output);
+```
+
+</Tabs.Tab>
+<Tabs.Tab>
+
+```bash
+truetick console my-smp "say Hello from the API!"
+```
+
+</Tabs.Tab>
+</Tabs>
+
+## 5. Read the logs
+
+Fetch a recent snapshot, or follow the live stream.
+
+<Tabs items={['curl', 'SDK', 'CLI']}>
+<Tabs.Tab>
+
+```bash
+# Snapshot of the last 100 lines
+curl -s -H "x-api-key: $TRUETICK_API_KEY" \
+  "https://api.truetick.gg/v1/servers/my-smp/logs?tail=100"
+
+# Live stream over Server-Sent Events (Ctrl-C to stop)
+curl -N -H "x-api-key: $TRUETICK_API_KEY" \
+  "https://api.truetick.gg/v1/servers/my-smp/logs/stream?tail=50"
+```
+
+</Tabs.Tab>
+<Tabs.Tab>
+
+```typescript
+// Snapshot
+const { lines } = await client.servers.recentLogs("my-smp", { tail: 100 });
+lines.forEach((l) => console.log(l));
+
+// Live stream
+for await (const line of client.servers.streamLogs("my-smp")) {
+  console.log(line);
+}
+```
+
+</Tabs.Tab>
+<Tabs.Tab>
+
+```bash
+truetick logs my-smp --tail 100      # snapshot
+truetick logs my-smp --follow        # live stream (Ctrl-C to stop)
+```
+
+</Tabs.Tab>
+</Tabs>
+
+See [Stream logs](/guides/stream-logs) for the SSE frame format and stream limits.
+
+## 6. Stop (or tear down)
+
+When you're done, stop the server to halt metered billing, or delete it entirely.
+
+<Tabs items={['curl', 'SDK', 'CLI']}>
+<Tabs.Tab>
+
+```bash
+# Stop (data preserved, billing stops)
+curl -X POST https://api.truetick.gg/v1/servers/my-smp:stop \
+  -H "x-api-key: $TRUETICK_API_KEY"
+
+# Delete (permanent)
+curl -X DELETE https://api.truetick.gg/v1/servers/my-smp \
+  -H "x-api-key: $TRUETICK_API_KEY"
+```
+
+</Tabs.Tab>
+<Tabs.Tab>
+
+```typescript
+await client.servers.stop("my-smp");   // pause billing
+await client.servers.delete("my-smp"); // permanent
+```
+
+</Tabs.Tab>
+<Tabs.Tab>
+
+```bash
+truetick servers stop my-smp
+truetick servers delete my-smp --yes
+```
+
+</Tabs.Tab>
+</Tabs>
+
+## The CLI dev-loop (for plugin/mod authors)
+
+If you're building a plugin or mod, the CLI has a tighter loop than raw lifecycle calls. `init`
+provisions an ephemeral metered dev server and writes `truetick.toml`; `deploy` builds, uploads the
+jar over SFTP, restarts, and confirms the jar loaded by scanning the log:
+
+```bash
+truetick login                                          # device flow, or --key ttk_…
+cd my-plugin
+truetick init --create --name "Dev" --ram 4096 --type PAPER --yes
+truetick deploy                                         # build → upload → restart → confirm
+truetick dev                                            # redeploy on every rebuild + tail logs
+truetick down --yes                                     # delete the ephemeral dev server
+```
+
+Full reference: [CLI](/libraries/cli) · recipe: [Deploy a plugin](/guides/deploy-a-plugin).
+
+## Next steps
+
+- [Authentication](/authentication) — keys, scopes, rate limits, the CLI device flow
+- [Concepts](/concepts/servers) — the server model, lifecycle, billing, and the honesty metrics
+- [Guides](/guides/ephemeral-test-server) — ephemeral CI servers, plugin deploys, log streaming, agents
+- [API Reference](/api-reference) — all 98 operations, rendered from the OpenAPI spec

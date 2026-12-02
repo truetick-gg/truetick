@@ -1,0 +1,13 @@
+{
+  "name": "TrueTick",
+  "short_name": "TrueTick",
+  "description": "Minecraft server hosting with live TPS, no overselling, and billing only while your server is awake.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b110d",
+  "theme_color": "#0b110d",
+  "icons": [
+    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,10 @@
+@layer utilities {
+/* ---------- utilities ---------- */
+.center { text-align: center; }
+.mt-s { margin-top: 14px; }
+.fs-2xs { font-size: var(--fs-2xs); }
+.fs-xs  { font-size: var(--fs-xs); }
+.fs-sm  { font-size: var(--fs-sm); }
+.fs-md  { font-size: var(--fs-md); }
+
+}

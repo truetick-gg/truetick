@@ -1,0 +1,9 @@
+# control-plane build context — keep it lean (the binary needs Go sources + embedded migrations only)
+.git
+web/node_modules
+web/.next
+web/test
+_data
+_backups
+*.md
+docs

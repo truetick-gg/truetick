@@ -1,0 +1,94 @@
+# EU edge node (Phase C+, ADR-0027). Player-traffic proxy only (:25565).
+# Most fields below exist solely to satisfy the shared config validation and are
+# unused in edge mode; the fields edge actually uses are:
+#   listen, edgeEndpoint, motd, dataPlane.proxyProtocol.{fromEdge,trustedEdgeCIDRs},
+#   startTimeoutModded, sessionReportInterval.
+# NOTE: proxyProtocol.toBackend is NOT read in edge mode — it is decided by the
+# NODE config (config.agent.yaml) and delivered to the edge via EdgeService.
+# NOTE: sessionReportInterval defaults to 4s; if you change it, set the SAME value
+# in the node config (config.agent.yaml) — the node's idle staleness window is 3x it.
+#
+# Copy this file to /config.eu-edge.yaml on the EU box.
+# DO NOT set DATABASE_URL / PADDLE_WEBHOOK_SECRET / SESSION_SECRET here —
+# edge mode does not use them.
+
+mode: edge
+
+nodeId: eu-1
+region: eu
+publicHost: "eu.truetick.gg"   # DNS suffix for EU server hostnames; set after Phase C DNS cutover
+publicIp: ""                   # EU box public IPv4 — fill in after provisioning
+
+# MC wake-proxy (public)
+listen: ":25565"
+
+# Internal gRPC + REST listeners (loopback; no public exposure on agent node)
+# These are unused in edge mode but required to pass shared config validation.
+grpcListen: "127.0.0.1:9090"
+restListen: "127.0.0.1:8080"
+
+# edgeEndpoint is the loopback address where the EU agent's EdgeService is served.
+# Default: 127.0.0.1:9092.  Change only if edgeListen was changed in the agent config.
+edgeEndpoint: "127.0.0.1:9092"
+
+# mTLS cluster fields below are unused in edge mode (the agent, not the edge, joins the cluster).
+# They are kept here because the shared config loader validates the agent template pattern;
+# remove or leave commented out if they are not needed for your edge deployment.
+# clusterListen: "0.0.0.0:9091"
+# cluster:
+#   caCert: /etc/mchost/cluster/ca.pem
+#   cert:   /etc/mchost/cluster/cert.pem
+#   key:    /etc/mchost/cluster/key.pem
+#   peerEndpoint:   "na.truetick.gg:9091"
+#   peerServerName: "na.truetick.gg"
+
+idleTimeout: "8m"
+startTimeout: "240s"       # first-ever boot (jar download + world gen) far exceeds 90s
+startTimeoutModded: "10m"  # modded/modpack servers need extra time on first boot
+pollInterval: "500ms"
+statsInterval: "5s"
+reconcileInterval: "30s"   # DB<->Docker state reconciliation tick (ADR-0016)
+
+motd: "Sleeping — join to start"
+
+# Billing rates mirror NA values (ADR-0012); control node handles actual charging
+meterInterval: "60s"
+ratePerGbHourUsd: 0.012         # USD per active GB-hour (ADR-0012)
+flatRatePerGbMonthUsd: 3.0      # USD per GB-month for flat (24/7) plan
+signupCreditMicros: 250000      # $0.25 trial credit (ADR-0020); -1 = none
+
+quotaSweepInterval: "10m"       # per-server disk-quota sweep cadence (ADR-0020 layer 3)
+
+dataPlane:
+  image: "itzg/minecraft-server:latest"
+  portFrom: 25700
+  portTo: 25799
+  # Set cores/ramMb/headroomCores to the EU box's usable CPU/RAM (honesty invariant: no overselling).
+  # OVH RISE-S reference (Ryzen 7 9700X 8c/64GB): cores: 8.0, ramMb: 60000, headroomCores: 1.0
+  cores: 8.0
+  ramMb: 60000
+  headroomCores: 1.0
+  cpusPerServer: 1.0   # fallback for RAM outside the tier table
+  cpuTiers:            # right-sized CPU by RAM tier (ADR-0022)
+    - { ramMb: 2048,  cpus: 0.5 }
+    - { ramMb: 4096,  cpus: 1.0 }
+    - { ramMb: 8192,  cpus: 1.0 }
+    - { ramMb: 16384, cpus: 2.0 }
+  defaultVersion: "1.20.6"
+  rconPassword: "CHANGE_ME"   # in-container RCON password; not exposed publicly; change before go-live
+  rconPortOffset: 1000
+  dataRoot: /srv/mchost/data       # host dir bind-mounted as /data per server (persists worlds)
+  backupRoot: /srv/mchost/backups  # host dir for tar.gz snapshots
+  backupInterval: 24h
+  backupRetention: 7
+  backupOpTimeout: 30m   # ceiling for a snapshot/restore that outlived its request
+  maxConcurrentInstalls: 2   # parallel mod/modpack install workers
+  maxServersPerAccount: 5    # per-account server cap (ADR-0020); -1 = unlimited
+  minFreeDiskMb: 2048        # refuse create/bake/start below this free space; -1 = off
+  maxServerDiskMb: 10240     # per-server /data cap in MB; -1 = off (ADR-0020)
+  proxyProtocol:
+    fromEdge: false
+    trustedEdgeCIDRs: []
+    # toBackend intentionally omitted: it is a NODE decision (config.agent.yaml ->
+    # dataPlane.proxyProtocol.toBackend), delivered to the edge via EdgeService.
+    # Setting it here has no effect — flip toBackend in ONE place (the node).

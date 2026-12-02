@@ -1,0 +1,12 @@
+# Reviewed false positives: placeholder API keys in docs and RCON passwords derived from a fixed test salt.
+docs-site/pages/authentication.mdx:curl-auth-header:25
+docs-site/pages/authentication.mdx:curl-auth-header:87
+docs/api/quickstart.md:curl-auth-header:125
+docs/api/quickstart.md:curl-auth-header:138
+docs/api/quickstart.md:curl-auth-header:142
+docs/api/quickstart.md:curl-auth-header:148
+docs/api/api-reference.md:curl-auth-header:10
+docs/api/api-reference.md:curl-auth-header:35
+internal/provision/pumpkin_owner_privileged_test.go:generic-api-key:36
+internal/provision/pumpkinrcon_test.go:generic-api-key:196
+internal/provision/pumpkinrcon_test.go:generic-api-key:235

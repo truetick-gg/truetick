@@ -1,0 +1,66 @@
+nodeId: na-1
+region: na
+publicHost: ""
+publicIp: ""
+listen: ":25565"
+grpcListen: "127.0.0.1:9090"
+restListen: "127.0.0.1:8080"
+idleTimeout: "8m"
+startTimeout: "240s"
+startTimeoutModded: "10m"
+pollInterval: "500ms"
+motd: "Sleeping — join to wake"
+meterInterval: "60s"
+ratePerGbHourUsd: 0.012
+flatRatePerGbMonthUsd: 3.0
+signupCreditMicros: 250000
+statsInterval: "5s"
+reconcileInterval: "30s"
+emailVerificationRequired: false
+publicBaseUrl: "http://localhost:3000"
+quotaSweepInterval: "10m"
+publicApi:
+  grpcListen: "127.0.0.1:9093"
+  httpListen: "127.0.0.1:8082"
+  rateLimitPerMin: 120
+  maxConcurrentLogStreams: 10
+  maxStreamDuration: "30m"
+  trustedProxyHops: 1
+dataPlane:
+  image: "itzg/minecraft-server:latest"
+  portFrom: 25600
+  portTo: 25699
+  cores: 2.0
+  ramMb: 4096
+  headroomCores: 1.0
+  cpusPerServer: 1.0
+  cpuTiers:
+    - { ramMb: 2048,  cpus: 0.5 }
+    - { ramMb: 4096,  cpus: 1.0 }
+    - { ramMb: 8192,  cpus: 1.0 }
+    - { ramMb: 16384, cpus: 2.0 }
+  defaultVersion: "1.20.6"
+  rconPassword: "change-me"
+  rconPortOffset: 1000
+  dataRoot: "./_qadata"
+  backupRoot: "./_qabackups"
+  backupInterval: 24h
+  backupRetention: 7
+  maxConcurrentInstalls: 2
+  maxServersPerAccount: 5
+  minFreeDiskMb: 2048
+  maxServerDiskMb: 10240
+  fileReadCapMb: 8
+  diskTiers:
+    - { ramMb: 2048,  diskMb: 10240 }
+    - { ramMb: 4096,  diskMb: 15360 }
+    - { ramMb: 8192,  diskMb: 25600 }
+    - { ramMb: 16384, diskMb: 51200 }
+  proxyProtocol:
+    fromEdge: false
+    toBackend: false
+    trustedEdgeCIDRs: []
+  sftp:
+    enabled: true
+    listen: ":2222"
+    hostKeyPath: ""

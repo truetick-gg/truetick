@@ -1,0 +1,21 @@
+{
+  "id": "custom-jar-upload",
+  "kind": "backend",
+  "golden": {
+    "merge": "b52b811bfaf25b327a42d3ca2110cd06313f80f1",
+    "parent": "71f7f11d105653d282c11a927852d1739c8ce5ec"
+  },
+  "specPath": "docs/superpowers/specs/2026-06-17-custom-plugin-jar-upload-design.md",
+  "oracle": {
+    "addedTestFiles": ["internal/provision/modupload_test.go"]
+  },
+  "needsPostgres": false,
+  "honestyTask": false,
+  "oracleClean": true,
+  "blastRadius": [
+    "internal/provision/modupload.go",
+    "internal/provision/env.go",
+    "internal/api/mods.go",
+    "internal/files/files.go"
+  ]
+}

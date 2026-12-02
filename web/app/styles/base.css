@@ -1,0 +1,107 @@
+@layer base {
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; color-scheme: dark; }
+/* anchors must not hide under the 70px sticky nav */
+[id] { scroll-margin-top: 84px; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--f-body);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  /* containing block for the .twinkle grid-aligned decorative layer */
+  position: relative;
+  /* The twinkle layer clips at the body's end, but the canvas-propagated
+     grid keeps painting to the viewport edge. On pages shorter than the
+     viewport the body used to end mid-screen: cells got sliced at an
+     invisible line and the area below had none. Keep body >= viewport so
+     the layer always covers the screen. */
+  min-height: 100vh;
+  min-height: 100svh;
+  /* faint pixel grid — propagates to the canvas (html must stay
+     background-free); twinkle cells (z:-1) paint just above it, and any
+     opaque surface (cards, .sec-alt bands) covers both together: cells only
+     ever show where the grid itself is visible (founder decision 2026-07-11) */
+  background-image:
+    linear-gradient(rgba(108,194,74,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(108,194,74,.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center top;
+}
+
+img, svg { display: block; }
+a { color: inherit; text-decoration: none; }
+.link { color: var(--grass-bright); text-decoration: underline; text-underline-offset: 3px; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, textarea, select { font: inherit; }
+:focus-visible { outline: 2px solid var(--grass); outline-offset: 2px; }
+
+::selection { background: var(--grass); color: var(--on-grass); }
+
+/* ---------- scrollbars ---------- */
+/* Global, deliberately not an opt-in class. These rules shipped as
+   `.styled-scroll` (app/styles/components.css) — something every new scroll
+   surface had to remember to carry, and every one added since did not: the
+   file editor's textarea, the folder tree, three <pre> log blocks, six
+   `overflowX: auto` table wrappers and the document scroller itself all still
+   painted the OS default light scrollbar on a dark panel (reported from the
+   panel 2026-08-16 with a screenshot of the config editor). A surface that
+   scrolls is not a design decision anyone makes per component, so the styling
+   stops being one too.
+
+   `scrollbar-width` / `scrollbar-color` inherit, so :root alone would cover
+   Firefox; the WebKit pseudo-elements do not inherit, which is why the
+   universal selector is here. Both syntaxes are kept — Firefox implements
+   only the standard properties, WebKit/Blink only the pseudo-elements.
+
+   `.styled-scroll` stays on its call sites (ScrollArea, Console, FileList) as
+   a no-op marker: test/ui/layout.test.tsx pins that ScrollArea carries it. */
+* { scrollbar-width: thin; scrollbar-color: var(--surface-3) var(--well); }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: var(--well); }
+*::-webkit-scrollbar-thumb { background: var(--surface-3); border: 2px solid var(--well); }
+*::-webkit-scrollbar-thumb:hover { background: var(--grass-deep); }
+*::-webkit-scrollbar-corner { background: var(--well); }
+
+/* ---------- layout ---------- */
+.wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 28px; }
+section { position: relative; }
+.eyebrow {
+  font-family: var(--f-mono);
+  font-size: 13px; font-weight: 500;
+  letter-spacing: .02em;
+  color: var(--grass);
+  display: inline-flex; align-items: center; gap: 9px;
+}
+.eyebrow::before { content: ''; width: 10px; height: 10px; background: var(--grass); box-shadow: var(--pix-sm); }
+
+.h-display { font-family: var(--f-display); font-weight: 400; line-height: 1.0; letter-spacing: .005em; }
+.section-title { font-family: var(--f-display); font-weight: 400; font-size: clamp(36px, 5vw, 62px); line-height: 1.0; letter-spacing: .01em; }
+.section-sub { color: var(--text-dim); font-size: 18px; max-width: 62ch; }
+
+.text-grass { color: var(--grass); }
+.text-emerald { color: var(--emerald); }
+.mono { font-family: var(--f-mono); }
+
+/* sized display sub-heading (VT323 400) — for section h2s that are not hero-scale */
+.h-sub { font-family: var(--f-display); font-weight: 400; line-height: 1.1; font-size: 20px; }
+
+/* Small heading. VT323 is a display face: under ~28px its pixel grid turns to
+   mush (measured on the feature cards, which set it at 14px). Anything below
+   that floor uses the mono face at 700 — same terminal character, legible. */
+.h-card {
+  font-family: var(--f-mono); font-weight: 700; line-height: 1.3;
+  font-size: 15px; letter-spacing: .01em; color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .live-dot { animation: none; }
+  * { transition-duration: .01ms !important; }
+}
+
+}

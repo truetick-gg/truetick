@@ -1,0 +1,103 @@
+# Edge mode runs ONLY the player-traffic proxy (:25565).
+# Most fields below exist solely to satisfy the shared config validation and are
+# unused in edge mode; the fields edge actually uses are:
+#   listen, edgeEndpoint, motd, dataPlane.proxyProtocol.{fromEdge,trustedEdgeCIDRs},
+#   startTimeoutModded, sessionReportInterval.
+# NOTE: proxyProtocol.toBackend is NOT read in edge mode — it is decided by the
+# NODE config (config.prod.yaml) and delivered to the edge via EdgeService.
+# NOTE: sessionReportInterval defaults to 4s; if you change it, set the SAME value
+# in the node config (config.prod.yaml) — the node's idle staleness window is 3x it.
+#
+# Copy this file to /config.edge.yaml on the NA box and adjust if needed.
+# DO NOT set DATABASE_URL / PADDLE_WEBHOOK_SECRET / SESSION_SECRET here —
+# edge mode does not use them.
+
+mode: edge
+
+nodeId: na-1        # must match the entry in the nodes table; change only if multiple nodes
+region: na          # geographic region of this box (na | eu | …)
+publicHost: ""      # DNS suffix for server hostnames, e.g. "na.truetick.gg"
+                    # LEAVE EMPTY until Phase C (multi-region DNS); empty = legacy hostname behaviour
+publicIp: ""        # public IPv4 of this box (stored in nodes table)
+listen: ":25565"                 # public MC wake-proxy (only public port besides Caddy 80/443)
+grpcListen: "127.0.0.1:9090"    # loopback-only — unused in edge mode (satisfies validation)
+restListen: "127.0.0.1:8080"    # loopback-only — unused in edge mode (satisfies validation)
+
+# edgeEndpoint is the loopback address where the data-plane process (controlplane or agent)
+# serves its EdgeService.  Default: 127.0.0.1:9092.  Change only if edgeListen was changed.
+edgeEndpoint: "127.0.0.1:9092"
+
+idleTimeout: "8m"
+startTimeout: "240s"  # first-ever boot (jar download + world gen) far exceeds 90s
+pollInterval: "500ms"
+motd: "Sleeping — join to wake"
+
+# wake-limbo (spec 2026-07-14): a joining 1.20.5+ vanilla client waits for the
+# wake INSIDE the game (void world, bossbar, real elapsed seconds) and is moved
+# to the woken server with a Transfer packet, instead of being held on the login
+# screen and kicked past wakeHoldTimeout. Read ONLY by the edge process.
+# enabled=false (default) = today's hold path, byte for byte.
+limbo:
+  enabled: false             # flip on per node after live-client QA
+  maxWait: "180s"            # cap on time-in-limbo, then the honest "rejoin shortly" kick
+  maxSessionsPerIP: 5        # parallel limbo sessions from one client IP
+  allowModdedClients: false  # let Forge/NeoForge clients into the limbo too (they speak vanilla to a Paper server); off = they take the old hold path
+
+meterInterval: "60s"
+ratePerGbHourUsd: 0.012   # USD per active GB-hour (ADR-0012). NB: 0.012, not 1.20 (that was a stale RUB value)
+flatRatePerGbMonthUsd: 3.0   # USD per GB-month for flat (24/7) servers, charged daily (ramGB × rate / 30) only on days the server runs (ADR-0012)
+signupCreditMicros: 250000   # $0.25 trial credit on signup so a new user can try once (ADR-0020); -1 = none
+# lowBalanceMicros: 500000   # low-balance warning switch (email + DM): -1 disables; it fires by runway (<24h, <2h), not at this amount
+statsInterval: "5s"
+reconcileInterval: "30s"  # DB<->Docker state reconciliation tick (ADR-0016)
+emailVerificationRequired: false   # gate start/bake on verified email; needs SMTP_* env (ADR-0020 layer 2)
+publicBaseUrl: ""                  # https://truetick.gg — used in the verify link; empty in dev
+quotaSweepInterval: "10m"          # per-server disk-quota sweep cadence (ADR-0020 layer 3)
+dataPlane:
+  image: "itzg/minecraft-server:latest"
+  portFrom: 25600
+  portTo: 25699
+  # set cores/ramMb/cpusPerServer to THIS box's usable cores/RAM (honesty invariant: no overselling).
+  # RISE-S reference (ADR-0014, Ryzen 7 9700X 8c/64GB): cores: 8.0, ramMb: 60000, headroomCores: 1.0
+  cores: 2.0
+  ramMb: 4096                # raise to >=16384 to host a 16 GB server (anti-oversell: node RAM must back what's offered)
+  headroomCores: 1.0
+  cpusPerServer: 1.0      # fallback for RAM outside the tier table
+  cpuTiers:               # right-sized CPU per RAM tier (ADR-0022); revises ADR-0011 §2
+    - { ramMb: 2048,  cpus: 0.5 }   # Phase-0 GO (2026-06-14): 0.5 держит казуальную нагрузку
+    - { ramMb: 4096,  cpus: 1.0 }
+    - { ramMb: 8192,  cpus: 1.0 }
+    - { ramMb: 16384, cpus: 2.0 }
+    - { ramMb: 24576, cpus: 3.0 }   # premium-gated tier (per-account max_ram_mb); ~2/box on 8c
+    - { ramMb: 32768, cpus: 4.0 }   # premium-gated; 32GB ≈ half an 8c/60GB box
+  defaultVersion: "1.20.6"
+  rconPassword: "change-me"   # change me (used for the in-container RCON; not exposed publicly)
+  rconPortOffset: 1000
+  dataRoot: /srv/mchost/data       # host dir bind-mounted as /data per server (persists worlds); mounted at identical path in the container
+  backupRoot: /srv/mchost/backups  # host dir for tar.gz snapshots; mounted at identical path in the container
+  backupInterval: 24h
+  backupRetention: 7
+  backupOpTimeout: 30m   # ceiling for a snapshot/restore that outlived its request
+  maxServersPerAccount: 5    # per-account server cap (anti-abuse); -1 = unlimited (ADR-0020)
+  minFreeDiskMb: 2048        # refuse create/bake/start below this free space on dataRoot; -1 = off
+  maxServerDiskMb: 10240     # global fallback / cap for RAM above the top tier (-1 disables sweep); tune to box disk
+  # Per-server disk cap by RAM tier (per-server-disk-quota). Absent = these defaults.
+  diskTiers:
+    - { ramMb: 2048,  diskMb: 10240 }
+    - { ramMb: 4096,  diskMb: 15360 }
+    - { ramMb: 8192,  diskMb: 25600 }
+    - { ramMb: 16384, diskMb: 51200 }
+    - { ramMb: 24576, diskMb: 76800 }
+    - { ramMb: 32768, diskMb: 102400 }
+  # PROXY protocol v2 for an MC-aware DDoS edge (ADR-0023). OFF by default.
+  # Flip on only after a DDoS vendor (TCPShield/NeoProtect) is contracted AND
+  # the firewall allowlist (see docs/ops/deploy.md) is in place.
+  proxyProtocol:
+    fromEdge: false        # strip the edge's inbound PROXY header, recover real client IP
+    trustedEdgeCIDRs: []    # e.g. ["198.51.100.0/24"] — trust a header only from the edge (needs fromEdge)
+    # toBackend is intentionally omitted: real-IP-to-backend is a NODE decision
+    # (config.prod.yaml -> dataPlane.proxyProtocol.toBackend), delivered over
+    # EdgeService. Setting it here has no effect — flip toBackend in ONE place.
+# Режим работы бинаря (ADR-0027 Phase B). Set to "edge" above.
+# mTLS gRPC cluster fields are not used in edge mode — omit to keep config minimal.
+# Secrets via env (.env.prod): DATABASE_URL, MCHOST_API_KEY, PADDLE_WEBHOOK_SECRET

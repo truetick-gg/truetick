@@ -1,0 +1,6620 @@
+{
+  "consumes": [
+    "application/json"
+  ],
+  "definitions": {
+    "ControlPlaneAddServerDomainBody": {
+      "properties": {
+        "domain": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneAddServerModBody": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "versionSpec": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneAddServerPortBody": {
+      "properties": {
+        "containerPort": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "label": {
+          "type": "string"
+        },
+        "proto": {
+          "title": "\"tcp\" | \"udp\"",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneAttachProxyBody": {
+      "description": "AttachProxyRequest adds an owned VELOCITY server to a network as the proxy\nof its node. The server must be on a flat plan: a sleeping proxy makes its\nwhole region unreachable.",
+      "properties": {
+        "serverId": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneAttachServerBody": {
+      "description": "AttachServerRequest.private: true = the backend's own public hostname\nstops resolving, join only through the network's proxy (spec §5); false =\nkeep the public hostname reachable too. Enforced: both resolvers answer\nnot-found on the public hostname (identical to a missing server); the\nbackend is reachable only through its network port on its own node's\nedge (loopback+docker0 bind, same-node only — see Server.network_port).",
+      "properties": {
+        "private": {
+          "type": "boolean"
+        },
+        "serverId": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneChangeServerRegionBody": {
+      "description": "ChangeServerRegionRequest moves a HIBERNATED server to another region\n(ADR-0079). The caller names the REGION; the platform picks the machine\ninside it, so this can never become a node picker — the same invariant\nMoveServerToNodeWithRoom holds.",
+      "properties": {
+        "region": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneCopyPathBody": {
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneCreateCheckoutLinkBody": {
+      "description": "CreateCheckoutLink (ADR-0034): funds the CALLER's own wallet via Paddle hosted-checkout.",
+      "properties": {
+        "amountUsd": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneCreateScheduleBody": {
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "cronExpr": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneCreateServerDatabaseBody": {
+      "type": "object"
+    },
+    "ControlPlaneCreateServerFromTemplateBody": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "overrides": {
+          "$ref": "#/definitions/v1TemplateOverrides"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneDeleteScheduleBody": {
+      "properties": {
+        "scheduleId": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneDeleteServerWorldBody": {
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneDisableSftpBody": {
+      "type": "object"
+    },
+    "ControlPlaneDropServerDatabaseBody": {
+      "type": "object"
+    },
+    "ControlPlaneEnableSftpBody": {
+      "type": "object"
+    },
+    "ControlPlaneKickPlayerBody": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneMoveServerToNodeWithRoomBody": {
+      "type": "object"
+    },
+    "ControlPlaneRemoveServerDomainBody": {
+      "properties": {
+        "domain": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneRemoveServerModBody": {
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneRemoveServerPortBody": {
+      "properties": {
+        "slot": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneRenamePathBody": {
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneResetServerWorldBody": {
+      "type": "object"
+    },
+    "ControlPlaneResizeServerRamBody": {
+      "description": "ResizeServerRamRequest.expected_proration_micros (optional): the panel\nsends back the proration it just showed the owner in a quote. If the\nserver-computed proration at apply time is HIGHER than this (the day's\nfirst flat-day tick landed between quote and apply), the request is\nrefused before any write — \"число на экране = число в чардже\" (honesty\ninvariant). Omitted (API/CLI callers without a quote) accepts the\ncomputed price unconditionally, same as before this field existed.",
+      "properties": {
+        "expectedProrationMicros": {
+          "format": "int64",
+          "type": "string"
+        },
+        "ramMb": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneRestartServerBody": {
+      "type": "object"
+    },
+    "ControlPlaneRetryInstallBody": {
+      "title": "Install retry",
+      "type": "object"
+    },
+    "ControlPlaneRotateServerDatabasePasswordBody": {
+      "type": "object"
+    },
+    "ControlPlaneRotateSftpPasswordBody": {
+      "type": "object"
+    },
+    "ControlPlaneRunScheduleNowBody": {
+      "properties": {
+        "scheduleId": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneRunServerDiagnosticBody": {
+      "type": "object"
+    },
+    "ControlPlaneSetActiveWorldBody": {
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneSetBackupKeptBody": {
+      "description": "kept is required — an empty body must not unkeep a backup by default.",
+      "properties": {
+        "kept": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneSetBanEntryBody": {
+      "properties": {
+        "banned": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneSetBedrockCrossplayBody": {
+      "description": "SetBedrockCrossplayRequest toggles the one-click Bedrock crossplay bundle\n(the servers.bedrock_crossplay flag, which provision.BuildEnv turns into an\nitzg PLUGINS install of Geyser+Floodgate, + the 19132/udp extra port) on a\nflat-plan, plain Paper/Purpur server. account_id is asserted explicitly\n(trusted-gateway) so a caller/account mismatch is rejected before the\nserver is even loaded.",
+      "properties": {
+        "accountId": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneSetExternalBackendBody": {
+      "description": "SetExternalBackendRequest toggles the external-backend public port (2026-07-21\ndesign). account_id is asserted explicitly (trusted-gateway) so a\ncaller/account mismatch is rejected before the server is even loaded, same\npattern as SetBedrockCrossplayRequest above.",
+      "properties": {
+        "accountId": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneSetIpBanEntryBody": {
+      "properties": {
+        "banned": {
+          "type": "boolean"
+        },
+        "ip": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneSetNetworkAuthModeBody": {
+      "description": "SetNetworkAuthModeRequest sets a network's Velocity forwarding-auth mode\n(network-config-ownership Task 6, design spec §3.1): \"premium\" (default,\nMojang-authenticated) or \"offline\". A property of the NETWORK, not of any\none server — a half-premium network is exactly the state PaperMC's\nmust-match online-mode rule forbids, so one call moves every member\n(proxies and backends, on every node) together. mode is validated\nserver-side; any value other than \"premium\"/\"offline\" is rejected with\nInvalidArgument.",
+      "properties": {
+        "mode": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneSetOpEntryBody": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "op": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneSetPublicStatusBody": {
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "showAddress": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneSetScheduleEnabledBody": {
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "scheduleId": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneSetServerAlertWebhookBody": {
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneSetServerMotdBody": {
+      "properties": {
+        "motd": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneSetServerPropertiesBody": {
+      "description": "SetServerPropertiesRequest is a patch: only what it names changes.",
+      "properties": {
+        "idleTimeoutMinutes": {
+          "description": "Per-server idle timeout in minutes, 0-1440; 0 = use the node's global\ndefault. Left out, the stored timeout is kept.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "properties": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "A key with a value sets it. A key with \"\" stops the platform setting it\n(server.properties keeps the last value written); level-name cannot be\ncleared. A key left out keeps its stored value. Values apply on the\nserver's next start.",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneSetWakeOnJoinBody": {
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneSetWhitelistEnforcedBody": {
+      "properties": {
+        "enforced": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneSetWhitelistEntryBody": {
+      "properties": {
+        "allowed": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ControlPlaneStartServerBody": {
+      "type": "object"
+    },
+    "ControlPlaneStopServerBody": {
+      "type": "object"
+    },
+    "ControlPlaneUpdateServerVersionBody": {
+      "description": "Core/version change for a stopped server; applied by provision.EnsureCurrent on next start.",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "controlplaneV1EntityCount": {
+      "properties": {
+        "count": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "controlplaneV1FileEntry": {
+      "description": "mod_time is unix seconds; 0 means the owning node did not report one (an\nagent older than this field). The panel renders 0 as \"—\" — never as a date.",
+      "properties": {
+        "isDir": {
+          "type": "boolean"
+        },
+        "modTime": {
+          "format": "int64",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "size": {
+          "format": "int64",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "controlplaneV1MobCap": {
+      "properties": {
+        "cap": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "category": {
+          "type": "string"
+        },
+        "current": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "controlplaneV1ReadFileResponse": {
+      "properties": {
+        "content": {
+          "format": "byte",
+          "type": "string"
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "controlplaneV1StatPathResponse": {
+      "properties": {
+        "bytes": {
+          "format": "int64",
+          "type": "string"
+        },
+        "dirs": {
+          "format": "int64",
+          "type": "string"
+        },
+        "files": {
+          "format": "int64",
+          "type": "string"
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "controlplaneV1TPSSource": {
+      "default": "TPS_SOURCE_UNSPECIFIED",
+      "description": "How a TPS number was obtained. UNSPECIFIED is load-bearing: an agent node on\nan older build sends proto3 zeros, and the receiver must be able to tell that\napart from a measured zero. Mirrors cluster.v1.TPSSource — kept as a separate\ntype (this proto has no dependency on cluster.v1) rather than imported.",
+      "enum": [
+        "TPS_SOURCE_UNSPECIFIED",
+        "TPS_SOURCE_CORE",
+        "TPS_SOURCE_MEASURED"
+      ],
+      "type": "string"
+    },
+    "protobufAny": {
+      "additionalProperties": {},
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "rpcStatus": {
+      "properties": {
+        "code": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "details": {
+          "items": {
+            "$ref": "#/definitions/protobufAny",
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1AccountLimits": {
+      "description": "max_servers mirrors max_ram_mb (final review #3, 2026-08-16): the\nper-account server-count override (accounts.max_servers, migration 0065)\nhad a reader (Billing.AccountMaxServers, capacity.go/service.go) but no\nwriter anywhere — ops could only raise it with a raw prod UPDATE, which\nhard rule 6 forbids. AdminSetAccountMaxServers is a straight mirror of\nAdminSetAccountMaxRam below: same admin-only gate, same response shape.",
+      "properties": {
+        "discountBps": {
+          "description": "Partner discount (ADR-0076) as it applies RIGHT NOW: basis points off\nevery price-formula charge (5000 = 50 %). 0 = none — including a stored\ndiscount whose expiry has passed. discount_until / discount_note are set\nonly when discount_bps \u003e 0.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "discountNote": {
+          "type": "string"
+        },
+        "discountUntil": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "maxRamMb": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "maxServers": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "v1AddServerModResponse": {
+      "type": "object"
+    },
+    "v1AttachableProxy": {
+      "properties": {
+        "hostname": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "nodeLabel": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1AuditEntry": {
+      "properties": {
+        "accountId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "actorKind": {
+          "description": "\"assistant\" — the AI assistant did it for user_id (ADR-0099/0100); \"user\"\n— anything else: the panel, an API key, an app token, the Discord bot.\nRows written before this field read \"user\".",
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        }
+      },
+      "title": "Audit log messages (Ф7)",
+      "type": "object"
+    },
+    "v1Backup": {
+      "properties": {
+        "createdAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "keptAt": {
+          "description": "When the owner kept this backup (SetBackupKept); unset when it isn't\nkept. A kept backup is outside rotation and the 72-hour snapshot expiry,\nwhatever its kind; deleting the server still deletes it.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Which path took the backup: \"auto\" (the daily backup), \"manual\" (Back up\nnow), \"scheduled\", \"preop\" (taken right before a destructive operation),\n\"reaped\", \"adopted\" (found on disk without a record), or \"legacy\" (taken\nbefore kinds were recorded). Each kind is kept on its own: the 7 newest\ndaily backups (\"auto\" and \"legacy\") plus the newest of each of the 4 most\nrecent ISO weeks before them that have one, the newest 3 \"manual\", 7\n\"scheduled\" and 3 \"adopted\". A \"preop\" snapshot is kept 72 hours outside\nrotation, then deleted; a \"reaped\" backup is never rotated.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Qualifies kind where it has several causes; for \"preop\", the operation the\nsnapshot was taken before (\"version-change\"). Empty otherwise.",
+          "type": "string"
+        },
+        "serverId": {
+          "type": "string"
+        },
+        "sizeBytes": {
+          "format": "int64",
+          "type": "string"
+        }
+      },
+      "title": "Backup messages",
+      "type": "object"
+    },
+    "v1BanEntry": {
+      "properties": {
+        "created": {
+          "type": "string"
+        },
+        "expires": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1CapacityResponse": {
+      "properties": {
+        "activeServers": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "coresUsable": {
+          "format": "double",
+          "type": "number"
+        },
+        "coresUsed": {
+          "format": "double",
+          "type": "number"
+        },
+        "cpuTiers": {
+          "items": {
+            "$ref": "#/definitions/v1CpuTier",
+            "type": "object"
+          },
+          "title": "RAM→cpus table for per-tier create/start gating",
+          "type": "array"
+        },
+        "cpusPerServer": {
+          "format": "double",
+          "type": "number"
+        },
+        "diskFreeMb": {
+          "format": "int64",
+          "title": "free disk (MB) on dataRoot; 0 if probe failed",
+          "type": "string"
+        },
+        "diskTotalMb": {
+          "format": "int64",
+          "title": "total disk (MB) on dataRoot; 0 if probe failed",
+          "type": "string"
+        },
+        "freeWakeAttempts": {
+          "description": "free_wake_attempts/free_wake_busy are the collision-rate counters\n(scale-up spec §3.4): cumulative since process start, node-local, reset\non restart. free_wake_attempts counts every free-plan admission that\nreached the capacity gate; free_wake_busy counts only the subset refused\nbecause the free pool's cores were full (not RAM-path refusals).\nAuthed reading (any servers:read key via GetCapacity / ListRegions);\nnever surfaced on public status surfaces (FleetStatsResponse).",
+          "format": "uint64",
+          "type": "string"
+        },
+        "freeWakeBusy": {
+          "format": "uint64",
+          "type": "string"
+        },
+        "maxServersPerAccount": {
+          "format": "int32",
+          "title": "per-account server cap (ADR-0020); \u003c=0 = unlimited",
+          "type": "integer"
+        },
+        "paidWakeAttempts": {
+          "description": "paid_wake_attempts/paid_wake_busy are the peak-pressure counters (spec\n§2.6): cumulative since process start, node-local, reset on restart.\npaid_wake_attempts counts every paid-plan admission that reached the\ncapacity gate; paid_wake_busy counts refusals on EITHER path — cores OR\nRAM (for paid, both mean \"node full\"; contrast free_wake_busy above,\nwhich deliberately excludes RAM-path refusals). Same authed-only surface\nas the free pair — never on FleetStatsResponse.",
+          "format": "uint64",
+          "type": "string"
+        },
+        "paidWakeBusy": {
+          "format": "uint64",
+          "type": "string"
+        },
+        "ramUsableMb": {
+          "format": "int64",
+          "type": "string"
+        },
+        "ramUsedMb": {
+          "format": "int64",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1ControlPlaneCreateBackupBody": {
+      "type": "object"
+    },
+    "v1ControlPlaneCreateFileBody": {
+      "properties": {
+        "content": {
+          "format": "byte",
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1ControlPlaneDeleteBackupBody": {
+      "type": "object"
+    },
+    "v1ControlPlaneDeleteFileBody": {
+      "properties": {
+        "path": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1ControlPlaneExtractArchiveBody": {
+      "description": "ExtractArchive lays out an archive already uploaded under the server's data\ndir into dest, merging with whatever is already there. dirs counts only\nNEWLY created directories — one that already existed is not counted, so a\ncaller cannot infer the archive's own directory count from this number.",
+      "properties": {
+        "dest": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1ControlPlaneMkdirBody": {
+      "properties": {
+        "path": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1ControlPlaneRestoreBackupBody": {
+      "type": "object"
+    },
+    "v1ControlPlaneRunCommandBody": {
+      "description": "Console messages\nprefer_console asks for delivery through the server's own console instead of\nRCON, so a plugin's asynchronous reply reaches the server log (which the panel\ntails) rather than being dropped with the RCON session. The console path\nreturns an EMPTY output by design, so this is opt-in: the panel sets it, and\nevery API/SDK/CLI/MCP caller keeps the synchronous RCON reply it was promised.",
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "preferConsole": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "v1ControlPlaneWriteFileBody": {
+      "properties": {
+        "content": {
+          "format": "byte",
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1CopyPathResponse": {
+      "properties": {
+        "copied": {
+          "format": "int64",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1CpuTier": {
+      "properties": {
+        "cpus": {
+          "format": "double",
+          "type": "number"
+        },
+        "ramMb": {
+          "format": "int64",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1CreateCheckoutLinkResponse": {
+      "properties": {
+        "checkoutUrl": {
+          "type": "string"
+        },
+        "transactionId": {
+          "title": "Paddle txn id — the panel opens the overlay with it",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1CreateFileResponse": {
+      "type": "object"
+    },
+    "v1CreateNetworkRequest": {
+      "description": "CreateNetworkRequest carries only proxy_server_id: the account and region\nare both derived from the proxy server the caller must already own (mirrors\nDeleteServer's ownership pattern — the resource being acted on carries the\naccount, not a separately-asserted field). The proxy also becomes the\nnetwork's first per-node member, atomically with creation (2026-08-15 spec\ncorrection) — see AttachProxy below for every later proxy.",
+      "properties": {
+        "proxyServerId": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1CreateServerRequest": {
+      "properties": {
+        "accountId": {
+          "type": "string"
+        },
+        "addr": {
+          "type": "string"
+        },
+        "container": {
+          "type": "string"
+        },
+        "hostname": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "modpackPlatform": {
+          "type": "string"
+        },
+        "modpackRef": {
+          "type": "string"
+        },
+        "modpackVersion": {
+          "type": "string"
+        },
+        "motd": {
+          "type": "string"
+        },
+        "name": {
+          "title": "human-readable label; slug becomes the hostname localpart when a node public_host is assigned",
+          "type": "string"
+        },
+        "plan": {
+          "title": "\"metered\" (default) | \"flat\"",
+          "type": "string"
+        },
+        "properties": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "server.properties subset (e.g. level-type, generator-settings)",
+          "type": "object"
+        },
+        "ramMb": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "region": {
+          "title": "target region (default \"na\"); must map to an active node",
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1DeleteBackupResponse": {
+      "type": "object"
+    },
+    "v1DeleteFileResponse": {
+      "type": "object"
+    },
+    "v1DeleteNetworkResponse": {
+      "type": "object"
+    },
+    "v1DeleteServerResponse": {
+      "type": "object"
+    },
+    "v1Diagnostic": {
+      "description": "Diagnostic is one lag diagnosis of one server at one moment: what the\nplatform was doing (CPU throttling, JVM GC and heap) and what the world\nwas ticking, measured on the node that actually runs the server.\n\nEvery measured field below is optional. Absent means: no measurement, and\nplatform_absent/content_absent says why. Never encode \"we did not\nmeasure\" as a zero — the two are opposite claims about our own innocence,\nthe same distinction TickMinute.mspt_p95 above draws for its own absent\ntail: an unmeasured throttling reading and a measured-and-genuinely-zero\none look identical on a dashboard that does not carry this distinction,\nand only the second one actually clears the platform of blame.",
+      "properties": {
+        "contentAbsent": {
+          "description": "content_absent == \"\" means the content census (Paper/Purpur only) ran at\nall; it does not by itself guarantee every field below is populated —\nticking_entities and top_entities travel together as their own pair\n(see the next comment), independently of mob_caps.",
+          "type": "string"
+        },
+        "coreType": {
+          "title": "core AS IT WAS at snapshot time",
+          "type": "string"
+        },
+        "createdAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "depth": {
+          "title": "\"counters\" | \"profile\" (this slice only ever writes \"counters\")",
+          "type": "string"
+        },
+        "gcWallPct": {
+          "format": "double",
+          "type": "number"
+        },
+        "heapMaxBytes": {
+          "format": "uint64",
+          "type": "string"
+        },
+        "heapUsedBytes": {
+          "format": "uint64",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "title": "\"auto\" | \"manual\"",
+          "type": "string"
+        },
+        "mcVersion": {
+          "title": "version AS IT WAS at snapshot time",
+          "type": "string"
+        },
+        "mobCaps": {
+          "items": {
+            "$ref": "#/definitions/controlplaneV1MobCap",
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "nodeId": {
+          "title": "where this was physically measured",
+          "type": "string"
+        },
+        "platformAbsent": {
+          "description": "platform_absent == \"\" means the platform block (CPU throttling, JVM\nGC/heap) was measured; otherwise it names why the probe could not reach\nit, and every optional field below MUST be unset.",
+          "type": "string"
+        },
+        "throttledPct": {
+          "format": "double",
+          "type": "number"
+        },
+        "tickingEntities": {
+          "description": "ticking_entities is meaningful ONLY together with a non-empty\ntop_entities. The two travel as one pair with no separate \"was this\nmeasured\" bit between them: both are unset/empty together whenever the\nentity census did not answer, so an empty top_entities means this count\nwas not measured either — never that the world has nothing ticking.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "topEntities": {
+          "items": {
+            "$ref": "#/definitions/controlplaneV1EntityCount",
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "windowSeconds": {
+          "description": "window_seconds is how long throttled_pct/gc_wall_pct above were actually\nmeasured over — the probe's own elapsed time between its two counter\nreadings, not a nominal setting. Unset has the same meaning as this\nfield's optional siblings above: absence is not a zero-second window — a\nreal window is never exactly zero — it means no platform block was\nmeasured at all, and this field is always unset whenever\nplatform_absent != \"\". Do not fall back to a hardcoded window when this\nis unset; the honest move is to not show a window at all.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "v1ExtractArchiveResponse": {
+      "properties": {
+        "bytes": {
+          "format": "int64",
+          "type": "string"
+        },
+        "dirs": {
+          "format": "int64",
+          "type": "string"
+        },
+        "files": {
+          "format": "int64",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1GetServerBuildResponse": {
+      "description": "GetServerBuildResponse reports the server jar. installed_build is read from\nthe owning node's disk. latest_build is \"\" when the vendor did not answer — in\nthat case update_available is false and the UI must not claim freshness in\neither direction.",
+      "properties": {
+        "installedBuild": {
+          "type": "string"
+        },
+        "latestBuild": {
+          "type": "string"
+        },
+        "updateAvailable": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "v1GetServerLogsResponse": {
+      "properties": {
+        "containerMissing": {
+          "type": "boolean"
+        },
+        "cursor": {
+          "type": "string"
+        },
+        "lines": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1GetServerTickHistoryResponse": {
+      "properties": {
+        "hours": {
+          "format": "int32",
+          "title": "the window ACTUALLY applied (post-clamp), not the raw request value",
+          "type": "integer"
+        },
+        "minutes": {
+          "items": {
+            "$ref": "#/definitions/v1TickMinute",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1IpBanEntry": {
+      "properties": {
+        "created": {
+          "type": "string"
+        },
+        "expires": {
+          "type": "string"
+        },
+        "ip": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1LedgerEntry": {
+      "properties": {
+        "accountId": {
+          "type": "string"
+        },
+        "amountMicros": {
+          "format": "int64",
+          "type": "string"
+        },
+        "id": {
+          "format": "int64",
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "listAmountMicros": {
+          "format": "int64",
+          "title": "ADR-0076: same sign as amount_micros; absent on pre-0073 rows and non-price kinds",
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "serverId": {
+          "type": "string"
+        },
+        "ts": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1ListAttachableProxiesResponse": {
+      "properties": {
+        "proxies": {
+          "items": {
+            "$ref": "#/definitions/v1AttachableProxy",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1ListBackupsResponse": {
+      "properties": {
+        "backups": {
+          "items": {
+            "$ref": "#/definitions/v1Backup",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1ListFilesResponse": {
+      "properties": {
+        "entries": {
+          "items": {
+            "$ref": "#/definitions/controlplaneV1FileEntry",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1ListLedgerResponse": {
+      "properties": {
+        "entries": {
+          "items": {
+            "$ref": "#/definitions/v1LedgerEntry",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1ListMinecraftVersionsResponse": {
+      "properties": {
+        "latest": {
+          "title": "latest.release",
+          "type": "string"
+        },
+        "versions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "newest-first",
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1ListModVersionsResponse": {
+      "properties": {
+        "partial": {
+          "description": "The upstream holds more builds for this server than were read (CurseForge\npages its files); versions is then the newest part, not all of them.",
+          "type": "boolean"
+        },
+        "versions": {
+          "items": {
+            "$ref": "#/definitions/v1ModVersion",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1ListMyServersResponse": {
+      "properties": {
+        "my": {
+          "items": {
+            "$ref": "#/definitions/v1MyServer",
+            "type": "object"
+          },
+          "title": "accounts where the user is owner",
+          "type": "array"
+        },
+        "shared": {
+          "items": {
+            "$ref": "#/definitions/v1MyServer",
+            "type": "object"
+          },
+          "title": "accounts where the user is member / limited",
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1ListNetworksResponse": {
+      "properties": {
+        "networks": {
+          "items": {
+            "$ref": "#/definitions/v1Network",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1ListRegionsResponse": {
+      "properties": {
+        "regions": {
+          "items": {
+            "$ref": "#/definitions/v1RegionInfo",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1ListServerDiagnosticsResponse": {
+      "properties": {
+        "diagnostics": {
+          "items": {
+            "$ref": "#/definitions/v1Diagnostic",
+            "type": "object"
+          },
+          "title": "newest first",
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1ListServerModsResponse": {
+      "properties": {
+        "mods": {
+          "items": {
+            "$ref": "#/definitions/v1ServerMod",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1ListServerMoveRegionsResponse": {
+      "properties": {
+        "moveSizeMb": {
+          "description": "move_size_mb is the server's measured data-dir size — the one number the\nconfirmation dialog may print, because it is measured (s.moveSizeMB,\nmemoised for a minute). Deliberately answered HERE and not read off\nServer.move_size_mb: enrichMoveOffer fills that field only while the\nserver is moving or is being offered a rescue move, so an ordinary\nhibernated server would report 0 — a measured-looking zero that is not a\nmeasurement. 0 here means \"not measured\" and the dialog then says nothing\nnumeric.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "regions": {
+          "items": {
+            "$ref": "#/definitions/v1ServerMoveRegion",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1ListServersResponse": {
+      "properties": {
+        "servers": {
+          "items": {
+            "$ref": "#/definitions/v1Server",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1ListTemplatesResponse": {
+      "properties": {
+        "templates": {
+          "items": {
+            "$ref": "#/definitions/v1Template",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1MetricSample": {
+      "properties": {
+        "cpuPercent": {
+          "format": "double",
+          "title": "-1 = unknown",
+          "type": "number"
+        },
+        "heapMaxMb": {
+          "format": "double",
+          "title": "0 = no heap reading → panel hides the RAM tile",
+          "type": "number"
+        },
+        "heapUsedMb": {
+          "format": "double",
+          "type": "number"
+        },
+        "memLimitMb": {
+          "format": "double",
+          "title": "0 = no container reading",
+          "type": "number"
+        },
+        "memUsedMb": {
+          "format": "double",
+          "type": "number"
+        },
+        "mspt": {
+          "format": "double",
+          "type": "number"
+        },
+        "msptP95": {
+          "format": "double",
+          "title": "tail; 0 = core printed none",
+          "type": "number"
+        },
+        "players": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "targetTps": {
+          "description": "Mirror ServerMetrics.{target_tps,mspt_p95,tick_status} below — same\nself-describing zero values, no separate presence flag needed. Carried\nper-point so a history chart can show the tail/state at any sample, not\njust the latest one.\n\nconfigured ceiling (`tick rate`); 0 = not reported",
+          "format": "double",
+          "type": "number"
+        },
+        "tickStatus": {
+          "title": "\"running\" | \"lagging\" | \"\" (core has no state word)",
+          "type": "string"
+        },
+        "tps": {
+          "format": "double",
+          "type": "number"
+        },
+        "tpsSource": {
+          "$ref": "#/definitions/controlplaneV1TPSSource",
+          "description": "How tps was obtained; see ServerMetrics.tps_source. Never set unless the\nsample carries a live tick reading."
+        },
+        "ts": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "title": "Metrics messages",
+      "type": "object"
+    },
+    "v1MkdirResponse": {
+      "type": "object"
+    },
+    "v1ModVersion": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "number": {
+          "type": "string"
+        },
+        "publishedUnix": {
+          "format": "int64",
+          "type": "string"
+        },
+        "versionType": {
+          "title": "release | beta | alpha | \"\" (upstream states none)",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1MyServer": {
+      "description": "MyServer is the narrow, app-safe view of a server the signed-in user can see.",
+      "properties": {
+        "address": {
+          "description": "What a player pastes into Minecraft (Java): \"\u003chostname\u003e:25565\".\nEmpty for a network member that is not joinable by its own hostname\n(a private network backend): join through the network's proxy instead.",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "playersOnline": {
+          "description": "Present only when live RCON stats are fresh; absent = unknown (not zero).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "region": {
+          "type": "string"
+        },
+        "role": {
+          "description": "The user's role on the owning account: owner | member | limited.",
+          "type": "string"
+        },
+        "state": {
+          "description": "Lifecycle state: hibernated | starting | running | stopping | installing | install_failed | start_failed.",
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1Network": {
+      "description": "---- Server Networks (ADR-0050: one always-on VELOCITY proxy + private,\nsleeping backends). A network is a LINK between existing servers — it has\nno fields of its own beyond the proxy it's anchored on and the shared\nregion (spec §2 \"сеть в одном регионе\"); there is no separate display name.\n\nA network spans one proxy PER NODE (spec 2026-08-15): proxy_server_ids is\nthe network's current membership list, one entry per node it has a proxy\non. proxy_server_id/region are the single-anchor leftovers of ADR-0050 and\nare dropped in the contract release. (This release wires the per-node\nmembership itself; the client-facing cross-region hop — a transfer packet\nto another proxy's public address — has no plugin/panel path yet.)",
+      "properties": {
+        "accountId": {
+          "type": "string"
+        },
+        "authMode": {
+          "description": "auth_mode is the network's Velocity forwarding-auth mode\n(\"premium\"|\"offline\", network-config-ownership task 6/migration 0067).\nExposed here (task 7) so the panel can read the network's CURRENT mode at\nall — SetNetworkAuthMode's own response already carried it, but nothing\nlet the panel INITIALIZE a toggle without first calling that RPC.",
+          "type": "string"
+        },
+        "configChangedAt": {
+          "description": "config_changed_at is when this network's desired config (auth_mode,\nper-node member composition, a member's port/name) last changed\n(migration 0068). Design spec §4.2a: \"unapplied changes\" for a given\nproxy = config_changed_at is later than THAT proxy's own\nServer.last_active_at — computed per-proxy by the panel (task 8), not\nhere, since regions restart independently and one network-wide flag\nwould misreport half of them.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "createdAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "proxyServerId": {
+          "type": "string"
+        },
+        "proxyServerIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "region": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1OpEntry": {
+      "properties": {
+        "bypassesPlayerLimit": {
+          "type": "boolean"
+        },
+        "level": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1PlayerLists": {
+      "properties": {
+        "banned": {
+          "items": {
+            "$ref": "#/definitions/v1BanEntry",
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "bannedIps": {
+          "items": {
+            "$ref": "#/definitions/v1IpBanEntry",
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "online": {
+          "description": "Players the server actually named in its `list` response. May be SHORTER than\nonline_count: a server can truncate its own name list (ADR-0048). Only\nplausible usernames survive, so a truncation marker never lands here as a player.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "onlineCount": {
+          "description": "The count the server claims in `list` (\"There are N of a max of M ...\"). It is\nthe server's own claim about itself, and it — not len(online) — is the honest\nthing to show as \"N online\"; len(online) is merely what it chose to name.\nonline_count_known is false when the response carried no count at all: then\nthere is nothing honest to show, and a zero would be a fabrication.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "onlineCountKnown": {
+          "type": "boolean"
+        },
+        "ops": {
+          "items": {
+            "$ref": "#/definitions/v1OpEntry",
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "running": {
+          "type": "boolean"
+        },
+        "whitelist": {
+          "items": {
+            "$ref": "#/definitions/v1WhitelistEntry",
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "whitelistEnforced": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "v1PortMapping": {
+      "properties": {
+        "containerPort": {
+          "format": "int32",
+          "title": "port inside the container (e.g. 19132)",
+          "type": "integer"
+        },
+        "hostPort": {
+          "format": "int32",
+          "title": "derived host port (display only)",
+          "type": "integer"
+        },
+        "label": {
+          "type": "string"
+        },
+        "proto": {
+          "title": "\"tcp\" | \"udp\"",
+          "type": "string"
+        },
+        "slot": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "v1PreviousName": {
+      "description": "PreviousName is a former name still held for this server.",
+      "properties": {
+        "expiresAt": {
+          "title": "RFC3339",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1RegionInfo": {
+      "properties": {
+        "available": {
+          "title": "has a reachable active node",
+          "type": "boolean"
+        },
+        "capacity": {
+          "$ref": "#/definitions/v1CapacityResponse",
+          "title": "per-region capacity (zero-value if unavailable)"
+        },
+        "freeAvailable": {
+          "title": "node's free pool is open (free_pool_cores \u003e 0)",
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1RemoveServerModResponse": {
+      "type": "object"
+    },
+    "v1RenamePathResponse": {
+      "type": "object"
+    },
+    "v1ResizeQuote": {
+      "description": "ResizeQuote prices a prospective RAM resize for the owner UI. Every number\ntraces to config-backed code: hourly/daily from the billing rates, the\nproration from ADR-0045. allowed=false carries the honest refusal text;\nfits=false means the server's node cannot admit the new size right now.",
+      "properties": {
+        "allowed": {
+          "type": "boolean"
+        },
+        "cpuCores": {
+          "format": "double",
+          "title": "guaranteed cores at this tier (cpuTiers)",
+          "type": "number"
+        },
+        "dailyMicros": {
+          "format": "int64",
+          "title": "flat price at this size, µ$ per day",
+          "type": "string"
+        },
+        "discountBps": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "fits": {
+          "type": "boolean"
+        },
+        "hourlyMicros": {
+          "format": "int64",
+          "title": "metered price at this size, µ$ per active hour",
+          "type": "string"
+        },
+        "listDailyMicros": {
+          "format": "int64",
+          "type": "string"
+        },
+        "listHourlyMicros": {
+          "description": "ADR-0076: hourly/daily/proration above are AFTER the account's partner\ndiscount (what will be charged); these are the same numbers at list price\nand the bps applied, so the panel can caption the discount honestly.",
+          "format": "int64",
+          "type": "string"
+        },
+        "listProrationMicros": {
+          "format": "int64",
+          "type": "string"
+        },
+        "prorationMicros": {
+          "format": "int64",
+          "title": "flat upsize: charged now for the rest of today (µ$); 0 otherwise",
+          "type": "string"
+        },
+        "ramMb": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1RestoreBackupResponse": {
+      "type": "object"
+    },
+    "v1RunCommandResponse": {
+      "description": "delivery is \"console\" (the server's own console, plugin replies arrive in the\nlog tail) or \"rcon\" (synchronous reply only). The panel tells the owner which\none they got, because on \"rcon\" a plugin's answer may never appear.",
+      "properties": {
+        "delivery": {
+          "type": "string"
+        },
+        "output": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1Schedule": {
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "cronExpr": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "lastError": {
+          "type": "string"
+        },
+        "lastRunAt": {
+          "type": "string"
+        },
+        "lastStatus": {
+          "type": "string"
+        },
+        "nextRunAt": {
+          "type": "string"
+        },
+        "serverId": {
+          "type": "string"
+        }
+      },
+      "title": "Scheduled-task messages (Ф3)",
+      "type": "object"
+    },
+    "v1ScheduleList": {
+      "properties": {
+        "schedules": {
+          "items": {
+            "$ref": "#/definitions/v1Schedule",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1Server": {
+      "properties": {
+        "accountId": {
+          "type": "string"
+        },
+        "addr": {
+          "type": "string"
+        },
+        "alertWebhookUrl": {
+          "description": "Discord webhook for TPS alerts; empty = alerts off.",
+          "type": "string"
+        },
+        "bakedAt": {
+          "description": "First successful boot completed (ADR-0018); unset = world still preparing.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "bedrockCrossplay": {
+          "description": "Geyser+Floodgate bundle (installed via itzg PLUGINS from GeyserMC's own\ndownload service). Was derived from two modrinth server_mods rows until\n2026-07-21; Modrinth has no Paper build of Floodgate, so that rail could\nnever work and the derived state is gone.",
+          "type": "boolean"
+        },
+        "canMoveToNodeWithRoom": {
+          "description": "A rescue move is available RIGHT NOW: this server's own node cannot admit\nit and another active node in its region can (api.ownerMoveTarget). Live,\nnever stored — a node that frees up retracts the offer by itself. The\npanel renders the move control only if this is true; it also requires the\nserver to be neither over its disk quota nor out of balance, because\nneither of those is the node's concern and a move would not fix them\n(web/lib/moveOffer.ts).\n\nPopulated on GetServer ONLY, not on ListServers/AdminListServers:\ncomputing it costs a live cluster GetCapacity per candidate node for\nevery hibernated server, and nothing reads it off a list. A list response\ntherefore carries the proto3 zero (false), which is not a claim that no\nmove is available — ask GetServer.",
+          "type": "boolean"
+        },
+        "container": {
+          "type": "string"
+        },
+        "createdAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "diskQuotaEffectiveMb": {
+          "format": "int64",
+          "type": "string"
+        },
+        "diskQuotaOverrideMb": {
+          "format": "int64",
+          "type": "string"
+        },
+        "diskUsageKnown": {
+          "type": "boolean"
+        },
+        "diskUsageMb": {
+          "description": "Disk usage/quota (per-server-disk-quota). disk_usage_known distinguishes\n\"never measured\" (false → panel shows \"—\") from a real 0. effective is the\napplied cap (override\u003e0 ? override : per-tier/global). override_mb is the raw\nadmin override (0 = none), for the admin control.",
+          "format": "int64",
+          "type": "string"
+        },
+        "externalBackendAddress": {
+          "description": "Ready-to-paste dial address \u003cnode public ip\u003e:\u003cexternal_backend_port\u003e the\npanel shows an operator for their external proxy's [servers] entry; \"\" when\noff or the node's public IP is unknown. Computed by the control-plane so\nthe panel never has to know node IPs.",
+          "type": "string"
+        },
+        "externalBackendPort": {
+          "description": "Public external-backend port (2026-07-21 design); 0 = off.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "hostname": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "idleTimeoutMinutes": {
+          "description": "Per-server idle timeout in minutes; 0 = use the node's global default.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "installError": {
+          "type": "string"
+        },
+        "installErrorCode": {
+          "title": "diag over install_error (unify)",
+          "type": "string"
+        },
+        "installErrorSuggestion": {
+          "type": "string"
+        },
+        "installErrorSummary": {
+          "type": "string"
+        },
+        "javaRuntime": {
+          "description": "Java feature release this server runs on (\"8\", \"17\", \"21\", \"25\"), derived\nfrom `version` by provision.JavaRuntimeForVersion — the same function that\npicks the container's image tag, so the panel cannot state a JRE that\nprovisioning did not choose. Read-only, computed per response, never\nstored: there is no column and no migration behind it.\n\n\"\" when the server's image is not an itzg Minecraft image — VELOCITY runs\nitzg/mc-proxy and PUMPKIN is not a JVM server at all — rather than a Java\nversion invented for a Rust binary.",
+          "type": "string"
+        },
+        "lastActiveAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "modpackPlatform": {
+          "type": "string"
+        },
+        "modpackRef": {
+          "type": "string"
+        },
+        "modpackVersion": {
+          "type": "string"
+        },
+        "motd": {
+          "description": "In-game description (MOTD); shown by the sleeping ping responder and the\nrunning container (applies on next start). Empty = default.",
+          "type": "string"
+        },
+        "moveSizeMb": {
+          "description": "Live-measured size of the data dir a move would copy, in MB. Populated on\nGetServer only, and there only when can_move_to_node_with_room or moving\nis true — the measurement walks the tree, and outside those two states\nnothing displays it. Memoised briefly per server (api.moveSizeTTL), since\nthe page it feeds re-renders every few seconds and a hibernated world does\nnot change size. 0 means \"not measured / could not measure\": the panel\nthen omits the number entirely rather than printing a zero.\n\nDeliberately NOT disk_usage_mb: that column is written by a periodic sweep\nand is stale by construction — it is the exact field the 2026-07-26\ncluster-aware-disk-usage-fix incident caught lying (spec §11).",
+          "format": "int32",
+          "type": "integer"
+        },
+        "moving": {
+          "description": "A node move is in flight for this server (servermove.Inflight). While\ntrue the server is offline and the control-plane operations listed in\ncluster.Router's refuseIfMoving are refused: every file/mod write, world\nreset, backup create and restore, world import, and Deprovision. SFTP is\nNOT covered — it reaches the node's filesystem directly, bypassing the\ncontrol plane, and that window is documented rather than pretended away\n(docs/ops/fleet.md). The panel shows a moving state instead of the power\ncontrols and the overflow menu.\n\nPopulated on GetServer only, like the two fields below.",
+          "type": "boolean"
+        },
+        "networkId": {
+          "description": "Server-networks (ADR-0050): \"\" = not attached to any network.",
+          "type": "string"
+        },
+        "networkPort": {
+          "description": "Node-local Velocity edge port allocated on AttachServer (ADR-0050 phase\n1b port-routing); 0 = not attached to a network / no port allocated.\nListens on the backend's own node's edge, bound to loopback + docker0\nonly (never 0.0.0.0) — reachable from the node's containers and the\nnode's own edge process, not from the public internet.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "networkProxyId": {
+          "description": "The id of the network proxy that actually routes THIS server on its own\nnode (multi-region networks, final review #1) — \"\" when not a network\nmember, or when the node has no proxy yet. This is server.NetworkProxyForNode's\nderivation, computed here so the panel never has to reconstruct \"which\nproxy serves this server\" from node_label — node_label is a display\nstring with no uniqueness guarantee (two nodes can share one), and\ngrouping/wiring decisions built on it can silently point a backend's\ninstructions at another node's proxy. For a proxy server itself this\nresolves to its OWN id (it is the network's member on its own node).",
+          "type": "string"
+        },
+        "nextRenameAt": {
+          "description": "next_rename_at: when the owner may rename again (RFC3339); \"\" = now.\nComputed from renamed_at + the rename cooldown — the panel shows this\ndate and never a duration of its own (honesty invariant).",
+          "type": "string"
+        },
+        "nodeLabel": {
+          "description": "Human-readable node label (e.g. \"North America (Canada)\").",
+          "type": "string"
+        },
+        "plan": {
+          "description": "Billing plan: \"metered\" (default) | \"flat\".",
+          "type": "string"
+        },
+        "ports": {
+          "items": {
+            "$ref": "#/definitions/v1PortMapping",
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "previousNames": {
+          "description": "previous_names: former names still held for this server (ADR-0083).\nGetServer only — it costs a query, and only the settings pane shows it.",
+          "items": {
+            "$ref": "#/definitions/v1PreviousName",
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "properties": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Editable server.properties subset (see internal/serverprops); applies on\nnext start via EnsureCurrent. Empty = all defaults.",
+          "type": "object"
+        },
+        "publicJoinDisabled": {
+          "description": "Private backend flag (spec §5). Enforced: both resolvers answer\nnot-found on the public hostname (identical to a missing server) —\nregistry.Cache (control-node joins) and clustersvc.AgentStore\n(agent-node joins, ResolveByHost) both gate on this field. The backend\nis reachable only through its network port on its own node's edge\n(loopback+docker0 bind; see network_port below) — same-node only.",
+          "type": "boolean"
+        },
+        "publicShowAddress": {
+          "type": "boolean"
+        },
+        "publicSlug": {
+          "title": "\"\" = unset",
+          "type": "string"
+        },
+        "publicStatusEnabled": {
+          "type": "boolean"
+        },
+        "quotaExceeded": {
+          "description": "Disk-quota tripped (ADR-0020): server stopped + start/bake gated until freed.",
+          "type": "boolean"
+        },
+        "ramMb": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "region": {
+          "description": "Region this server lives in (e.g. \"na\", \"eu\").",
+          "type": "string"
+        },
+        "renameAvailable": {
+          "description": "True when this caller may rename this server right now as far as ROLE\nand the serverRenameOwnerEnabled FLAG go — platform admin, or an\nowner-ranked member of the account with the owner flag on (ADR-0083,\nspec §8, fix round 1 item 2). The panel shows the rename control only\nwhen this is true; cooldown, state (hibernated) and network-member\nreasons are NOT this field's concern — the panel shows those separately\nfrom next_rename_at/state/network_id. Computed by the exact same gate\nRenameServer itself enforces (api.Service.canOwnerRename), so the two\ncan never disagree. GetServer only, like previous_names.",
+          "type": "boolean"
+        },
+        "renameHoldUntil": {
+          "description": "Preview for the rename confirmation, GetServer only (RFC3339): if the\nowner renamed NOW, the old name would be held until rename_hold_until and\nthe next rename would open at rename_next_if_now. The panel prints these\ndates and never computes one — the durations live in the API alone.",
+          "type": "string"
+        },
+        "renameNextIfNow": {
+          "type": "string"
+        },
+        "renaming": {
+          "description": "The server is being renamed or a rename is held (ADR-0083); it is\noffline until that finishes. The panel shows a renaming state instead of\nthe power controls — like moving, but for the OTHER operation that\nlatches this id. moving and renaming never both read true: a rename\nholds this id on the SAME shared latch a move does (RenameLatch ==\nmoveInflight), so without this field a rename would render as \"Moving\nyour server to another machine…\", which is not what is happening.\nPopulated on GetServer only, like moving and the two rename-preview\nfields above.",
+          "type": "boolean"
+        },
+        "sftpEnabled": {
+          "description": "SFTP subsystem enabled; credentials set on last EnableSftp/RotateSftpPassword.",
+          "type": "boolean"
+        },
+        "startError": {
+          "title": "raw last start-failure tail; \"\" when none",
+          "type": "string"
+        },
+        "startErrorCode": {
+          "title": "diag code (e.g. missing_dependency, unknown)",
+          "type": "string"
+        },
+        "startErrorSuggestion": {
+          "title": "friendly fix",
+          "type": "string"
+        },
+        "startErrorSummary": {
+          "title": "friendly cause (Title — Detail)",
+          "type": "string"
+        },
+        "startupPercent": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "startupPhase": {
+          "description": "Live boot progress (populated only while state == \"starting\"):\nstartup_phase ∈ {starting, loading_mods, generating_world, ready};\nstartup_percent is the world-gen percent (0 otherwise, 100 when ready).",
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "wakeOnJoin": {
+          "description": "Join-triggered wake (default true). false = a sleeping server is only\nstarted manually (panel/API); joining players get an honest kick.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "v1ServerAuditList": {
+      "properties": {
+        "entries": {
+          "items": {
+            "$ref": "#/definitions/v1AuditEntry",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1ServerDatabase": {
+      "properties": {
+        "dbName": {
+          "type": "string"
+        },
+        "dbPassword": {
+          "type": "string"
+        },
+        "dbUser": {
+          "type": "string"
+        },
+        "host": {
+          "type": "string"
+        },
+        "port": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "present": {
+          "type": "boolean"
+        },
+        "serverId": {
+          "type": "string"
+        }
+      },
+      "title": "MySQL database messages (Ф4)",
+      "type": "object"
+    },
+    "v1ServerDomain": {
+      "properties": {
+        "domain": {
+          "type": "string"
+        },
+        "lastCheckedAt": {
+          "title": "RFC3339; \"\" = never checked",
+          "type": "string"
+        },
+        "lastError": {
+          "title": "machine code; the panel maps it to words",
+          "type": "string"
+        },
+        "state": {
+          "title": "\"pending\" | \"verified\" | \"failed\"",
+          "type": "string"
+        }
+      },
+      "title": "---- Custom domains (spec 2026-09-08-custom-domains-design.md) ----",
+      "type": "object"
+    },
+    "v1ServerDomainList": {
+      "properties": {
+        "domains": {
+          "items": {
+            "$ref": "#/definitions/v1ServerDomain",
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "setup": {
+          "$ref": "#/definitions/v1ServerDomainSetup"
+        }
+      },
+      "type": "object"
+    },
+    "v1ServerDomainSetup": {
+      "description": "ServerDomainSetup is the exact DNS record the panel should tell the\ncustomer to create, computed server-side from the SAME source Verify\nchecks (PrimaryHostname + the owning node's public IP) — the instruction\nshown to the customer can never drift from what verification actually\naccepts, because both come from one place.",
+      "properties": {
+        "aRecordIp": {
+          "title": "its node's public IP; \"\" when unknown",
+          "type": "string"
+        },
+        "cnameTarget": {
+          "title": "this server's own \u003cid\u003e.\u003cdomain\u003e",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1ServerMetrics": {
+      "properties": {
+        "cpuPercent": {
+          "format": "double",
+          "title": "-1 = unknown",
+          "type": "number"
+        },
+        "headlineTps": {
+          "description": "headline_tps/headline_window_seconds (honest-tick-metrics Task 7) are the\npanel's 60s headline tile: the world tick counter's delta across the\ntrailing 60s, not the single latest poll's ratio (serverstats.HeadlineTPS).\nheadline_window_seconds is how much MEASURED TICKING the number rests on,\nwhich can be less than 60 right after a start/wake and — on the counter\npath — is a SUM of the steps the world provably ticked through\n(serverstats.activeTicking), not necessarily a contiguous stretch ending\nnow. The tile labels itself with it (\"across 45s of ticking\"): printing a\nhardcoded 60 over less data would make a lagging, just-restarted server\nlook briefly fine, and printing \"last 45s\" would claim a continuity and a\nrecency this number does not carry (a pause in the middle of the window,\nor a world that stopped ticking half a minute ago, both produce it). The\nexception is headline_tps == 0 over a nonzero window, which only\ncounterRate's honestZeroDelta branch emits (no tick at all, players\nconfirmed online): that span IS contiguous and ending now, and the tile\nsays \"no ticks in the last 45s\" for it.\nheadline_window_seconds == 0 is the self-describing \"no\nheadline yet\" case (fewer than two readings in the window; see\nHeadlineTPS's ok=false) — a real window is never exactly zero seconds, so\nthis needs no separate presence flag, same convention as target_tps/\nmspt_p95 above.",
+          "format": "double",
+          "type": "number"
+        },
+        "headlineWindowSeconds": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "heapMaxMb": {
+          "format": "double",
+          "title": "0 = no heap reading → panel hides the RAM tile",
+          "type": "number"
+        },
+        "heapUsedMb": {
+          "format": "double",
+          "type": "number"
+        },
+        "live": {
+          "title": "RCON tick stats fresh",
+          "type": "boolean"
+        },
+        "memLimitMb": {
+          "format": "double",
+          "title": "0 = no container reading → hide resource tiles",
+          "type": "number"
+        },
+        "memUsedMb": {
+          "format": "double",
+          "type": "number"
+        },
+        "mspt": {
+          "format": "double",
+          "type": "number"
+        },
+        "msptP95": {
+          "format": "double",
+          "title": "tail; 0 = core printed none",
+          "type": "number"
+        },
+        "players": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "series": {
+          "items": {
+            "$ref": "#/definitions/v1MetricSample",
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "targetTps": {
+          "description": "Mirror serverstats.Sample.{TargetTPS,MSPTp95,TickStatus} (ADR-0057,\nhonest-tick-metrics Task 3): self-describing zero values (a real target\nrate/tail is never exactly 0, a real status word is never \"\"), so unlike\ntps_source above they need no separate presence flag. Only ever set\nalongside `live` (both land together in scrapeRCON); every core except\nthe `tick` flavor leaves target_tps/mspt_p95/tick_status at their zero\nvalue even while live, because it has no such output to report.\n\nconfigured ceiling (`tick rate`); 0 = not reported",
+          "format": "double",
+          "type": "number"
+        },
+        "tickStatus": {
+          "title": "\"running\" | \"lagging\" | \"\" (core has no state word)",
+          "type": "string"
+        },
+        "tps": {
+          "format": "double",
+          "type": "number"
+        },
+        "tpsSource": {
+          "$ref": "#/definitions/controlplaneV1TPSSource",
+          "description": "tps_source: how tps was obtained. TPS_SOURCE_UNSPECIFIED (the proto3 zero)\nmeans no TPS reading exists yet even though `live` may be true (live gates\ntick data — players/mspt — not specifically a TPS reading; see\ninternal/api/metrics.go). A consumer MUST read tps alongside tps_source:\n0.0 with UNSPECIFIED is an absence, not a measurement. Never CORE/MEASURED\nunless `live`."
+        }
+      },
+      "type": "object"
+    },
+    "v1ServerMod": {
+      "properties": {
+        "checkedAtUnix": {
+          "description": "Unix seconds of that verdict; 0 = never checked.",
+          "format": "int64",
+          "type": "string"
+        },
+        "installState": {
+          "description": "Last compatibility verdict for this entry: \"\" (never checked), \"ok\", a\nrefusal code, or \"pin_mismatch\" — advisory, not a refusal: the pinned\nbuild is not published for the server's loader and Minecraft version but\nis still installed as pinned. Shown to the owner as a reason, not as a\nboolean.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "onDisk": {
+          "description": "False when the entry is in the list but its jar is not on the volume.\nDefaults to true, so a server we could not inspect claims nothing.",
+          "type": "boolean"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "versionLabel": {
+          "description": "How a person recognises the pinned build: its version number (Modrinth)\nor file name (CurseForge), recorded when the pin was set. \"\" = none\nrecorded (unpinned, or pinned before this field existed) — show\nversion_spec.",
+          "type": "string"
+        },
+        "versionSpec": {
+          "type": "string"
+        }
+      },
+      "title": "Managed mods/plugins",
+      "type": "object"
+    },
+    "v1ServerMoveRegion": {
+      "description": "ServerMoveRegion is one region's live verdict for ONE server: whether this\nserver could move there right now, and if not, the reason in the owner's own\nwords. Computed per request, never stored.",
+      "properties": {
+        "eligible": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
+        },
+        "reason": {
+          "title": "\"\" when eligible",
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1ServerWorld": {
+      "properties": {
+        "active": {
+          "type": "boolean"
+        },
+        "hardcore": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "description": "path is where the world lives relative to the data root. Equals name for a\nworld at the root; for one a modpack shipped it is \"saves/\u003cname\u003e\", which\nthe server does NOT boot from — SetActiveWorld moves it to the root first.",
+          "type": "string"
+        }
+      },
+      "title": "World management messages (Ф6)",
+      "type": "object"
+    },
+    "v1ServerWorldList": {
+      "properties": {
+        "activeMissing": {
+          "description": "active_missing reports that no directory of that name exists at the data\nroot, so starting the server generates a brand new empty world instead of\nloading anything. Set ONLY when the directory is absent — a directory that\nexists without a level.dat is a server that has not flushed one yet, not a\nproblem to warn about.",
+          "type": "boolean"
+        },
+        "activeName": {
+          "description": "active_name is the level-name the server will boot on its next start.",
+          "type": "string"
+        },
+        "worlds": {
+          "items": {
+            "$ref": "#/definitions/v1ServerWorld",
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "v1SftpCredential": {
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "port": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1Template": {
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "modpack": {
+          "$ref": "#/definitions/v1TemplateModpack"
+        },
+        "motd": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "plan": {
+          "type": "string"
+        },
+        "properties": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "ramMb": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "serverType": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1TemplateModpack": {
+      "properties": {
+        "platform": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1TemplateOverrides": {
+      "properties": {
+        "plan": {
+          "type": "string"
+        },
+        "ramMb": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "region": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1TickMinute": {
+      "properties": {
+        "lagging": {
+          "type": "boolean"
+        },
+        "minute": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "msptMean": {
+          "format": "double",
+          "type": "number"
+        },
+        "msptP95": {
+          "description": "The cores that print no percentile are Forge, NeoForge and Pumpkin at any\nversion, plus Paper and Purpur below Minecraft 1.20.3 — their own\ntps-equivalent command carries no percentile line. Vanilla and Fabric\nbelow 1.20.3 are NOT in that set: they report no tick stats whatsoever, so\nthey produce no row here at all rather than a row with an absent tail.",
+          "format": "double",
+          "title": "Absent tail is absent, not zero: a fabricated 0.0 would read as a\nperfectly smooth minute instead of \"we don't know.\"",
+          "type": "number"
+        },
+        "players": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "samples": {
+          "format": "int32",
+          "title": "how many polls fed this bucket — a weaker or stronger claim",
+          "type": "integer"
+        },
+        "tps": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "v1Wallet": {
+      "properties": {
+        "accountId": {
+          "type": "string"
+        },
+        "balanceMicros": {
+          "format": "int64",
+          "type": "string"
+        }
+      },
+      "title": "Billing messages",
+      "type": "object"
+    },
+    "v1WhitelistEntry": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        }
+      },
+      "title": "Player-management messages",
+      "type": "object"
+    },
+    "v1WhoAmIResponse": {
+      "properties": {
+        "accountId": {
+          "description": "Empty for a \"Sign in with TrueTick\" app token (tta_): an app sees the\nuser's email, not an account id (ADR-0084).",
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "emailVerified": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "v1WriteFileResponse": {
+      "type": "object"
+    }
+  },
+  "host": "api.truetick.gg",
+  "info": {
+    "title": "TrueTick Public API",
+    "version": "v1"
+  },
+  "paths": {
+    "/v1/accounts/{accountId}/checkout-link": {
+      "post": {
+        "operationId": "ControlPlane_CreateCheckoutLink",
+        "parameters": [
+          {
+            "description": "used in URL path only; RPC enforces caller must match",
+            "in": "path",
+            "name": "accountId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneCreateCheckoutLinkBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateCheckoutLinkResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Create checkout link",
+        "tags": [
+          "Billing"
+        ],
+        "x-required-scope": "billing:read"
+      }
+    },
+    "/v1/accounts/{accountId}/ledger": {
+      "get": {
+        "operationId": "ControlPlane_ListLedger",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "accountId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "int32",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListLedgerResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List ledger",
+        "tags": [
+          "Billing"
+        ],
+        "x-required-scope": "billing:read"
+      }
+    },
+    "/v1/accounts/{accountId}/limits": {
+      "get": {
+        "operationId": "ControlPlane_GetAccountLimits",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "accountId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1AccountLimits"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get account limits",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/accounts/{accountId}/wallet": {
+      "get": {
+        "operationId": "ControlPlane_GetWallet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "accountId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Wallet"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get wallet",
+        "tags": [
+          "Billing"
+        ],
+        "x-required-scope": "billing:read"
+      }
+    },
+    "/v1/capacity": {
+      "get": {
+        "operationId": "ControlPlane_GetCapacity",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CapacityResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get capacity",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/me/servers": {
+      "get": {
+        "operationId": "ControlPlane_ListMyServers",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListMyServersResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "AppToken": []
+          }
+        ],
+        "summary": "Servers the signed-in USER can see, split into own and shared (ADR-0084).\nCallable with a tta_ app token (scope servers:list); denied to ttk_ keys.",
+        "tags": [
+          "Account"
+        ],
+        "x-required-scope": "servers:list"
+      }
+    },
+    "/v1/minecraft/versions": {
+      "get": {
+        "operationId": "ControlPlane_ListMinecraftVersions",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListMinecraftVersionsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List minecraft versions",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/networks": {
+      "get": {
+        "operationId": "ControlPlane_ListNetworks",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListNetworksResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List networks",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      },
+      "post": {
+        "operationId": "ControlPlane_CreateNetwork",
+        "parameters": [
+          {
+            "description": "CreateNetworkRequest carries only proxy_server_id: the account and region\nare both derived from the proxy server the caller must already own (mirrors\nDeleteServer's ownership pattern — the resource being acted on carries the\naccount, not a separately-asserted field). The proxy also becomes the\nnetwork's first per-node member, atomically with creation (2026-08-15 spec\ncorrection) — see AttachProxy below for every later proxy.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CreateNetworkRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Network"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "---- Server Networks (ADR-0050) ----",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/networks/{id}": {
+      "delete": {
+        "operationId": "ControlPlane_DeleteNetwork",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteNetworkResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Delete network",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/networks/{networkId}/attachable-proxies": {
+      "get": {
+        "operationId": "ControlPlane_ListAttachableProxies",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "networkId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListAttachableProxiesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List attachable proxies",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/networks/{networkId}/proxies": {
+      "post": {
+        "operationId": "ControlPlane_AttachProxy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "networkId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneAttachProxyBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Network"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Attach proxy",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/networks/{networkId}/servers": {
+      "post": {
+        "operationId": "ControlPlane_AttachServer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "networkId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneAttachServerBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Attach server",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/networks/{networkId}/servers/{serverId}": {
+      "delete": {
+        "operationId": "ControlPlane_DetachServer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "networkId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "path",
+            "name": "serverId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Detach server",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/networks/{networkId}:set-auth-mode": {
+      "post": {
+        "operationId": "ControlPlane_SetNetworkAuthMode",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "networkId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneSetNetworkAuthModeBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Network"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set network auth mode",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/public/device/poll": {
+      "post": {
+        "description": "Poll a pending device grant (RFC 8628). Request and response bodies are JSON.",
+        "operationId": "DevicePoll",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "schema": {
+              "properties": {
+                "device_code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "device_code"
+              ],
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON body: access_token, token_type: Bearer, scope — returned once"
+          },
+          "400": {
+            "description": "JSON body {error}: authorization_pending | slow_down | access_denied | expired_token"
+          },
+          "404": {
+            "description": "JSON body {error: \"unknown device code\"}"
+          },
+          "429": {
+            "description": "Polled this device_code too often; see Retry-After"
+          },
+          "500": {
+            "description": "JSON body {error: server_error} — transient, keep polling"
+          }
+        },
+        "security": [],
+        "summary": "Poll device sign-in",
+        "tags": [
+          "Sign in"
+        ]
+      }
+    },
+    "/v1/public/device/start": {
+      "post": {
+        "description": "Start a device authorization grant (RFC 8628). With client_id the grant yields a user-bound tta_ app token; without it, a CLI ttk_ key. Request and response bodies are JSON.",
+        "operationId": "DeviceStart",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "schema": {
+              "properties": {
+                "client_id": {
+                  "type": "string"
+                },
+                "scope": {
+                  "example": "servers:list",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON body: device_code, user_code, verify_url, verification_uri, verification_uri_complete, expires_in, interval"
+          },
+          "400": {
+            "description": "JSON body {error}: invalid_client | invalid_scope | invalid_request (scope without client_id) | invalid body (malformed or over 4 KiB)"
+          },
+          "429": {
+            "description": "Too many requests from this IP; see Retry-After"
+          },
+          "500": {
+            "description": "JSON body {error: server_error} — transient, retry later"
+          }
+        },
+        "security": [],
+        "summary": "Start device sign-in",
+        "tags": [
+          "Sign in"
+        ]
+      }
+    },
+    "/v1/regions": {
+      "get": {
+        "operationId": "ControlPlane_ListRegions",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListRegionsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List regions",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/servers": {
+      "get": {
+        "operationId": "ControlPlane_ListServers",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "accountId",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListServersResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List servers",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      },
+      "post": {
+        "operationId": "ControlPlane_CreateServer",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CreateServerRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Create server",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}": {
+      "delete": {
+        "operationId": "ControlPlane_DeleteServer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteServerResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Delete server",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      },
+      "get": {
+        "operationId": "ControlPlane_GetServer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get server",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/servers/{id}/audit": {
+      "get": {
+        "operationId": "ControlPlane_ListServerAudit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "int32",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ServerAuditList"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Audit log (Ф7)",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/servers/{id}/backups": {
+      "get": {
+        "operationId": "ControlPlane_ListBackups",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListBackupsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List backups",
+        "tags": [
+          "Backups"
+        ],
+        "x-required-scope": "backups"
+      },
+      "post": {
+        "operationId": "ControlPlane_CreateBackup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ControlPlaneCreateBackupBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Backup"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Create backup",
+        "tags": [
+          "Backups"
+        ],
+        "x-required-scope": "backups"
+      }
+    },
+    "/v1/servers/{id}/backups/{backupId}:delete": {
+      "post": {
+        "operationId": "ControlPlane_DeleteBackup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ControlPlaneDeleteBackupBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteBackupResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Delete backup",
+        "tags": [
+          "Backups"
+        ],
+        "x-required-scope": "backups"
+      }
+    },
+    "/v1/servers/{id}/backups/{backupId}:restore": {
+      "post": {
+        "operationId": "ControlPlane_RestoreBackup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ControlPlaneRestoreBackupBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RestoreBackupResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Restore backup",
+        "tags": [
+          "Backups"
+        ],
+        "x-required-scope": "backups"
+      }
+    },
+    "/v1/servers/{id}/backups/{backupId}:set-kept": {
+      "post": {
+        "operationId": "ControlPlane_SetBackupKept",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "path",
+            "name": "backupId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneSetBackupKeptBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Backup"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Keep (kept: true) takes a backup out of rotation until it is unkept (kept:\nfalse): retention doesn't delete it, nor does a snapshot's 72-hour expiry,\nand it can't be deleted by hand until it is unkept. Deleting the server\ndeletes it with the server's other backups; the free plan's removal of a\nserver asleep for 30 days takes them off this list with the server, and\nafter that only support can recover the world. Up to 3 per server; the\naccount's owner only. Kept backups count toward the server's backup space,\nand keeping a daily one must leave room for the safety snapshot a restore\ntakes first. kept is required. Idempotent: setting the state a backup\nalready has changes nothing.",
+        "tags": [
+          "Backups"
+        ],
+        "x-required-scope": "backups"
+      }
+    },
+    "/v1/servers/{id}/build": {
+      "get": {
+        "operationId": "ControlPlane_GetServerBuild",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetServerBuildResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get server build",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/servers/{id}/capacity": {
+      "get": {
+        "operationId": "ControlPlane_GetServerCapacity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CapacityResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Capacity of the node THIS server lives on. Owner-scoped (a server id is a\ntenant-visible identifier, so the response is gated by the same ownership\ncheck as every other server-scoped read).",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/servers/{id}/database": {
+      "get": {
+        "operationId": "ControlPlane_GetServerDatabase",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ServerDatabase"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get server database",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}/diagnostics": {
+      "get": {
+        "operationId": "ControlPlane_ListServerDiagnostics",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListServerDiagnosticsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ListServerDiagnostics returns the server's recent lag diagnoses, newest\nfirst. Owner-scoped: a diagnosis describes the inside of one customer's\nserver and is never exposed on any public surface.",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      },
+      "post": {
+        "operationId": "ControlPlane_RunServerDiagnostic",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneRunServerDiagnosticBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Diagnostic"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "RunServerDiagnostic takes one lag diagnosis right now. Rate limited per\nserver; while the cooldown is in effect this answers RESOURCE_EXHAUSTED\n(HTTP 429) naming the time to retry, rather than returning a stale or\npartial diagnosis.",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}/domains": {
+      "get": {
+        "operationId": "ControlPlane_ListServerDomains",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ServerDomainList"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List server domains",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/servers/{id}/file": {
+      "get": {
+        "operationId": "ControlPlane_ReadFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "path",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/controlplaneV1ReadFileResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Read file",
+        "tags": [
+          "Files"
+        ],
+        "x-required-scope": "files:read"
+      },
+      "post": {
+        "operationId": "ControlPlane_WriteFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ControlPlaneWriteFileBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1WriteFileResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Write file",
+        "tags": [
+          "Files"
+        ],
+        "x-required-scope": "files:write"
+      }
+    },
+    "/v1/servers/{id}/file/stat": {
+      "get": {
+        "operationId": "ControlPlane_StatPath",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "path",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/controlplaneV1StatPathResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Stat path",
+        "tags": [
+          "Files"
+        ],
+        "x-required-scope": "files:read"
+      }
+    },
+    "/v1/servers/{id}/file:copy": {
+      "post": {
+        "operationId": "ControlPlane_CopyPath",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneCopyPathBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CopyPathResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Copy path",
+        "tags": [
+          "Files"
+        ],
+        "x-required-scope": "files:write"
+      }
+    },
+    "/v1/servers/{id}/file:create": {
+      "post": {
+        "operationId": "ControlPlane_CreateFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ControlPlaneCreateFileBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateFileResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Create a new file at path. Fails with 409 AlreadyExists if anything\nalready occupies it, unlike WriteFile, which overwrites.",
+        "tags": [
+          "Files"
+        ],
+        "x-required-scope": "files:write"
+      }
+    },
+    "/v1/servers/{id}/file:delete": {
+      "post": {
+        "operationId": "ControlPlane_DeleteFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ControlPlaneDeleteFileBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteFileResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Delete file",
+        "tags": [
+          "Files"
+        ],
+        "x-required-scope": "files:write"
+      }
+    },
+    "/v1/servers/{id}/file:extract": {
+      "post": {
+        "operationId": "ControlPlane_ExtractArchive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ControlPlaneExtractArchiveBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ExtractArchiveResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Extract an already-uploaded archive into an existing folder — the\nmigration-friendly counterpart to Import, which replaces the whole /data.",
+        "tags": [
+          "Files"
+        ],
+        "x-required-scope": "files:write"
+      }
+    },
+    "/v1/servers/{id}/file:mkdir": {
+      "post": {
+        "operationId": "ControlPlane_Mkdir",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ControlPlaneMkdirBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1MkdirResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Mkdir",
+        "tags": [
+          "Files"
+        ],
+        "x-required-scope": "files:write"
+      }
+    },
+    "/v1/servers/{id}/file:rename": {
+      "post": {
+        "operationId": "ControlPlane_RenamePath",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneRenamePathBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RenamePathResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Rename path",
+        "tags": [
+          "Files"
+        ],
+        "x-required-scope": "files:write"
+      }
+    },
+    "/v1/servers/{id}/files": {
+      "get": {
+        "operationId": "ControlPlane_ListFiles",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "path",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListFilesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List files",
+        "tags": [
+          "Files"
+        ],
+        "x-required-scope": "files:read"
+      }
+    },
+    "/v1/servers/{id}/logs": {
+      "get": {
+        "operationId": "ControlPlane_GetServerLogs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "format": "int32",
+            "in": "query",
+            "name": "tail",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetServerLogsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get server logs",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/servers/{id}/metrics": {
+      "get": {
+        "operationId": "ControlPlane_GetServerMetrics",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ServerMetrics"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get server metrics",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/servers/{id}/mods": {
+      "get": {
+        "operationId": "ControlPlane_ListServerMods",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListServerModsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List server mods",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      },
+      "post": {
+        "operationId": "ControlPlane_AddServerMod",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneAddServerModBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1AddServerModResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Add server mod",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}/mods/versions": {
+      "get": {
+        "operationId": "ControlPlane_ListModVersions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListModVersionsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List mod versions",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/servers/{id}/mods:remove": {
+      "post": {
+        "operationId": "ControlPlane_RemoveServerMod",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneRemoveServerModBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RemoveServerModResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Remove server mod",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}/move-regions": {
+      "get": {
+        "operationId": "ControlPlane_ListServerMoveRegions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListServerMoveRegionsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ListServerMoveRegions answers, live, which regions THIS server could move\nto right now and why not. Read-only; nothing is stored.",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/servers/{id}/players": {
+      "get": {
+        "operationId": "ControlPlane_GetServerPlayers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PlayerLists"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get server players",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/servers/{id}/resize-quote": {
+      "get": {
+        "operationId": "ControlPlane_GetResizeQuote",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "int32",
+            "in": "query",
+            "name": "ramMb",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ResizeQuote"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get resize quote",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/servers/{id}/schedules": {
+      "get": {
+        "operationId": "ControlPlane_ListServerSchedules",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ScheduleList"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Scheduled tasks (Ф3)",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      },
+      "post": {
+        "operationId": "ControlPlane_CreateSchedule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneCreateScheduleBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Schedule"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Create schedule",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}/tick-history": {
+      "get": {
+        "operationId": "ControlPlane_GetServerTickHistory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "clamped to [1, 720] server-side; 0 (unset) → 24",
+            "format": "int32",
+            "in": "query",
+            "name": "hours",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetServerTickHistoryResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get server tick history",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/servers/{id}/worlds": {
+      "get": {
+        "operationId": "ControlPlane_ListServerWorlds",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ServerWorldList"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "World management (Ф6)",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/servers/{id}:add-domain": {
+      "post": {
+        "operationId": "ControlPlane_AddServerDomain",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneAddServerDomainBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ServerDomainList"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "---- Custom domains (spec 2026-09-08-custom-domains-design.md) ----",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:add-port": {
+      "post": {
+        "operationId": "ControlPlane_AddServerPort",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneAddServerPortBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Add server port",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:change-region": {
+      "post": {
+        "operationId": "ControlPlane_ChangeServerRegion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneChangeServerRegionBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "ChangeServerRegion moves a hibernated server to another region, world,\nbackups and address included (ADR-0079). Owner-facing and owner-ranked:\na region change alters latency for every player on the server and costs\nthe downtime of a full copy. Refuses a running server, a server inside its\n24h region cooldown, a server carrying a move blocker, and a region whose\nmachines cannot host this server's spec. Returns immediately; the pipeline\nruns in the background and the server reports `moving` until it finishes.",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:command": {
+      "post": {
+        "operationId": "ControlPlane_RunCommand",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ControlPlaneRunCommandBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RunCommandResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Run command",
+        "tags": [
+          "Console"
+        ],
+        "x-required-scope": "console"
+      }
+    },
+    "/v1/servers/{id}:create-database": {
+      "post": {
+        "operationId": "ControlPlane_CreateServerDatabase",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneCreateServerDatabaseBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ServerDatabase"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Create server database",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:delete-schedule": {
+      "post": {
+        "operationId": "ControlPlane_DeleteSchedule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneDeleteScheduleBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ScheduleList"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Delete schedule",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:delete-world": {
+      "post": {
+        "operationId": "ControlPlane_DeleteServerWorld",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneDeleteServerWorldBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ServerWorldList"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Delete server world",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:disable-sftp": {
+      "post": {
+        "operationId": "ControlPlane_DisableSftp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneDisableSftpBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Disable SFTP",
+        "tags": [
+          "Files"
+        ],
+        "x-required-scope": "files:write"
+      }
+    },
+    "/v1/servers/{id}:drop-database": {
+      "post": {
+        "operationId": "ControlPlane_DropServerDatabase",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneDropServerDatabaseBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ServerDatabase"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Drop server database",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:enable-sftp": {
+      "post": {
+        "operationId": "ControlPlane_EnableSftp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneEnableSftpBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1SftpCredential"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Enable SFTP",
+        "tags": [
+          "Files"
+        ],
+        "x-required-scope": "files:write"
+      }
+    },
+    "/v1/servers/{id}:kick-player": {
+      "post": {
+        "operationId": "ControlPlane_KickPlayer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneKickPlayerBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PlayerLists"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Kick player",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:move-to-node-with-room": {
+      "post": {
+        "operationId": "ControlPlane_MoveServerToNodeWithRoom",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneMoveServerToNodeWithRoomBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "MoveServerToNodeWithRoom relocates a hibernated server onto another node of\nits own region when its CURRENT node cannot admit it and another one can,\nthen starts it. Owner-facing (ADR-0073) — unlike MigrateServer the caller\ndoes not choose the target: the service picks it, so this can never become\na machine picker. Returns immediately; the pipeline runs in the background\nand the server reports `moving` until it finishes.",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:remove-domain": {
+      "post": {
+        "operationId": "ControlPlane_RemoveServerDomain",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneRemoveServerDomainBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ServerDomainList"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Remove server domain",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:remove-port": {
+      "post": {
+        "operationId": "ControlPlane_RemoveServerPort",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneRemoveServerPortBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Remove server port",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:reset-world": {
+      "post": {
+        "operationId": "ControlPlane_ResetServerWorld",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneResetServerWorldBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Reset server world",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:resize-ram": {
+      "post": {
+        "operationId": "ControlPlane_ResizeServerRam",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneResizeServerRamBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Resize server ram",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:restart": {
+      "post": {
+        "operationId": "ControlPlane_RestartServer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneRestartServerBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Restart server",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:retry-install": {
+      "post": {
+        "operationId": "ControlPlane_RetryInstall",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneRetryInstallBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Retry install",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:rotate-database-password": {
+      "post": {
+        "operationId": "ControlPlane_RotateServerDatabasePassword",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneRotateServerDatabasePasswordBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ServerDatabase"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Rotate server database password",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:rotate-sftp-password": {
+      "post": {
+        "operationId": "ControlPlane_RotateSftpPassword",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneRotateSftpPasswordBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1SftpCredential"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Rotate SFTP password",
+        "tags": [
+          "Files"
+        ],
+        "x-required-scope": "files:write"
+      }
+    },
+    "/v1/servers/{id}:run-schedule-now": {
+      "post": {
+        "operationId": "ControlPlane_RunScheduleNow",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneRunScheduleNowBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Schedule"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Run schedule now",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:set-active-world": {
+      "post": {
+        "operationId": "ControlPlane_SetActiveWorld",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneSetActiveWorldBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set active world",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:set-alert-webhook": {
+      "post": {
+        "operationId": "ControlPlane_SetServerAlertWebhook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneSetServerAlertWebhookBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set server alert webhook",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:set-ban-entry": {
+      "post": {
+        "operationId": "ControlPlane_SetBanEntry",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneSetBanEntryBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PlayerLists"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set ban entry",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:set-ip-ban-entry": {
+      "post": {
+        "operationId": "ControlPlane_SetIpBanEntry",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneSetIpBanEntryBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PlayerLists"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set ip ban entry",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:set-motd": {
+      "post": {
+        "operationId": "ControlPlane_SetServerMotd",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneSetServerMotdBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set server motd",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:set-op-entry": {
+      "post": {
+        "operationId": "ControlPlane_SetOpEntry",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneSetOpEntryBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PlayerLists"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set op entry",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:set-properties": {
+      "post": {
+        "operationId": "ControlPlane_SetServerProperties",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneSetServerPropertiesBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set server properties",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:set-public-status": {
+      "post": {
+        "operationId": "ControlPlane_SetPublicStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneSetPublicStatusBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set public status",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:set-schedule-enabled": {
+      "post": {
+        "operationId": "ControlPlane_SetScheduleEnabled",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneSetScheduleEnabledBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Schedule"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set schedule enabled",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:set-version": {
+      "post": {
+        "operationId": "ControlPlane_UpdateServerVersion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneUpdateServerVersionBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Update server version",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:set-wake-on-join": {
+      "post": {
+        "operationId": "ControlPlane_SetWakeOnJoin",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneSetWakeOnJoinBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set wake on join",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:set-whitelist-enforced": {
+      "post": {
+        "operationId": "ControlPlane_SetWhitelistEnforced",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneSetWhitelistEnforcedBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PlayerLists"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set whitelist enforced",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:set-whitelist-entry": {
+      "post": {
+        "operationId": "ControlPlane_SetWhitelistEntry",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneSetWhitelistEntryBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PlayerLists"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set whitelist entry",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:start": {
+      "post": {
+        "operationId": "ControlPlane_StartServer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneStartServerBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Start server",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{id}:stop": {
+      "post": {
+        "operationId": "ControlPlane_StopServer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneStopServerBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Stop server",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{serverId}/bedrock-crossplay": {
+      "post": {
+        "operationId": "ControlPlane_SetBedrockCrossplay",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "serverId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneSetBedrockCrossplayBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set bedrock crossplay",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/servers/{serverId}/external-backend": {
+      "post": {
+        "operationId": "ControlPlane_SetExternalBackend",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "serverId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneSetExternalBackendBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Set external backend",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/templates": {
+      "get": {
+        "operationId": "ControlPlane_ListTemplates",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListTemplatesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Templates — curated server templates (dev-platform)",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:read"
+      }
+    },
+    "/v1/templates/{templateId}:create": {
+      "post": {
+        "operationId": "ControlPlane_CreateServerFromTemplate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "templateId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ControlPlaneCreateServerFromTemplateBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Server"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Create server from template",
+        "tags": [
+          "Servers"
+        ],
+        "x-required-scope": "servers:write"
+      }
+    },
+    "/v1/whoami": {
+      "get": {
+        "operationId": "ControlPlane_WhoAmI",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1WhoAmIResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "AppToken": []
+          }
+        ],
+        "summary": "WhoAmI — any valid key may call this; returns the key's bound account + email.",
+        "tags": [
+          "Account"
+        ]
+      }
+    }
+  },
+  "produces": [
+    "application/json"
+  ],
+  "schemes": [
+    "https"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "description": "Your per-account ttk_ API key. Send it in the x-api-key header: `x-api-key: ttk_\u003ckey\u003e`.",
+      "in": "header",
+      "name": "x-api-key",
+      "type": "apiKey"
+    },
+    "AppToken": {
+      "description": "User-bound app token from Sign in with TrueTick: `Authorization: Bearer tta_…`. See https://docs.truetick.gg/guides/sign-in-with-truetick",
+      "in": "header",
+      "name": "Authorization",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "description": "Device authorization for third-party apps and the CLI (RFC 8628).",
+      "name": "Sign in"
+    },
+    {
+      "description": "Identity and per-user app-token operations.",
+      "name": "Account"
+    },
+    {
+      "description": "Create, control, and inspect Minecraft servers.",
+      "name": "Servers"
+    },
+    {
+      "description": "Live console and RCON commands.",
+      "name": "Console"
+    },
+    {
+      "description": "Server file manager.",
+      "name": "Files"
+    },
+    {
+      "description": "Server backups.",
+      "name": "Backups"
+    },
+    {
+      "description": "Wallet, billing, and checkout.",
+      "name": "Billing"
+    }
+  ]
+}

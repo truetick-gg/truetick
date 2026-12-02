@@ -1,0 +1,129 @@
+# EU agent node (Phase C, ADR-0027). DB-less; one controlplane binary in mode: agent.
+# The agent takes orders from the NA control node over mTLS gRPC.
+# DO NOT set DATABASE_URL / PADDLE_WEBHOOK_SECRET / SESSION_SECRET here — agent does not use them.
+# Copy this file to /etc/mchost/config.yaml on the EU box and fill in the real IPs and cert paths.
+
+mode: agent
+nodeId: eu-1
+region: eu
+publicHost: "eu.truetick.gg"   # DNS suffix for EU server hostnames; set after Phase C DNS cutover
+publicIp: ""                   # EU box public IPv4 — fill in after provisioning
+
+# MC wake-proxy (public)
+listen: ":25565"
+
+# Internal gRPC + REST listeners (loopback; no public exposure on agent node)
+grpcListen: "127.0.0.1:9090"
+restListen: "127.0.0.1:8080"
+
+# mTLS cluster listener — public, but firewall MUST allow ONLY the NA control-plane IP
+clusterListen: "0.0.0.0:9091"   # firewall: allow ONLY NA control IP; deny everything else
+
+cluster:
+  caCert: /etc/mchost/cluster/ca.pem    # shared CA used to verify the control-node leaf
+  cert:   /etc/mchost/cluster/cert.pem  # EU leaf cert; SAN must include eu-1 + eu.truetick.gg + EU-IP
+  key:    /etc/mchost/cluster/key.pem   # EU leaf private key (chmod 600, owned by mchost user)
+  peerEndpoint:   "na.truetick.gg:9091" # NA control ClusterService address
+  peerServerName: "na.truetick.gg"      # SAN to pin when verifying the control-node leaf
+  controlCN:      "na-control"          # control leaf CN (-name): NodeService rejects any other
+                                        # caller (ADR-0041, H-2). MUST equal the control leaf's CN,
+                                        # NOT peerServerName. Empty disables the check (logged).
+
+idleTimeout: "8m"        # copy quotes this: ServerSettings.tsx "platform default (8 min)", web/lib/pricing.ts IDLE_SLEEP_MINUTES (every marketing page that quotes it), docs-site concepts/lifecycle.mdx — change all together
+startTimeout: "240s"       # first-ever boot (jar download + world gen) far exceeds 90s
+startTimeoutModded: "10m"  # modded/modpack servers need extra time on first boot
+pollInterval: "500ms"
+statsInterval: "5s"        # tick-stat poll cadence. Keep at or under 5.4s while the headline window is 60s: wider, and a healthy server's TPS badge goes red for one poll after a player joins (serverstats.HeadlineFloorTPS vs the 18 TPS "not keeping up" threshold)
+reconcileInterval: "30s"   # DB<->Docker state reconciliation tick (ADR-0016)
+
+motd: "Sleeping — join to start"
+
+# Billing rates mirror NA values (ADR-0012); control node handles actual charging
+meterInterval: "60s"
+ratePerGbHourUsd: 0.012         # USD per active GB-hour (ADR-0012)
+flatRatePerGbMonthUsd: 3.0      # USD per GB-month for flat (24/7) plan
+signupCreditMicros: 250000      # $0.25 trial credit (ADR-0020); -1 = none
+
+quotaSweepInterval: "10m"       # per-server disk-quota sweep cadence (ADR-0020 layer 3)
+
+dataPlane:
+  # Public IPv4 Geyser (NetherNet) tells Bedrock players to reach. Empty = publicIp,
+  # which must then be this box's real IP — the control plane warns at startup if neither is set.
+  bedrockAdvertiseIp: ""
+  image: "itzg/minecraft-server:latest"
+  portFrom: 25700
+  portTo: 25799
+  # Set cores/ramMb/headroomCores to the EU box's usable CPU/RAM (honesty invariant: no overselling).
+  # OVH RISE-S reference (Ryzen 7 9700X 8c/64GB): cores: 8.0, ramMb: 60000, headroomCores: 1.5
+  cores: 8.0
+  ramMb: 60000
+  headroomCores: 1.5
+  # freePoolCores: 2.0    # free-tier core budget on this node; 0/absent = disabled (spec §5a: EU 2 / NA 1 — this is EU)
+  cpusPerServer: 1.0   # fallback for RAM outside the tier table
+  cpuTiers:            # CPU by RAM tier (ADR-0022 → model B, spec 2026-09-09 §3.1)
+    # Two forms, both valid and may mix within one table:
+    #   { ramMb, cpus }             — baseline = cpus, burst = cpus × burstFactor (as before)
+    #   { ramMb, baseline, burst }  — explicit baseline (guarantee, summed by admission)
+    #                                 and burst (cpu.max ceiling, best-effort); burst >= baseline
+    # Numbers below are current prod values (checked against config.agent.yaml on every agent box
+    # 2026-09-29); calibration only from docs/reports/*-model-b-harvest.md.
+    # ⚠️ /pricing publishes them too (web/lib/pricing.ts CPU_TIERS, pinned by
+    # web/test/pricing-cpu-tiers.test.tsx): change a prod tier → change it here, in
+    # config.prod.example.yaml and in CPU_TIERS.
+    - { ramMb: 2048,  baseline: 0.25, burst: 1.0 }
+    - { ramMb: 4096,  baseline: 0.5,  burst: 2.0 }
+    - { ramMb: 8192,  baseline: 1.0,  burst: 2.0 }
+    - { ramMb: 16384, baseline: 1.5,  burst: 3.0 }
+    - { ramMb: 24576, cpus: 3.0 }
+    - { ramMb: 32768, cpus: 4.0 }
+  # Model-B CPU mechanics (strategy W3): 0 = off (hard slice = baseline, как раньше);
+  # 2.0 = гарантия baseline через cpu shares + жёсткий потолок baseline*2 (burst).
+  # Tiers with an explicit burst column use it under ANY burstFactor (lifecycle.BurstForRAM).
+  # Включать одновременно на всех нодах региона; см. runbook deploy.md §model-b-mechanics.
+  burstFactor: 2.0
+  defaultVersion: "1.20.6"
+  rconPassword: "CHANGE_ME"   # in-container RCON password; not exposed publicly; change before go-live
+  rconPortOffset: 1000
+  dataRoot: /srv/mchost/data       # host dir bind-mounted as /data per server (persists worlds)
+  backupRoot: /srv/mchost/backups  # host dir for tar.gz snapshots
+  backupInterval: 24h
+  backupRetention: 7
+  backupOpTimeout: 30m   # ceiling for a snapshot/restore that outlived its request
+  # Read-only JMX heap exporter (ADR-0054): the panel's RAM tile shows live JVM
+  # heap instead of container RSS (a constant under -Xms==-Xmx + AlwaysPreTouch).
+  # OFF by default and opt-in TWICE — this flag AND the jar/config physically on
+  # the node's disk. Full runbook: docs/ops/deploy.md §4i.
+  #   * agentJar/configFile must sit in the SAME directory, and that directory must
+  #     be bind-mounted into THIS container at the SAME path it has on the host
+  #     (compose.agent.yml already carries /srv/mchost/agents:/srv/mchost/agents:ro):
+  #     the preflight os.Stat runs inside the container, the very same string is
+  #     handed to dockerd as a host path.
+  #   * portOffset: exporter host port = server base port + offset, 127.0.0.1 only.
+  #     The band [portFrom+off, portTo+off] must be clear of the game range, the
+  #     rcon band, the extra-ports envelope, networkPortRange, externalPortRange
+  #     and the ephemeral floor (32768) — the agent refuses to start otherwise.
+  #     With THIS node's layout (25700-25799, rcon +1000, extra base +2000 stride
+  #     500), 1200 → 26900-26999: above the rcon band's top (26799), below the
+  #     first extra-port band (27700). Recompute if you change portFrom/portTo.
+  # heapMetrics:
+  #   enabled: true
+  #   agentJar: /srv/mchost/agents/jmx_prometheus_javaagent-1.6.0.jar
+  #   configFile: /srv/mchost/agents/heap-exporter.yaml
+  #   portOffset: 1200
+  maxConcurrentInstalls: 2   # parallel mod/modpack install workers
+  maxServersPerAccount: 5    # per-account server cap (ADR-0020); -1 = unlimited
+  minFreeDiskMb: 2048        # refuse create/bake/start below this free space; -1 = off
+  maxServerDiskMb: 10240     # per-server /data cap in MB; -1 = off (ADR-0020)
+  proxyProtocol:
+    fromEdge: false
+    toBackend: false
+    trustedEdgeCIDRs: []
+  # MariaDB plugin-database provisioning (ADR-0032, Ф4). Opt-in: set enabled: true on nodes
+  # running the mariadb compose service (docker-level cpus: 0.5 cap, see compose.agent.yml).
+  # Subtract MariaDB RAM (~400 MB) and its enforced CPU cap (0.5 core, not the old 0.1 idle
+  # guess) from dataPlane.ramMb and headroomCores so the node is not oversold (honesty invariant).
+  database:
+    enabled: false            # set true on nodes running the mariadb service
+    adminDsn: "root:CHANGE_ME@tcp(127.0.0.1:3306)/"   # agent admin connection (root or dedicated admin user)
+    pluginHost: "172.17.0.1"  # docker bridge gateway IP — what MC plugins use to reach MariaDB
+    pluginPort: 3306
